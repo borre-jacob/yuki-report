@@ -135,6 +135,10 @@ def about_facts(r, lang):
                             f"Siffrorna är modellerade (Open-Meteo och ERA5) och gäller snitt för {climate['n']} säsonger, {climate['seasons']}.",
                       f"On average about {c['s']} cm of new snow falls per season at the resort's mid height ({round((r['base'] + r['top']) / 2)} m), most in {months[best]} (about {c['m'][best]} cm). "
                       f"The figures are modelled (Open-Meteo and ERA5), averaged over {climate['n']} seasons, {climate['seasons']}."))
+    if c and c.get("d"):
+        deep = max(range(len(c["d"])), key=lambda i: c["d"][i])
+        out_.append(T(lang, f"Snödjupet i terrängen vid cirka {c['dh']} m är i snitt störst i {months[deep]}, ungefär {c['d'][deep]} cm natursnö (modellerat av NVE, seNorge).",
+                      f"Snow depth in the terrain at about {c['dh']} m is on average greatest in {months[deep]}, roughly {c['d'][deep]} cm of natural snow (modelled by NVE, seNorge)."))
     return out_
 
 

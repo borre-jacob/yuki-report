@@ -35,7 +35,7 @@ document.documentElement.lang=p?p[1]:l==="sv"||l==="en"?l:/^sv\b/i.test(navigato
    Detail = resort forecast charts, then a map with lifts and parking (and onsen in Japan). */
 :root{
   --bg:#f3f6fa; --surface:#ffffff; --ink:#0d1b2e; --muted:#5a6b82; --line:#e1e8f0;
-  --snow:#1f5fb5; --snow-soft:#dfeafa; --future:#5b95e0; --future-soft:#e8f1fc;
+  --snow:#1f5fb5; --snow-soft:#dfeafa; --depth:#d9601a; --future:#5b95e0; --future-soft:#e8f1fc;
   --onsen:#c2410c; --toilet:#0f766e; --fav:#d99a00; --park:#7c3aed; --lift:#be123c; --warn:#b45309;
   --rose0:#e6ebf1; --rose1:#f4a6c0; --rose2:#d61f69;
   /* Text on tinted backgrounds (and links): darker than the accent colours so it reads (WCAG AA, 4.5:1) */
@@ -49,13 +49,13 @@ document.documentElement.lang=p?p[1]:l==="sv"||l==="en"?l:/^sv\b/i.test(navigato
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0b1220; --surface:#121c2e; --ink:#e6edf7; --muted:#93a3ba; --line:#24324a;
-  --snow:#6ea3ff; --snow-soft:#1d3358; --future:#7fa8ef; --future-soft:#1b2c4f;
+  --snow:#6ea3ff; --snow-soft:#1d3358; --depth:#f59a5c; --future:#7fa8ef; --future-soft:#1b2c4f;
   --onsen:#fb923c; --toilet:#2dd4bf; --fav:#fbbf24; --park:#8b5cf6; --lift:#fb7185; --warn:#fbbf24;
   --rose0:#24324a; --rose1:#8a3a5c; --rose2:#ff4f8f;
   --snow-ink:#9cc2ff; --future-ink:#b3c9f5; --warn-ink:#fcd34d; --ok-ink:#5eead4; --muted-2:#b3c0d2; --pill:#18243a; --pill-on:#2a3b5c; --sky-a:#040d1a; --sky-b:#0d2a4f; --sky-c:#2b4a73; --ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 150' preserveAspectRatio='none'%3E%3Cpath d='M0 150V96L120 60 210 92 330 34 450 88 560 52 690 98 800 40 930 90 1040 58 1200 100V150Z' fill='%231d4a7e' opacity='.6'/%3E%3Cpath d='M0 150V118L150 82 260 112 400 66 520 112 650 78 780 116 920 70 1060 112 1200 84V150Z' fill='%233a5f8f' opacity='.7'/%3E%3Cpath d='M0 150V130L180 108 320 130 470 100 610 132 760 108 900 134 1050 106 1200 130V150Z' fill='%230b1220'/%3E%3C/svg%3E"); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b1220; --surface:#121c2e; --ink:#e6edf7; --muted:#93a3ba; --line:#24324a;
-  --snow:#6ea3ff; --snow-soft:#1d3358; --future:#7fa8ef; --future-soft:#1b2c4f;
+  --snow:#6ea3ff; --snow-soft:#1d3358; --depth:#f59a5c; --future:#7fa8ef; --future-soft:#1b2c4f;
   --onsen:#fb923c; --toilet:#2dd4bf; --fav:#fbbf24; --park:#8b5cf6; --lift:#fb7185; --warn:#fbbf24;
   --rose0:#24324a; --rose1:#8a3a5c; --rose2:#ff4f8f;
   --snow-ink:#9cc2ff; --future-ink:#b3c9f5; --warn-ink:#fcd34d; --ok-ink:#5eead4; --muted-2:#b3c0d2; --pill:#18243a; --pill-on:#2a3b5c; --sky-a:#040d1a; --sky-b:#0d2a4f; --sky-c:#2b4a73; --ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 150' preserveAspectRatio='none'%3E%3Cpath d='M0 150V96L120 60 210 92 330 34 450 88 560 52 690 98 800 40 930 90 1040 58 1200 100V150Z' fill='%231d4a7e' opacity='.6'/%3E%3Cpath d='M0 150V118L150 82 260 112 400 66 520 112 650 78 780 116 920 70 1060 112 1200 84V150Z' fill='%233a5f8f' opacity='.7'/%3E%3Cpath d='M0 150V130L180 108 320 130 470 100 610 132 760 108 900 134 1050 106 1200 130V150Z' fill='%230b1220'/%3E%3C/svg%3E"); color-scheme:dark}
@@ -779,6 +779,20 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .aboutmon span{font-size:11.5px;font-weight:600;color:var(--muted-2)}
 .aboutmon i{display:block;width:100%;max-width:44px;background:var(--snow);border-radius:5px 5px 2px 2px;min-height:2px}
 .aboutmon em{font-style:normal;font-size:11.5px;color:var(--muted)}
+/* With snow depth (Norway and the Swedish border mountains): bars are the new snow, the line the depth, the numbers in rows below */
+.snowrows p{display:flex;align-items:center;gap:6px}
+.snowrows p i{width:10px;height:10px;border-radius:2px;background:var(--snow)}
+.snowrows p i.dp{width:16px;height:3px;background:var(--depth)}
+.snowplot{position:relative;height:140px;margin-top:6px;border-bottom:1px solid var(--line)}
+.snowplot .bars,.snowrows .vals{display:grid;grid-template-columns:repeat(8,1fr);text-align:center}
+.snowplot .bars{height:100%;align-items:end;justify-items:center}
+.snowplot .bars i{width:calc(100% - 8px);max-width:44px;background:var(--snow);border-radius:5px 5px 0 0;min-height:2px}
+.snowplot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.snowplot polyline{fill:none;stroke:var(--depth);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.snowplot b{position:absolute;width:10px;height:10px;margin:0 0 -5px -5px;border-radius:50%;background:var(--depth);box-shadow:0 0 0 2px var(--surface)}
+.snowrows .vals span{font-size:12.5px;font-weight:600;min-width:0}
+.snowrows .vals.mn span{font-weight:400;font-size:11.5px;color:var(--muted);padding-top:5px}
+.snowrows p{font-size:11.5px;color:var(--muted);margin:9px 0 3px;padding-top:7px;border-top:1px solid var(--line)}
 .aboutbody .aboutnote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
 .aboutwho{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .aboutwho>div{background:var(--pill);border-radius:10px;padding:10px 12px}.aboutwho b{font-size:14px}.aboutwho p{font-size:13.5px;margin-top:2px}
@@ -926,6 +940,7 @@ if (location.hostname === "yukireport.com"){
       <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>.
       Liftstatus och öppningsdatum för norska orter: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
       Snittet nysnö per säsong är modellerat av Open-Meteo (ERA5) på ortens mellanhöjd, snitt för tio säsonger.
+      Snödjupet per månad för orter i Norge och delar av Sverige är modellerat av <a href="https://www.senorge.no/" target="_blank" rel="noopener">NVE (seNorge)</a>, licens NLOD.
       Koordinater för orterna är ungefärliga.</p>
     <p class="src"><b>Ansvar:</b> Yuki Report är en privat hobbyapp och ingen officiell källa. Snö-, väder- och lavininformationen
       kommer från källorna ovan, hämtas automatiskt och kan vara fel eller inaktuell. Kontrollera alltid den officiella
@@ -943,6 +958,7 @@ if (location.hostname === "yukireport.com"){
       <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>.
       Lift status and opening dates for Norwegian resorts: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
       The average new snow per season is modelled by Open-Meteo (ERA5) at the resort's mid height, averaged over ten seasons.
+      Monthly snow depth for resorts in Norway and parts of Sweden is modelled by <a href="https://www.senorge.no/" target="_blank" rel="noopener">NVE (seNorge)</a>, licence NLOD.
       Resort coordinates are approximate.</p>
     <p class="src"><b>Disclaimer:</b> Yuki Report is a private hobby app and not an official source. The snow, weather and avalanche information
       comes from the sources above, is fetched automatically and may be wrong or out of date. Always check the official
@@ -2900,6 +2916,38 @@ async function aboutData(id){
 }
 const SNOW_MONTHS = [["Okt", "Oct"], ["Nov", "Nov"], ["Dec", "Dec"], ["Jan", "Jan"], ["Feb", "Feb"], ["Mar", "Mar"], ["Apr", "Apr"], ["Maj", "May"]];
 const snowCm = v => uSnow(v, 0);
+const monthName = i => T(SNOW_MONTHS[i][0], SNOW_MONTHS[i][1]);
+const midH = r => uH(Math.round((r.base + r.top) / 2));
+// New snow per month, one bar each
+function snowChart(r, c, cl){
+  const peak = Math.max(...c.m, 1);
+  return `<div><h4>${T("Så mycket snö kommer det i snitt", "Average snowfall by month")}</h4>
+      <div class="aboutmon" role="img" aria-label="${esc(T("Snitt nysnö per månad: ", "Average new snow by month: ") + c.m.map((v, i) => `${monthName(i)} ${snowCm(v)}`).join(", "))}">
+        ${c.m.map((v, i) => `<div><span>${uSnowN(v, 0)}</span><i style="height:${Math.max(2, Math.round(v / peak * 100))}%"></i><em>${monthName(i)}</em></div>`).join("")}
+      </div>
+      <p class="aboutnote">${T(`Modellerad nysnö på ortens mellanhöjd (${midH(r)}), snitt ${cl.seasons}. Inte snödjup.`,
+         `Modelled new snow at the resort's mid height (${midH(r)}), average ${cl.seasons}. Not snow depth.`)}</p></div>`;
+}
+// The same bars with the average snow depth (c.d, from NVE's seNorge near the height c.dh) as a line on the same scale
+function snowDepthChart(r, c, cl){
+  const peak = Math.max(...c.m, ...c.d, 1) * 1.04, pct = v => (v / peak * 100).toFixed(1);
+  const x = i => (i + .5) * 100;
+  const label = T("Snitt per månad. ", "Average by month. ") + c.m.map((v, i) => `${monthName(i)}: ${T("nysnö", "new snow")} ${snowCm(v)}, ${T("snödjup", "snow depth")} ${snowCm(c.d[i])}`).join("; ");
+  const row = vals => `<div class="vals">${vals.map(v => `<span>${uSnowN(v, 0)}</span>`).join("")}</div>`;
+  return `<div><h4>${T("Snö per månad i snitt", "Average snow by month")}</h4>
+      <div class="snowplot" role="img" aria-label="${esc(label)}">
+        <div class="bars">${c.m.map(v => `<i style="height:${pct(v)}%"></i>`).join("")}</div>
+        <svg viewBox="0 0 800 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${c.d.map((v, i) => `${x(i)},${(100 - pct(v)).toFixed(1)}`).join(" ")}"/></svg>
+        ${c.d.map((v, i) => `<b style="left:${x(i) / 8}%;bottom:${pct(v)}%"></b>`).join("")}
+      </div>
+      <div class="snowrows" aria-hidden="true">
+        <div class="vals mn">${c.m.map((_, i) => `<span>${monthName(i)}</span>`).join("")}</div>
+        <p><i></i>${T("Nysnö under månaden", "New snow in the month")} (${SNOW_U})</p>${row(c.m)}
+        <p><i class="dp"></i>${T("Snödjup på marken", "Snow depth on the ground")} (${SNOW_U})</p>${row(c.d)}
+      </div>
+      <p class="aboutnote">${T(`Modellerat snitt ${cl.seasons}. Nysnö på mellanhöjden (${midH(r)}). Snödjupet är natursnö vid cirka ${uH(c.dh)}, inte i pisten, och kan slå fel med omkring 30 %.`,
+         `Modelled average ${cl.seasons}. New snow at mid height (${midH(r)}). Snow depth is natural snow at about ${uH(c.dh)}, not on the pistes, and can be off by around 30%.`)}</p></div>`;
+}
 async function loadAbout(r){
   const [d, cl] = await Promise.all([aboutData(r.id), climateData()]);
   if (curId() !== r.id || !$("#about")) return;
@@ -2911,13 +2959,7 @@ async function loadAbout(r){
              : [tile(T("Topp", "Top"), uH(r.top)), tile(T("Dalnivå", "Base"), uH(r.base)), tile(T("Höjdskillnad", "Vertical"), uH(vert))]),
     ...(c ? [tile(T("Snö per säsong", "Snow per season"), "≈ " + snowCm(c.s))] : []),
   ];
-  const peak = c ? Math.max(...c.m, 1) : 1;
-  const chart = c ? `<div><h4>${T("Så mycket snö kommer det i snitt", "Average snowfall by month")}</h4>
-      <div class="aboutmon" role="img" aria-label="${esc(T("Snitt nysnö per månad: ", "Average new snow by month: ") + SNOW_MONTHS.map(([sv, en], i) => `${T(sv, en)} ${snowCm(c.m[i])}`).join(", "))}">
-        ${c.m.map((v, i) => `<div><span>${uSnowN(v, 0)}</span><i style="height:${Math.max(2, Math.round(v / peak * 100))}%"></i><em>${T(SNOW_MONTHS[i][0], SNOW_MONTHS[i][1])}</em></div>`).join("")}
-      </div>
-      <p class="aboutnote">${T(`Modellerad nysnö på ortens mellanhöjd (${uH(Math.round((r.base + r.top) / 2))}), snitt ${cl.seasons}. Inte snödjup.`,
-         `Modelled new snow at the resort's mid height (${uH(Math.round((r.base + r.top) / 2))}), average ${cl.seasons}. Not snow depth.`)}</p></div>` : "";
+  const chart = !c ? "" : c.d ? snowDepthChart(r, c, cl) : snowChart(r, c, cl);
   $("#about").innerHTML = `<h3>${T("Om", "About")} ${esc(r.name)}</h3>
     <div class="aboutbody">
       <div class="aboutfacts">${tiles.join("")}</div>
