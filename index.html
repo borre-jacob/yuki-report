@@ -762,13 +762,11 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 #dview[data-tab="lavin"]>:is(#stats,#ovextra,#fc,#cams,#karta),#dview[data-tab="cams"]>:is(#stats,#ovextra,#fc,#aval,#karta),
 #dview[data-tab="karta"]>:is(#stats,#ovextra,#fc,#aval,#cams){display:none}
 #dview[data-tab="om"]>:is(#stats,#ovextra,#fc,#aval,#cams,#karta),#dview:not([data-tab="om"])>#about{display:none}
-/* Om orten: facts from our own data, with a header band like the planning card */
+/* Om orten: facts from our own data, a plain card like the others (the page header already has the sky and the mountains) */
 #dview:not([data-tab="ov"])>#ov-about{display:none}
 #ov-about p{margin:0;font-size:14.5px;line-height:1.6;color:var(--muted-2)}
-.panel.about{padding:0;overflow:hidden;gap:0}
-.aboutband{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 22px 28px;color:#fff;background:var(--ridge) bottom/100% 46px no-repeat,linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 62%,var(--sky-c) 100%)}
-.aboutband h3{font:700 19px var(--display);color:#fff;margin:0}.aboutband span{font-size:13px;color:rgba(255,255,255,.82)}
-.aboutbody{padding:18px 22px 22px;display:flex;flex-direction:column;gap:20px}
+.panel.about{gap:14px}
+.aboutbody{display:flex;flex-direction:column;gap:20px}
 .aboutbody h4{font:700 15px var(--display);margin:0 0 8px}
 .aboutbody p+p{margin-top:8px}
 .aboutbody p{margin:0;font-size:14.5px;line-height:1.6;color:var(--muted-2)}
@@ -2920,7 +2918,7 @@ async function loadAbout(r){
       </div>
       <p class="aboutnote">${T(`Modellerad nysnö på ortens mellanhöjd (${uH(Math.round((r.base + r.top) / 2))}), snitt ${cl.seasons}. Inte snödjup.`,
          `Modelled new snow at the resort's mid height (${uH(Math.round((r.base + r.top) / 2))}), average ${cl.seasons}. Not snow depth.`)}</p></div>` : "";
-  $("#about").innerHTML = `<div class="aboutband"><h3>${T("Om", "About")} ${esc(r.name)}</h3><span>${esc(r.region)}${r.area !== "japan" ? ", " + esc(cname(r.country)) : ""}</span></div>
+  $("#about").innerHTML = `<h3>${T("Om", "About")} ${esc(r.name)}</h3>
     <div class="aboutbody">
       <div class="aboutfacts">${tiles.join("")}</div>
       ${chart}
