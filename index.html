@@ -294,7 +294,11 @@ details.how .hint{margin-top:6px}
 .mg .c{grid-column:2;position:relative;z-index:1}
 .mg-ic{grid-row:1;display:grid;grid-template-columns:repeat(12,1fr);height:28px;align-items:center;justify-items:center}
 .mg-ic svg{width:22px;height:22px;max-width:100%}
-.mg-s{grid-row:6;height:18px;margin-top:2px}.mg-s span{position:absolute;top:0;display:flex;align-items:center;gap:2px;font:600 10px var(--mono);color:var(--muted);white-space:nowrap}.mg-s svg{width:14px;height:14px}
+.mg-s{grid-row:6;height:40px;margin-top:3px}
+.mg-s .sm{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font:700 10.5px/1.1 var(--mono);color:var(--ink);white-space:nowrap}
+.mg-s svg{width:22px;height:22px}
+.mgi-sunf{fill:#f5b301}.mgi-arr{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mg-sl{position:absolute;top:0;bottom:0;border-left:1px dashed #f5b301;opacity:.7}
 .mg-t{grid-row:2;height:56px}
 .mg-t svg{position:absolute;inset:14px 0 6px;width:100%;height:calc(100% - 20px);overflow:visible}
 .mg-t .tl{position:absolute;transform:translate(-50%,-100%);margin-top:-3px;font:600 10.5px var(--mono);color:var(--ink);white-space:nowrap}
@@ -311,7 +315,7 @@ details.how .hint{margin-top:6px}
 .mg-w small{font-size:9.5px;color:var(--muted);font-weight:500}
 .mg-w .s{color:var(--warn)} .mg-w .x{color:var(--lift)}
 .mg-h{grid-row:5;display:grid;grid-template-columns:repeat(8,1fr);font:500 10px var(--mono);color:var(--muted);padding-top:2px}
-.mg-ov{grid-column:2;grid-row:1/5;position:relative;pointer-events:none;z-index:0}
+.mg-ov{grid-column:2;grid-row:1/6;position:relative;pointer-events:none;z-index:0}
 .mg-night{position:absolute;top:0;bottom:0;background:var(--line);opacity:.45}
 .mg-now{position:absolute;top:0;bottom:0;border-left:2px solid var(--snow)}
 .mg-now b{position:absolute;top:-2px;left:3px;font:700 9.5px var(--mono);color:var(--snow);text-transform:uppercase}
@@ -4081,6 +4085,9 @@ function drawForecast(){
     const di = mid.daily.time.indexOf(d), sr = hourOf(mid.daily.sunrise?.[di]), ss = hourOf(mid.daily.sunset?.[di]);
     const dark = h => sr != null && (h < sr || h >= ss);
     const pct = h => (h / 24 * 100).toFixed(2) + "%";
+    // Sunrise and sunset: a sun on the horizon with an arrow, exactly where it falls on the time axis, with the time under it
+    const sunOk = sr != null && ss != null && ss > sr;
+    const sunMark = (h, iso, rise) => `<span class="sm" style="left:${Math.min(95, Math.max(5, h / 24 * 100)).toFixed(2)}%" title="${rise ? T("Soluppgång", "Sunrise") : T("Solnedgång", "Sunset")} ${iso.slice(11, 16)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mgi-sunf" d="M5 19a7 7 0 0 1 14 0z"/><path class="mgi-ray" d="M2.5 19h19"/><path class="mgi-arr" d="${rise ? "M12 10.5V3M8.8 6.2L12 3l3.2 3.2" : "M12 3v7.5M8.8 7.3l3.2 3.2 3.2-3.2"}"/></svg><b>${iso.slice(11, 16)}</b></span>`;
     // Temperature curve: blue below freezing, orange above
     const tv = temp.filter(x => x != null), t0 = Math.min(...tv), t1 = Math.max(...tv), tsp = Math.max(4, t1 - t0), tmid = (t0 + t1) / 2;
     const ty = t => 100 - ((t - (tmid - tsp / 2)) / tsp * 100);
@@ -4109,7 +4116,7 @@ function drawForecast(){
       return `<b>${T("kl.", "")} ${H[h].slice(11, 13)}–${String((+H[h].slice(11, 13) + 1) % 24).padStart(2, "0")}</b> · ${amt} · <b>${uTemp(temp[j])}</b> · ${T("vind", "wind")} ${dir}${uWindN(ws[j] || 0)} (${T("byar", "gusts")} ${uWind(wg[j] || 0)}) · ${T("nollgräns", "freezing level")} ${fl[j] != null ? uH(Math.round(fl[j] / 10) * 10) : "–"}`;
     });
     return `<span class="mg" data-d="${d}">
-      <span class="mg-ov">${sr != null ? `<span class="mg-night" style="left:0;width:${pct(sr)}"></span><span class="mg-night" style="left:${pct(ss)};right:0"></span>` : ""}
+      <span class="mg-ov">${sr != null ? `<span class="mg-night" style="left:0;width:${pct(sr)}"></span><span class="mg-night" style="left:${pct(ss)};right:0"></span>` : ""}${sunOk ? `<span class="mg-sl" style="left:${pct(sr)}"></span><span class="mg-sl" style="left:${pct(ss)}"></span>` : ""}
         ${nowH != null && nowH >= 0 && nowH < 24 ? `<span class="mg-now" style="left:${pct(nowH)}"><b>${T("nu", "now")}</b></span>` : ""}<span class="mg-sel"></span></span>
       <span class="c mg-ic">${skies.map(k => k ? `<svg viewBox="0 0 24 24" aria-hidden="true">${k}</svg>` : "<span></span>").join("")}</span>
       <span class="lab" style="grid-row:2;padding-top:20px">${TEMP_U}</span>
@@ -4125,11 +4132,10 @@ function drawForecast(){
       <span class="lab" style="grid-row:4;align-self:center;line-height:1.15">${WIND_U}<br><small style="font-size:9.5px">${T("byar", "gusts")}</small></span>
       <span class="c mg-w">${blocks.map(b => `<span class="${b.g >= 15 ? "x" : b.g >= 10 ? "s" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(b.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(b.sp)}<small>${uWindN(b.g)}</small></span>`).join("")}</span>
       <span class="c mg-h">${["00", "03", "06", "09", "12", "15", "18", "21"].map(x => `<span>${x}</span>`).join("")}</span>
-      ${sr != null && ss != null && ss > sr ? `<span class="c mg-s">${[[sr, "↑", mid.daily.sunrise[di], 1], [ss, "↓", mid.daily.sunset[di], 0]].map(([h, ar, iso, rise]) =>
-        `<span style="${rise ? `right:${(100 - Math.max(26, h / 24 * 100)).toFixed(1)}%` : `left:${Math.min(74, h / 24 * 100).toFixed(1)}%`}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.sun}</svg>${ar} ${iso.slice(11, 16)}</span>`).join("")}</span>` : ""}
+      ${sunOk ? `<span class="c mg-s">${sunMark(sr, mid.daily.sunrise[di], 1)}${sunMark(ss, mid.daily.sunset[di], 0)}</span>` : ""}
       <span class="mg-hit">${hs.map((h, j) => `<span data-j="${j}"></span>`).join("")}</span>
     </span>
-    <span class="mg-read">${T("Tryck på en timme för detaljer.", "Tap an hour for details.")}</span>`;
+    <span class="mg-read">${T("Tryck på en timme för detaljer.", "Tap an hour for details.")}${sunOk ? ` ${T("Solen går upp", "Sunrise")} <b>${mid.daily.sunrise[di].slice(11, 16)}</b>, ${T("ner", "sunset")} <b>${mid.daily.sunset[di].slice(11, 16)}</b>.` : ""}</span>`;
   };
 
   // --- Days ---
