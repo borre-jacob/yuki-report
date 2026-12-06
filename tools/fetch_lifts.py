@@ -51,8 +51,16 @@ for r in ours:
     hours = {str(i): [oh[w].get("from") or "", oh[w].get("to") or "", bool(oh[w].get("closed"))] for i, w in enumerate(wd) if isinstance(oh.get(w), dict)}
     ex = {day(e.get("date")): [e.get("from") or "", e.get("to") or "", bool(e.get("closed"))] for e in oh.get("exception_days") or []
           if e.get("date") and day(e["date"]) >= today}
+    # Snow depth as the resort's own staff report it, in the pistes and in the terrain, at the top and the bottom, with the time of
+    # the report. Only zones with a depth above zero are kept (Fnugg uses 0 for "not reported"); the name of the reporter is not kept.
+    snow = {}
+    for zone in ("top", "bottom"):
+        z = ((h.get("conditions") or {}).get("current_report") or {}).get(zone) or {}
+        s = z.get("snow") or {}
+        if z.get("last_updated") and ((s.get("depth_slope") or 0) > 0 or (s.get("depth_terrain") or 0) > 0):
+            snow[zone] = [s.get("depth_slope") or 0, s.get("depth_terrain") or 0, z["last_updated"]]
     res[r["id"]] = {"fnugg": h.get("name"), "path": h.get("site_path"), "hours": hours, "ex": ex, "open": lifts.get("open", 0), "count": lifts.get("count", 0), "isOpen": bool(h.get("resort_open")),
-                    "opens": day(h.get("resort_opening_date")), "closes": day(h.get("resort_closing_date")), "upd": h.get("last_updated")}
+                    "opens": day(h.get("resort_opening_date")), "closes": day(h.get("resort_closing_date")), "upd": h.get("last_updated"), "snow": snow}
 at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 json.dump({"at": at, "source": "fnugg.no", "resorts": res}, open(os.path.join(out_dir, "norway.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 print(len(res), "of", len(ours), "Norwegian resorts matched,", len(hits), "in Fnugg", file=sys.stderr)

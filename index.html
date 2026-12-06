@@ -2853,8 +2853,8 @@ async function loadCams(r){
 // wherever its data is shown. A resort that is open shows how many lifts are open, until when; after closing time, or before it
 // opens, when it opens next (from its opening hours). One that has not opened for the season shows the opening date (Fnugg uses
 // 2050-01-01 for "not decided", and a date that has passed is last season's).
-let liftsP = null;
-const liftsData = () => liftsP ||= fetch("data/lifts/norway.json").then(r => r.ok ? r.json() : null).catch(() => null);
+let liftsP = null, liftsDone = null;
+const liftsData = () => liftsP ||= fetch("data/lifts/norway.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => liftsDone = j);
 // Today and the coming days in Oslo, to match against the opening hours (Fnugg gives them per weekday, plus days that differ)
 const osloNow = () => {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date()).map(x => [x.type, x.value]));
@@ -2868,6 +2868,7 @@ async function loadLifts(r){
   const d = (await liftsData())?.resorts?.[r.id];
   const el = $("#liftstat");
   if (!d || !el || curId() !== r.id) return;
+  if (fcData?.r.id === r.id && pisteReport(r)) drawForecast();    // the summary also tells the snow depth in the piste
   const now = osloNow(), opens = d.opens && d.opens < "2049" ? d.opens : null;
   const hrs = iso => d.ex?.[iso] || d.hours?.[dowOf(iso)] || null;                // [from, to, closed]
   const isOpenDay = iso => { const h = hrs(iso); return !!h && !h[2] && mins(h[0]) != null && mins(h[1]) != null; };
@@ -2897,6 +2898,19 @@ async function loadLifts(r){
   el.className = "liftstat " + cls; el.hidden = false;
   el.href = "https://fnugg.no" + (d.path || "/"); el.title = T("Källa: fnugg.no", "Source: fnugg.no");
   el.textContent = txt;
+}
+// Snow depth in the pistes as the resort's own staff report it to Fnugg (Norway), once the lifts file has loaded: the lowest and
+// highest of the top and bottom reports and how many days old the newest is, or null. A report older than a week is last season's
+// or forgotten, and Fnugg uses 0 for "not reported", so neither counts.
+function pisteReport(r){
+  const d = liftsDone?.resorts?.[r.id];
+  if (!d?.snow) return null;
+  const day0 = t => { const x = new Date(t); return Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()); };
+  const age = z => Math.round((day0(Date.now()) - day0(z[2])) / 864e5);
+  const zones = Object.values(d.snow).filter(z => age(z) <= 7 && z[0] > 0);
+  if (!zones.length) return null;
+  const v = zones.map(z => z[0]), days = Math.min(...zones.map(age));
+  return {lo: Math.min(...v), hi: Math.max(...v), days, path: d.path || "/"};
 }
 
 // ---------- About the resort (the "Om orten" page) ----------
@@ -3880,6 +3894,12 @@ function drawForecast(){
   const powderOn = (d, v) => v >= POWDER_CM && deepEnough(d) && fluffy(d);
   const meas = measuredDepth(r), depthCm = meas ? meas.cm : F.depth != null ? F.depth * 100 : null;
   const thinNow = depthCm != null && depthCm < BASE_OK_CM;
+  // Snow depth in the piste, as the resort reports it (Norway). With at least PISTE_OK_CM it softens the "thin snowpack" messages,
+  // which are about the natural snow (a station or the weather model), not about the pistes the lifts serve.
+  const PISTE_OK_CM = 30, piste = isTour(r) ? null : pisteReport(r), pisteOk = !!piste && piste.lo >= PISTE_OK_CM;
+  const pisteTxt = piste ? (piste.lo === piste.hi ? uSnow(piste.lo, 0) : `${uSnowN(piste.lo, 0)}–${uSnow(piste.hi, 0)}`) : "";
+  const pisteWhen = piste ? (piste.days < 1 ? T("idag", "today") : piste.days === 1 ? T("i går", "yesterday") : T(`för ${piste.days} dygn sedan`, `${piste.days} days ago`)) : "";
+  const pisteLine = piste ? `<br>${T("Snödjup i pisten", "Snow depth in the piste")} <b>${pisteTxt}</b><small class="dsrc">${T(`rapporterat av orten ${pisteWhen}`, `reported by the resort ${pisteWhen}`)} · <a href="https://fnugg.no${esc(piste.path)}" target="_blank" rel="noopener">fnugg.no</a></small>` : "";
   // Spread between the weather models (null until they arrive, or with fewer than two covering the time)
   const M = F.models;
   const spread = vals => { const v = vals.filter(x => x != null).sort((a, b) => a - b);
@@ -3916,6 +3936,7 @@ function drawForecast(){
   // The answer in a few words, first in the summary: is it worth going?
   const dom = powderOn(bestD, bestV) ? ["powder", T(`Puderdag ${rel(bestD)}`, `Powder day ${rel(bestD)}`)]
     : bestV >= POWDER_CM && !thinNow ? ["good", T(`Mycket nysnö ${rel(bestD)}`, `Lots of new snow ${rel(bestD)}`)]
+    : thinNow && pisteOk && bestV < POWDER_CM ? ["thin", T(`Lite snö i terrängen, pisten har ${pisteTxt}`, `Little snow in the terrain, the piste has ${pisteTxt}`)]
     : thinNow && bestV < POWDER_CM ? ["thin", isTour(r) ? T("För lite snö för topptur ännu", "Too little snow for touring yet") : T("Tunt snötäcke, kolla att orten har öppnat", "Thin snowpack, check that the resort is open")]
     : bestV >= POWDER_CM ? ["good", T(`Mycket nysnö ${rel(bestD)}`, `Lots of new snow ${rel(bestD)}`)]
     : bestV >= 3 ? ["some", T(`Lite nysnö ${rel(bestD)}`, `A little new snow ${rel(bestD)}`)]
@@ -3925,7 +3946,9 @@ function drawForecast(){
   const ca = meas ? "" : T("ca ", "about ");
   const leadThin = bestV >= POWDER_CM && fluffy(bestD) && !powderOn(bestD, bestV);   // the lead already says the snowpack is thin
   const sentence = [lead,
-    thinNow ? (depthCm < 1 ? (meas ? T("Ingen snö i backen ännu, kolla att orten har öppnat.", "No snow on the slopes yet, check that the resort has opened.")
+    thinNow && pisteOk ? T(`${depthCm < 1 ? (meas ? "Ingen snö vid mätstationen" : "Vädermodellen har ingen natursnö vid toppen") : `I terrängen ligger bara ${ca}${uSnow(depthCm)}`}, men orten rapporterar ${pisteTxt} i pisten.`,
+        `${depthCm < 1 ? (meas ? "No snow at the measuring station" : "The weather model has no natural snow at the top") : `Only ${ca}${uSnow(depthCm)} in the terrain`}, but the resort reports ${pisteTxt} in the piste.`)
+    : thinNow ? (depthCm < 1 ? (meas ? T("Ingen snö i backen ännu, kolla att orten har öppnat.", "No snow on the slopes yet, check that the resort has opened.")
         : T("Vädermodellen har ingen snö vid toppen ännu, kolla att orten har öppnat.", "The weather model has no snow at the top yet, check that the resort has opened."))
       : leadThin ? T(`Just nu ligger bara ${ca}${uSnow(depthCm)} vid toppen.`, `Right now there is only ${ca}${uSnow(depthCm)} at the top.`)
       : isTour(r) ? T(`Bara ${ca}${uSnow(depthCm)} snö, för tunt för topptur ännu.`, `Only ${ca}${uSnow(depthCm)} of snow, too thin for touring yet.`)
@@ -3933,7 +3956,7 @@ function drawForecast(){
     : peak >= 3 ? `${cap(T("intensivast", "heaviest"))} ${partOf(peakAt)}.` : ""].filter(Boolean).join(" ");
   const chips = [
     bestV >= 3 && bq.kind ? `<span class="schip sq-${snowqKey(bq)}">❄ ${snowqText(bq)} ${rel(bestD)}</span>` : "",
-    thinNow && dom[0] !== "thin" ? `<span class="schip warn">${T("Tunt snötäcke", "Thin snowpack")}</span>` : "",
+    thinNow && dom[0] !== "thin" ? `<span class="schip warn">${pisteOk ? T("Lite snö i terrängen", "Little snow in the terrain") : T("Tunt snötäcke", "Thin snowpack")}</span>` : "",
     rainDays.length ? `<span class="schip rain">${T("Regn i dalen", "Rain at the base")} ${rel(rainDays[0])}</span>`
       : baseSnow72 >= 2 ? `<span class="schip ok">❄ ${T("Snö i hela backen", "Snow on the whole mountain")}</span>` : "",
     gust >= 20 ? `<span class="schip warn">${T("Hård vind", "Strong wind")} ${rel(H[gustAt].slice(0, 10))}, ${T("byar", "gusts")} ${uWind(gust)}</span>`
@@ -3947,7 +3970,7 @@ function drawForecast(){
     <div class="sumtop">
       <div><span class="label">${T("Kommande 3 dygn vid toppen", "Next 3 days at the top")}</span><div class="sumbig">${uSnowN(next72)}<small> ${SNOW_U}</small></div>${modelBar(range72, next72)}</div>
       <div class="sumside">${T("Senaste 3 dygn", "Last 3 days")} <b>${uSnow(past72)}</b>${meas ? `<br>${T("Snödjup", "Snow depth")} <b>${uSnow(meas.cm)}</b><small class="dsrc">${meas.alt != null ? T(`uppmätt på ${uH(meas.alt)}, ${esc(meas.name)}`, `measured at ${uH(meas.alt)}, ${esc(meas.name)}`) : T(`uppmätt vid ${esc(meas.name)}`, `measured at ${esc(meas.name)}`)}</small>`
-        : F.depth != null ? `<br>${T("Snödjup ca", "Snow depth about")} <b>${uSnow(F.depth * 100)}</b><small class="dsrc">${T("vädermodellen, vid toppen", "weather model, at the top")}</small>` : ""}</div>
+        : F.depth != null ? `<br>${T("Snödjup i terrängen ca", "Snow depth in the terrain about")} <b>${uSnow(F.depth * 100)}</b><small class="dsrc">${T("natursnö enligt vädermodellen vid toppen; snökanoner och pistbearbetning ingår inte, så pisten kan ha mer", "natural snow from the weather model at the top; snow guns and grooming are not included, so the piste can have more")}</small>` : ""}${pisteLine}</div>
     </div>
     <p class="sumtext">${sentence}</p>
     ${chips ? `<div class="schips">${chips}</div>` : ""}
@@ -3968,8 +3991,8 @@ function drawForecast(){
     <div class="flg"><span>${T(`cm vid toppen (${uH(r.top)})`, `cm at the top (${uH(r.top)})`).replace("cm", SNOW_U)}</span><span><i class="lg-past"></i>${T("fallit", "fallen")}</span><span><i class="lg-fut"></i>${T("väntas", "expected")}</span>${
       days10.some(d => d >= today && dayRain(d) >= 1) ? `<span><i class="rainfill"></i>${T("regn i dalen", "rain at the base")}</span>` : ""}${
       days10.some(d => d >= today && dayRange(d)?.max >= 1) ? `<span><i class="lg-rng"></i>${T("kan bli", "could be")}</span>` : ""}</div>
-    <details class="how"><summary>${T("Så räknar vi", "How it is worked out")}</summary><p class="hint">${T(`Spannet kommer från ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. Snödjupet är uppmätt vid en station i backen när det finns en (högst 3 km från en lift och mellan dalen och toppen), annars vädermodellens uppskattning vid toppen. Puderdag visas bara när det väntas minst ${uSnow(POWDER_CM)} nysnö som puder och snötäcket är minst ${uSnow(BASE_OK_CM)}. Snötypen räknas från temperaturen medan snön faller: torrt puder vid ${uTemp(-7)} eller kallare, puder upp till ${uTemp(-3)}, annars tung snö, och blöt snö vid plusgrader eller regn. Puder kräver minst ${uSnow(POWDER_CM)}, mindre kall snö heter torr nysnö.`,
-      `The spread comes from ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. The snow depth is measured at a station on the slopes when there is one (at most 3 km from a lift, between the base and the top), otherwise it is the weather model's estimate at the top. Powder day only shows with at least ${uSnow(POWDER_CM)} of new powder on a snowpack of at least ${uSnow(BASE_OK_CM)}. The snow type comes from the temperature while it falls: dry powder at ${uTemp(-7)} or colder, powder up to ${uTemp(-3)}, heavy snow above that, and wet snow above freezing or with rain. Powder needs at least ${uSnow(POWDER_CM)}; less cold snow is dry new snow.`)}</p></details>
+    <details class="how"><summary>${T("Så räknar vi", "How it is worked out")}</summary><p class="hint">${T(`Spannet kommer från ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. Snödjupet är uppmätt vid en station i backen när det finns en (högst 3 km från en lift och mellan dalen och toppen), annars vädermodellens uppskattning av natursnön vid toppen. För norska orter visas också snödjupet i pisten, så som orten själv rapporterar det till Fnugg (inte äldre än en vecka). Puderdag visas bara när det väntas minst ${uSnow(POWDER_CM)} nysnö som puder och snötäcket är minst ${uSnow(BASE_OK_CM)}. Snötypen räknas från temperaturen medan snön faller: torrt puder vid ${uTemp(-7)} eller kallare, puder upp till ${uTemp(-3)}, annars tung snö, och blöt snö vid plusgrader eller regn. Puder kräver minst ${uSnow(POWDER_CM)}, mindre kall snö heter torr nysnö.`,
+      `The spread comes from ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. The snow depth is measured at a station on the slopes when there is one (at most 3 km from a lift, between the base and the top), otherwise it is the weather model's estimate of the natural snow at the top. Norwegian resorts also show the snow depth in the piste, as the resort itself reports it to Fnugg (no older than a week). Powder day only shows with at least ${uSnow(POWDER_CM)} of new powder on a snowpack of at least ${uSnow(BASE_OK_CM)}. The snow type comes from the temperature while it falls: dry powder at ${uTemp(-7)} or colder, powder up to ${uTemp(-3)}, heavy snow above that, and wet snow above freezing or with rain. Powder needs at least ${uSnow(POWDER_CM)}; less cold snow is dry new snow.`)}</p></details>
   </section>`;
 
   // --- Hour by hour, drawn the way Yr and Meteoblue do it: sky every three hours, a temperature curve, snow and rain
