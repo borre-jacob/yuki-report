@@ -216,6 +216,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1p
 .sumtext{margin:0;font-size:15.5px;max-width:62ch}
 .lvl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .lvl .label{margin-right:2px}
+.lvl[hidden]{display:none}
 .lvl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 13px var(--body);cursor:pointer}
 .lvl button[aria-pressed="true"]{background:var(--snow);border-color:var(--snow);color:#fff}
 @media(max-width:520px){.lvl .label{display:none}.lvl{gap:5px}.lvl button{padding:4px 8px;font-size:12px}}
@@ -2643,6 +2644,7 @@ async function renderDetail(id){
         <div class="panel ovcard" id="ov-cam" hidden></div>
       </div>
       <div class="fc" id="fc" hidden>
+        <div class="lvl" id="lvl" role="group" aria-label="${T("Prognos för vilken höjd", "Forecast for which height")}" hidden></div>
         <div class="ftabs" role="tablist" aria-label="${T("Visa prognosen som", "Show the forecast as")}">
           ${FC_TABS.map(([k, sv, en]) => `<button type="button" role="tab" id="ft-${k}" aria-controls="fp-${k}" aria-selected="false">${T(sv, en)}</button>`).join("")}
         </div>
@@ -4055,8 +4057,6 @@ function drawForecast(){
   };
   const outlookHtml = outlook(top.daily.time.slice(todayIdx, todayIdx + 3)) + outlook(top.daily.time.slice(todayIdx + 3, todayIdx + 6));
   $("#stats").innerHTML = `<section class="sum" aria-label="${T("Sammanfattning", "Summary")}">
-    ${hasLevels(r) ? `<div class="lvl" role="group" aria-label="${T("Prognos för vilken höjd", "Forecast for which height")}"><span class="label">${T("Prognos för", "Forecast for")}</span>${
-      [["top", T("Topp", "Top")], ["mid", T("Mitt", "Mid")], ["base", T("Dal", "Base")]].map(([k, n]) => `<button type="button" data-lv="${k}" aria-pressed="${k === LV}">${n} ${uH(r[k])}</button>`).join("")}</div>` : ""}
     <p class="nextsnow"><i aria-hidden="true">❄</i> ${nextSnow}</p>
     <p class="dom v-${dom[0]}">${dom[1]}</p>
     <div class="sumtop">
@@ -4088,7 +4088,12 @@ function drawForecast(){
       `The spread comes from ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. The snow depth is measured at a station on the slopes when there is one (at most 3 km from a lift, between the base and the top), otherwise it is the weather model's estimate of the natural snow at the top (snow guns and grooming are not included, so the piste can have more). Norwegian resorts also show the snow depth in the piste, as the resort itself reports it to Fnugg (no older than a week). Powder day only shows with at least ${uSnow(POWDER_CM)} of new powder on a snowpack of at least ${uSnow(BASE_OK_CM)}. The snow type comes from the temperature while it falls: dry powder at ${uTemp(-7)} or colder, powder up to ${uTemp(-3)}, heavy snow above that, and wet snow above freezing or with rain. Powder needs at least ${uSnow(POWDER_CM)}; less cold snow is dry new snow. A bluebird day has sun (under 35% cloud between sunrise and sunset), light wind (gusts under ${uWind(14)}), no snow or rain falling and a snowpack to ski on.`)}</p></details>
   </section>`;
 
-  $("#stats").querySelectorAll(".lvl button").forEach(b => b.onclick = () => setFcLevel(b.dataset.lv));
+  // The height choice sits above Days / Table / Heights
+  const lvBox = $("#lvl");
+  lvBox.hidden = !hasLevels(r);
+  lvBox.innerHTML = hasLevels(r) ? `<span class="label">${T("Prognos för", "Forecast for")}</span>${
+    [["top", T("Topp", "Top")], ["mid", T("Mitt", "Mid")], ["base", T("Dal", "Base")]].map(([k, n]) => `<button type="button" data-lv="${k}" aria-pressed="${k === LV}">${n} ${uH(r[k])}</button>`).join("")}` : "";
+  lvBox.querySelectorAll("button").forEach(b => b.onclick = () => setFcLevel(b.dataset.lv));
 
   // --- Hour by hour, drawn the way Yr and Meteoblue do it: sky every three hours, a temperature curve, snow and rain
   // bars against a scale, wind arrows, night shaded and a line at the current hour. Tap an hour for its numbers.
