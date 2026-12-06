@@ -214,17 +214,10 @@ select{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1p
 .sumside{font-size:13px;color:var(--muted);text-align:right}
 .sumside b{color:var(--ink);font-family:var(--display);font-size:16px}
 .sumtext{margin:0;font-size:15.5px;max-width:62ch}
-.sumside>br:first-child{display:none}
 .nextsnow{margin:0;align-self:flex-start;font-size:13.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 .nextsnow b{color:var(--ink)}.nextsnow i{font-style:normal;color:var(--future);margin-right:2px}
-.persnow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.persnow .pt{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
-.persnow .label{font-size:10.5px;letter-spacing:.04em}
-.persnow b{font:700 21px/1 var(--display);color:var(--ink)}.persnow small{font-size:12px;font-weight:600;color:var(--muted)}
-.persnow .now{border-color:var(--future);background:var(--future-soft)}.persnow .now b{color:var(--future)}
 .outlook{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 .outlook p{margin:0}.outlook b{color:var(--ink)}
-@media(max-width:520px){.persnow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .schips{display:flex;flex-wrap:wrap;gap:6px}
 .schip{font-size:12.5px;border-radius:999px;padding:3px 10px;background:var(--bg);display:inline-flex;align-items:center;gap:6px}
 .schip.ok{background:color-mix(in srgb,var(--snow) 14%,var(--surface))}
@@ -3999,15 +3992,11 @@ function drawForecast(){
   ].join("");
   const days10 = top.daily.time.slice(Math.max(0, todayIdx - 3), todayIdx + 7);
   const dmax = Math.max(5, ...days10.map(d => Math.max(top.daily.snowfall_sum[top.daily.time.indexOf(d)] || 0, d >= today ? dayRange(d)?.max || 0 : 0)));
-  // The next snowfall in one line, snow per period, and a few words on the days ahead (laid out like snow-forecast.com)
+  // The next snowfall in one line and a few words on the days ahead (laid out like snow-forecast.com)
   const dayCm = d => top.daily.snowfall_sum[top.daily.time.indexOf(d)] || 0;
   const nextDay = top.daily.time.slice(todayIdx, todayIdx + 10).find(d => dayCm(d) >= 1);
   const nextSnow = nextDay ? `${T("Nästa snöfall", "Next snowfall")}: <b>${uSnow(dayCm(nextDay))}</b> ${rel(nextDay)}`
     : T("Ingen snö i prognosen de närmaste 10 dagarna", "No snow in the forecast for the next 10 days");
-  const per = (a, b) => idx + b <= H.length ? sumRange(top.hourly.snowfall, idx + a, idx + b) : null;
-  const periods3 = [[T("Senaste 3 dygn", "Last 3 days"), past72, ""], [T("Kommande 3 dygn", "Next 3 days"), next72, "now"],
-    [T("Dag 4–6", "Days 4–6"), per(73, 145), ""], [T("Dag 7–9", "Days 7–9"), per(145, 217), ""]];
-  const periodStrip = periods3.map(([lab, v, cl]) => `<div class="pt ${cl}"><span class="label">${lab}</span><b>${v == null ? "–" : v < 0.5 ? "0" : uSnowN(v)}<small> ${SNOW_U}</small></b></div>`).join("");
   const outlook = days => {
     const ix = days.map(d => top.daily.time.indexOf(d)).filter(i => i >= 0);
     if (ix.length < 2) return "";
@@ -4027,10 +4016,9 @@ function drawForecast(){
     <p class="dom v-${dom[0]}">${dom[1]}</p>
     <div class="sumtop">
       <div><span class="label">${T("Kommande 3 dygn vid toppen", "Next 3 days at the top")}</span><div class="sumbig">${uSnowN(next72)}<small> ${SNOW_U}</small></div>${modelBar(range72, next72)}</div>
-      <div class="sumside">${pisteLine}${meas ? `<br>${T("Snödjup", "Snow depth")} <b>${uSnow(meas.cm)}</b><small class="dsrc">${meas.alt != null ? T(`uppmätt på ${uH(meas.alt)}, ${esc(meas.name)}`, `measured at ${uH(meas.alt)}, ${esc(meas.name)}`) : T(`uppmätt vid ${esc(meas.name)}`, `measured at ${esc(meas.name)}`)}</small>`
+      <div class="sumside">${T("Senaste 3 dygn", "Last 3 days")} <b>${uSnow(past72)}</b>${pisteLine ? "<br>" + pisteLine : ""}${meas ? `<br>${T("Snödjup", "Snow depth")} <b>${uSnow(meas.cm)}</b><small class="dsrc">${meas.alt != null ? T(`uppmätt på ${uH(meas.alt)}, ${esc(meas.name)}`, `measured at ${uH(meas.alt)}, ${esc(meas.name)}`) : T(`uppmätt vid ${esc(meas.name)}`, `measured at ${esc(meas.name)}`)}</small>`
         : F.depth != null ? `<br>${piste ? T("I terrängen ca", "In the terrain about") : T("Snödjup ca", "Snow depth about")} <b>${uSnow(F.depth * 100)}</b><small class="dsrc">${piste ? T("vädermodell", "weather model") : T("vädermodell, utan snökanoner", "weather model, no snow guns")}</small>` : ""}</div>
     </div>
-    <div class="persnow" aria-label="${T("Snö vid toppen per period", "Snow at the top per period")}">${periodStrip}</div>
     <p class="sumtext">${sentence}</p>
     ${chips ? `<div class="schips">${chips}</div>` : ""}
     <div class="outlook">${outlookHtml}</div>
