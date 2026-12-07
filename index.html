@@ -177,7 +177,7 @@ select{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1p
   font-size:19px;line-height:1;color:var(--muted);cursor:pointer}
 .star:hover{color:var(--fav)}
 .star[aria-pressed="true"]{color:var(--fav)}
-.favbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;vertical-align:middle;margin-left:10px}
+.favbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .favbtn[aria-pressed="true"]{border-color:var(--fav);color:var(--ink);background:color-mix(in srgb,var(--fav) 16%,var(--surface))}
 .favbtn .s{color:var(--fav)}
 .more{border:1px dashed var(--line);background:none;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--snow)}
@@ -793,11 +793,12 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .dhead .newsnow b{color:#fff;font-size:15px}
 @media (max-width:860px){.dhead{min-height:0;padding-bottom:0}.dhead .peak{position:static;display:block;width:100%;margin:4px 0 -6px}}
 .dhead .label{color:rgba(255,255,255,.78);font-weight:500;letter-spacing:.06em}
-.dhead h2{font:700 50px/1.04 var(--display);letter-spacing:-.03em;color:#fff}
+.dhead h2{font:700 clamp(32px,10.5vw,50px)/1.04 var(--display);letter-spacing:-.03em;color:#fff;overflow-wrap:anywhere}
 .dhead .jp{color:rgba(255,255,255,.7)}
-.dhead .favbtn,.dhead .dirbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff}
-.dhead .favbtn .s{color:#ffd66b}
-.dhead .favbtn[aria-pressed="true"]{background:rgba(255,214,107,.22);border-color:#ffd66b}
+.dtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.dtop .favbtn,.dhead .dirbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff}
+.dtop .favbtn .s{color:#ffd66b}
+.dtop .favbtn[aria-pressed="true"]{background:rgba(255,214,107,.22);border-color:#ffd66b}
 .jumps a{background:var(--pill);border:0;color:var(--muted);border-radius:999px;font-weight:600;padding:9px 18px}
 .jumps a:hover{color:var(--ink)}
 .jumps a[aria-selected="true"]{background:var(--snow);color:#fff}
@@ -2740,10 +2741,10 @@ async function renderDetail(id){
   const tab0 = tabOfUrl();
   app.innerHTML = `
     <div id="dview" data-tab="${tab0}">
-      <div><button class="back" id="back">${T("← Alla orter", "← All resorts")}</button></div>
+      <div class="dtop"><button class="back" id="back">${T("← Alla orter", "← All resorts")}</button><button type="button" class="favbtn" id="favbtn" aria-pressed="${favs.has(r.id)}"></button></div>
       <div class="dhead">
         <span class="label">${esc(r.region)}${r.area !== "japan" ? ", " + esc(cname(r.country)) : ""}${isTour(r) ? ` · ${T("topptur", "ski touring")} · ${T("start", "start")} ${uH(r.base)}` : ""}</span>
-        <h2>${esc(r.name)}<span class="jp">${esc(r.jp)}</span><button type="button" class="favbtn" id="favbtn" aria-pressed="${favs.has(r.id)}"></button></h2>
+        <h2>${esc(r.name)}<span class="jp">${esc(r.jp)}</span></h2>
         <div class="dlinks">
           <a class="dirbtn" href="${isTour(r) ? gmapsDir(r.slat, r.slon) : gmapsDir(r.lat, r.lon)}" target="_blank" rel="noopener">${isTour(r) ? T("Vägbeskrivning till startplatsen", "Directions to the start") : T("Vägbeskrivning till backen", "Directions to the slopes")} ↗</a>
           <a class="liftstat" id="liftstat" target="_blank" rel="noopener" hidden></a>
