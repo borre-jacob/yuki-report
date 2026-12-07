@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Yuki Report">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Yuki Report</title>
-<meta name="description" content="Snörapport och lavinprognos för dig som jagar pudersnö i Japan, Skandinavien och Alperna. Med liftar och ställplatser för skidresan.">
+<meta name="description" content="Snörapport och lavinprognos för dig som jagar pudersnö i Japan, Skandinavien, Alperna och Nordamerika. Med liftar och ställplatser för skidresan.">
 <script>/* Chosen light/dark theme and language, set before the page paints. Language: the address (/sv/… or /en/…),
    else the saved choice, else Swedish on Swedish phones and English for everyone else. */
 try{var t=localStorage.getItem("yr-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
@@ -970,7 +970,7 @@ if (location.hostname === "yukireport.com"){
       (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>).
       Kartstil: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Topografisk karta: <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>, <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">GSI</a>, <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> och <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a>.
       Lavinprognoser: Japan Avalanche Network, Varsom (NVE), Naturvårdsverket och de europeiska lavinvarningstjänsterna i
-      <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>.
+      <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>, i USA <a href="https://avalanche.org/" target="_blank" rel="noopener">avalanche.org</a> och i Kanada <a href="https://avalanche.ca/" target="_blank" rel="noopener">Avalanche Canada</a>.
       Liftstatus och öppningsdatum för norska orter: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
       Snittet nysnö per säsong är modellerat av Open-Meteo (ERA5) på ortens mellanhöjd, snitt för tio säsonger.
       Snödjupet per månad för orter i Norge och delar av Sverige är modellerat av <a href="https://www.senorge.no/" target="_blank" rel="noopener">NVE (seNorge)</a>, licens NLOD.
@@ -988,7 +988,7 @@ if (location.hostname === "yukireport.com"){
       (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>).
       Map style: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Topographic map: <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>, <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">GSI</a>, <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> and <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a>.
       Avalanche bulletins: Japan Avalanche Network, Varsom (NVE), the Swedish Environmental Protection Agency and the European avalanche warning services in
-      <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>.
+      <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>, in the USA <a href="https://avalanche.org/" target="_blank" rel="noopener">avalanche.org</a> and in Canada <a href="https://avalanche.ca/" target="_blank" rel="noopener">Avalanche Canada</a>.
       Lift status and opening dates for Norwegian resorts: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
       The average new snow per season is modelled by Open-Meteo (ERA5) at the resort's mid height, averaged over ten seasons.
       Monthly snow depth for resorts in Norway and parts of Sweden is modelled by <a href="https://www.senorge.no/" target="_blank" rel="noopener">NVE (seNorge)</a>, licence NLOD.
@@ -1009,7 +1009,7 @@ const EN = LANG === "en";
 const T = (sv, en) => EN ? en : sv;
 const LOCALE = EN ? "en-GB" : "sv-SE";
 // Country names are stored in Swedish (the code compares them); shown in the chosen language
-const COUNTRY_EN = {Sverige: "Sweden", Norge: "Norway", Frankrike: "France", Italien: "Italy", Schweiz: "Switzerland", "Österrike": "Austria"};
+const COUNTRY_EN = {Sverige: "Sweden", Norge: "Norway", Frankrike: "France", Italien: "Italy", Schweiz: "Switzerland", "Österrike": "Austria", Kanada: "Canada"};
 const cname = c => EN ? COUNTRY_EN[c] || c : c;
 
 // ---------- Resorts (approximate centre coordinates, base/top elevation in m) ----------
@@ -1639,6 +1639,50 @@ const RESORTS = [
   {id:"praalpesina",name:"Prà Alpesina",jp:"",region:"Veneto",lat:45.768,lon:10.863,base:560,top:1830,area:"alps",country:"Italien",eaws:"IT-34-VR-01"},
   {id:"skicivetta",name:"Ski Civetta",jp:"",region:"Veneto",lat:46.402,lon:12.078,base:990,top:2070,area:"alps",country:"Italien",eaws:"IT-34-BL-01"},
   // ----- alps:end -----
+  // ----- namerica:start · Nordamerika: found in OpenStreetMap (named ski areas with lifts), base/top = lowest/highest lift station -----
+  // USA
+  {id:"vail",name:"Vail",jp:"",region:"Colorado",lat:39.611,lon:-106.358,base:2460,top:3520,area:"namerica",country:"USA"},
+  {id:"beavercreek",name:"Beaver Creek",jp:"",region:"Colorado",lat:39.598,lon:-106.527,base:2260,top:3480,area:"namerica",country:"USA"},
+  {id:"breckenridge",name:"Breckenridge",jp:"",region:"Colorado",lat:39.474,lon:-106.073,base:2910,top:3910,area:"namerica",country:"USA"},
+  {id:"keystone",name:"Keystone",jp:"",region:"Colorado",lat:39.578,lon:-105.943,base:2830,top:3740,area:"namerica",country:"USA"},
+  {id:"arapahoebasin",name:"Arapahoe Basin",jp:"",region:"Colorado",lat:39.632,lon:-105.875,base:3290,top:3790,area:"namerica",country:"USA"},
+  {id:"coppermountain",name:"Copper Mountain",jp:"",region:"Colorado",lat:39.482,lon:-106.162,base:2960,top:3740,area:"namerica",country:"USA"},
+  {id:"winterpark",name:"Winter Park",jp:"",region:"Colorado",lat:39.875,lon:-105.772,base:2770,top:3640,area:"namerica",country:"USA"},
+  {id:"snowmass",name:"Aspen Snowmass",jp:"",region:"Colorado",lat:39.192,lon:-106.952,base:2470,top:3810,area:"namerica",country:"USA"},
+  {id:"steamboat",name:"Steamboat",jp:"",region:"Colorado",lat:40.455,lon:-106.77,base:2100,top:3180,area:"namerica",country:"USA"},
+  {id:"telluride",name:"Telluride",jp:"",region:"Colorado",lat:37.921,lon:-107.835,base:2660,top:3780,area:"namerica",country:"USA"},
+  {id:"crestedbutte",name:"Crested Butte",jp:"",region:"Colorado",lat:38.899,lon:-106.949,base:2770,top:3620,area:"namerica",country:"USA"},
+  {id:"parkcity",name:"Park City",jp:"",region:"Utah",lat:40.657,lon:-111.548,base:2050,top:3040,area:"namerica",country:"USA"},
+  {id:"deervalley",name:"Deer Valley",jp:"",region:"Utah",lat:40.619,lon:-111.477,base:1960,top:2900,area:"namerica",country:"USA"},
+  {id:"alta",name:"Alta",jp:"",region:"Utah",lat:40.583,lon:-111.628,base:2600,top:3190,area:"namerica",country:"USA"},
+  {id:"snowbird",name:"Snowbird",jp:"",region:"Utah",lat:40.57,lon:-111.655,base:2370,top:3320,area:"namerica",country:"USA"},
+  {id:"solitude",name:"Solitude",jp:"",region:"Utah",lat:40.616,lon:-111.602,base:2440,top:3040,area:"namerica",country:"USA"},
+  {id:"snowbasin",name:"Snowbasin",jp:"",region:"Utah",lat:41.203,lon:-111.864,base:1950,top:2820,area:"namerica",country:"USA"},
+  {id:"jacksonhole",name:"Jackson Hole",jp:"",region:"Wyoming",lat:43.594,lon:-110.841,base:1940,top:3170,area:"namerica",country:"USA"},
+  {id:"grandtarghee",name:"Grand Targhee",jp:"",region:"Wyoming",lat:43.785,lon:-110.947,base:2320,top:2990,area:"namerica",country:"USA"},
+  {id:"bigsky",name:"Big Sky",jp:"",region:"Montana",lat:45.281,lon:-111.41,base:2080,top:3390,area:"namerica",country:"USA"},
+  {id:"sunvalley",name:"Sun Valley",jp:"",region:"Idaho",lat:43.664,lon:-114.393,base:1760,top:2770,area:"namerica",country:"USA"},
+  {id:"palisades",name:"Palisades Tahoe",jp:"",region:"California",lat:39.18,lon:-120.248,base:1890,top:2650,area:"namerica",country:"USA"},
+  {id:"heavenly",name:"Heavenly",jp:"",region:"California",lat:38.936,lon:-119.912,base:2020,top:3030,area:"namerica",country:"USA"},
+  {id:"mammoth",name:"Mammoth Mountain",jp:"",region:"California",lat:37.642,lon:-119.023,base:2460,top:3360,area:"namerica",country:"USA"},
+  {id:"mtbaker",name:"Mt. Baker",jp:"",region:"Washington",lat:48.857,lon:-121.667,base:1110,top:1560,area:"namerica",country:"USA"},
+  {id:"crystalmountain",name:"Crystal Mountain",jp:"",region:"Washington",lat:46.933,lon:-121.487,base:1340,top:2110,area:"namerica",country:"USA"},
+  {id:"mtbachelor",name:"Mt. Bachelor",jp:"",region:"Oregon",lat:43.991,lon:-121.676,base:1740,top:2740,area:"namerica",country:"USA"},
+  {id:"taos",name:"Taos Ski Valley",jp:"",region:"New Mexico",lat:36.583,lon:-105.451,base:2850,top:3760,area:"namerica",country:"USA"},
+  {id:"killington",name:"Killington",jp:"",region:"Vermont",lat:43.612,lon:-72.798,base:370,top:1270,area:"namerica",country:"USA"},
+  {id:"stowe",name:"Stowe",jp:"",region:"Vermont",lat:44.53,lon:-72.786,base:400,top:1160,area:"namerica",country:"USA"},
+  // Kanada
+  {id:"whistler",name:"Whistler Blackcomb",jp:"",region:"British Columbia",lat:50.09,lon:-122.934,base:650,top:2250,area:"namerica",country:"Kanada"},
+  {id:"revelstoke",name:"Revelstoke",jp:"",region:"British Columbia",lat:50.967,lon:-118.128,base:520,top:2220,area:"namerica",country:"Kanada"},
+  {id:"kickinghorse",name:"Kicking Horse",jp:"",region:"British Columbia",lat:51.289,lon:-117.065,base:1260,top:2430,area:"namerica",country:"Kanada"},
+  {id:"fernie",name:"Fernie",jp:"",region:"British Columbia",lat:49.459,lon:-115.103,base:1070,top:2070,area:"namerica",country:"Kanada"},
+  {id:"redmountain",name:"Red Mountain",jp:"",region:"British Columbia",lat:49.103,lon:-117.837,base:1160,top:2020,area:"namerica",country:"Kanada"},
+  {id:"bigwhite",name:"Big White",jp:"",region:"British Columbia",lat:49.731,lon:-118.934,base:1510,top:2280,area:"namerica",country:"Kanada"},
+  {id:"sunpeaks",name:"Sun Peaks",jp:"",region:"British Columbia",lat:50.89,lon:-119.896,base:1200,top:2080,area:"namerica",country:"Kanada"},
+  {id:"lakelouise",name:"Lake Louise",jp:"",region:"Alberta",lat:51.453,lon:-116.132,base:1650,top:2650,area:"namerica",country:"Kanada"},
+  {id:"sunshine",name:"Banff Sunshine",jp:"",region:"Alberta",lat:51.086,lon:-115.774,base:1660,top:2680,area:"namerica",country:"Kanada"},
+  {id:"tremblant",name:"Mont-Tremblant",jp:"",region:"Québec",lat:46.218,lon:-74.559,base:260,top:870,area:"namerica",country:"Kanada"},
+  // ----- namerica:end -----
 ];
 RESORTS.forEach(r => { r.area = r.area || "japan"; r.country = r.country || "Japan"; r.mid = Math.round((r.base + r.top) / 2); });
 
@@ -1647,6 +1691,7 @@ const AREAS = {
   japan:       {name:"Japan",                        sauna:"Onsen",                           flag:"JP"},
   scandinavia: {name:T("Skandinavien", "Scandinavia"), sauna:T("Bastu & bad", "Sauna & pool"), flag:"SE NO FI"},
   alps:        {name:T("Alperna", "The Alps"),        sauna:T("Bad & bastu", "Spa & sauna"),  flag:"AT CH FR IT"},
+  namerica:    {name:T("Nordamerika", "North America"), sauna:T("Bad & bastu", "Spa & sauna"),  flag:"US CA"},
 };
 const areaResorts = a => RESORTS.filter(r => r.area === a);
 // Ski touring areas (kind "tour"): lat/lon is the summit, slat/slon the start (a car park), base the start's height
@@ -2509,6 +2554,15 @@ function avalLevel(r, d){
     const issued = b && new Date(b.date.replace(" ", "T") + ":00+09:00");
     return issued && Date.now() - issued < 30 * 3600e3 ? Math.max(0, ...(b.levels || [])) : 0;
   }
+  if (r.country === "USA"){
+    const z = d.us?.[r.id];
+    return z && z.level > 0 && new Date(z.to) > Date.now() ? z.level : 0;
+  }
+  if (r.country === "Kanada"){
+    const v = d.ca?.[r.id];
+    const day = v && new Date(v.until) > Date.now() && v.days.find(x => x.date >= localDay(0, v.tz));
+    return day ? Math.max(0, ...day.levels) : 0;
+  }
   if (r.country === "Sverige"){
     const v = SE_AVAL[r.id], b = v && d.se?.[v.a];
     return b && b.level > 0 && new Date(b.validTo) > Date.now() ? b.level : 0;
@@ -2624,7 +2678,16 @@ const TIPS_ALPS = EN ? [
   `Vinterutrustning är ett krav i bergen: vinterdäck och snökedjor i bilen (i Frankrike och Italien under vintersäsongen enligt lag i bergsområden).`,
   `Österrike och Schweiz kräver vägavgift (vignette) och Italien och Frankrike har betalmotorvägar.`,
 ];
-const TIPS = {japan: TIPS_JAPAN, scandinavia: TIPS_SCANDINAVIA, alps: TIPS_ALPS};
+const TIPS_NAMERICA = EN ? [
+  `Visitors from most of Europe need an online travel authorisation before they leave: ESTA for the USA, eTA for flying to Canada.`,
+  `Many mountain roads require winter tyres or chains, for example many highways in British Columbia and Interstate 70 in Colorado.`,
+  `The resorts in Colorado and Utah are high, often with the base above 2000 m. Take it easy the first days and drink plenty.`,
+] : [
+  `Svenskar behöver ett resetillstånd på nätet innan resan: ESTA till USA och eTA för att flyga till Kanada.`,
+  `Många bergsvägar kräver vinterdäck eller snökedjor, till exempel många vägar i British Columbia och Interstate 70 i Colorado.`,
+  `Orterna i Colorado och Utah ligger högt, ofta med dalstationen över 2000 m. Ta det lugnt de första dagarna och drick mycket.`,
+];
+const TIPS = {japan: TIPS_JAPAN, scandinavia: TIPS_SCANDINAVIA, alps: TIPS_ALPS, namerica: TIPS_NAMERICA};
 
 async function renderDetail(id){
   const r = RESORTS.find(x => x.id === id);
@@ -3398,6 +3461,8 @@ async function fillAval(r){
     const d = await avalData(r.area);
     B = r.area === "japan" ? avalJapan(r, d?.jan)
       : r.area === "alps" ? await avalAlps(r, recentAval(d)?.eaws)
+      : r.country === "USA" ? avalUS(r, d?.us)
+      : r.country === "Kanada" ? avalCanada(r, d?.ca)
       : r.country === "Norge" ? await avalNorway(r, recentAval(d)?.no)
       : r.country === "Sverige" ? avalSweden(r, d?.se)
       : avalNone(r, T("Finland har ingen nationell lavinprognos.", "Finland has no national avalanche bulletin."));
@@ -3589,6 +3654,45 @@ async function eawsCard(r, central){
     dayNote: trend ? T(`Trend till i morgon: ${trend}.`, `Trend for tomorrow: ${trend}.`) : tomorrow ? "" : T("Morgondagens prognos kommer runt kl. 17.", "Tomorrow's bulletin comes out around 17:00."),
     bands, forHill, problems,
     text: body ? {body, lang, label: T("Prognosens huvudbudskap", "Bulletin highlights")} : null, links};
+}
+
+// ---- USA: the danger level for each forecast zone from avalanche.org's public map (data/avalanche/namerica.json under
+// "us", from tools/fetch_avalanche.py). It has no height bands or problems: those are in the centre's own bulletin.
+// A level is only shown while it is valid, as avalanche.org asks.
+function avalUS(r, us){
+  const map = srcLink("https://avalanche.org/", T("Lavinkartan på avalanche.org", "The map at avalanche.org"));
+  if (!us) return avalMissing([map]);
+  const z = us[r.id];
+  if (!z) return avalNone(r, T(`${esc(r.name)} ligger utanför de amerikanska lavincentrens områden.`, `${esc(r.name)} is outside the US avalanche centres' zones.`), [map]);
+  const links = [srcLink(z.link, T(`Hela prognosen hos ${esc(z.center)}`, `Full bulletin at ${esc(z.center)}`))];
+  const issued = z.from ? new Date(z.from) : null;
+  if (!(z.level > 0 && new Date(z.to) > Date.now())) return avalOff(z.zone, issued && fmtWhen(issued, z.tz, true), links);
+  return {ok: true, level: z.level, area: z.zone, source: z.center, issued, issuedText: issued ? fmtWhen(issued, z.tz) : "",
+    days: [{label: T("I dag", "Today"), level: z.level}],
+    dayNote: (z.warning ? `<b>${T("Lavinvarning är utfärdad.", "An avalanche warning is in force.")}</b> ` : "")
+      + T("Områdets högsta nivå för dygnet. Höjder och lavinproblem står i hela prognosen.", "The highest level in the zone for the day. Elevations and avalanche problems are in the full bulletin."),
+    bands: [{label: T("Hela området", "Whole area"), level: z.level}], problems: [], text: null, links};
+}
+
+// ---- Canada: Avalanche Canada's bulletins (with Parks Canada's and Avalanche Québec's), under "ca": levels for three
+// heights a day and the problems. Only the figures are shown; the forecasters' text is read at the source.
+function avalCanada(r, ca){
+  const v = ca?.[r.id];
+  const links = [srcLink(v?.url || "https://avalanche.ca/forecasts", T("Hela prognosen på avalanche.ca", "Full bulletin at avalanche.ca"))];
+  if (!ca) return avalMissing(links);
+  if (!v) return avalNone(r, T(`${esc(r.name)} ligger utanför de kanadensiska prognosområdena.`, `${esc(r.name)} is outside the Canadian forecast regions.`), links);
+  const issued = new Date(v.issued), today = localDay(0, v.tz), next = localDay(1, v.tz);
+  const at = v.days.findIndex(x => x.date >= today), day = v.days[at];
+  const level = day ? Math.max(0, ...day.levels) : 0;
+  if (!(new Date(v.until) > Date.now() && level)) return avalOff(v.area, fmtWhen(issued, v.tz, true), links);
+  const dayName = d => d === today ? T("I dag", "Today") : d === next ? T("I morgon", "Tomorrow") : cap(new Date(d + "T12:00").toLocaleDateString(LOCALE, {weekday: "long"}));
+  const days = v.days.slice(at, at + 2).map(x => ({label: dayName(x.date), level: Math.max(0, ...x.levels)})).filter(x => x.level);
+  const problems = v.problems.map(p => avalProblem({name: p.name, sv: PROBLEM_SV[p.name.toLowerCase()], rings: RINGS_JAN,
+    // The aspects count for each height the problem is marked at (alpine, treeline, below)
+    grid: p.heights.map(on => p.aspects.map(a => a && on ? 2 : 0)), like: p.like, lang: "en"})).filter(Boolean);
+  return {ok: true, level, area: v.area, source: v.forecaster, issued, issuedText: fmtWhen(issued, v.tz), days,
+    tomorrow: days.find(x => x.label === T("I morgon", "Tomorrow"))?.level || 0,
+    bands: day.levels.map((l, i) => ({label: BANDS[i], level: l, where: RINGS_JAN[i]})), problems, text: null, links};
 }
 
 const VARSOM_LIKE = {"unlikely": "unlikely", "possible": "possible", "likely": "likely", "very likely": "very_likely", "almost certain": "certain"};
@@ -3863,9 +3967,10 @@ const MODELS = {
   japan: ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "jma_seamless"],
   scandinavia: ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "metno_seamless"],
   alps: ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "meteofrance_seamless"],
+  namerica: ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "gem_seamless"],
 };
 const MODEL_NAME = {ecmwf_ifs025: "ECMWF", icon_seamless: "ICON", gfs_seamless: "GFS", jma_seamless: "JMA",
-  metno_seamless: "MET Norway", meteofrance_seamless: "Météo-France"};
+  metno_seamless: "MET Norway", meteofrance_seamless: "Météo-France", gem_seamless: "GEM"};
 async function loadModels(r){
   const names = MODELS[r.area] || MODELS.alps, lvl = fcLevelOf(r);
   const p = new URLSearchParams({latitude: r.lat, longitude: r.lon, elevation: r[lvl], hourly: "snowfall", daily: "snowfall_sum",
@@ -5960,9 +6065,9 @@ function myPos(on, map){
 const TOURS = {
   start: () => [
     {t: T("Välkommen till Yuki Report", "Welcome to Yuki Report"),
-     p: T("Snöprognos, lavinläge och kartor för skidorter i Japan, Skandinavien och Alperna. Vill du ha en snabb rundtur?",
-          "Snow forecasts, avalanche conditions and maps for ski resorts in Japan, Scandinavia and the Alps. Want a quick tour?"), first: true},
-    {el: ".seg.area", t: T("Välj område", "Choose an area"), p: T("Byt mellan Japan, Skandinavien och Alperna.", "Switch between Japan, Scandinavia and the Alps.")},
+     p: T("Snöprognos, lavinläge och kartor för skidorter i Japan, Skandinavien, Alperna och Nordamerika. Vill du ha en snabb rundtur?",
+          "Snow forecasts, avalanche conditions and maps for ski resorts in Japan, Scandinavia, the Alps and North America. Want a quick tour?"), first: true},
+    {el: ".seg.area", t: T("Välj område", "Choose an area"), p: T("Byt mellan Japan, Skandinavien, Alperna och Nordamerika.", "Switch between Japan, Scandinavia, the Alps and North America.")},
     {el: "#m-past", up: true, t: T("Ny snö eller prognos", "New snow or forecast"),
      p: T("Sortera orterna på snön som fallit de senaste 3 dygnen, eller på den som väntas de kommande 3.",
           "Sort the resorts by the snow that fell in the last 3 days, or by what is expected in the next 3.")},

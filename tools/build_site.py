@@ -70,9 +70,9 @@ page = page.replace("<title>", "".join(f'<link rel="preconnect" href="{h}">\n' f
 
 # --- Resorts as the app lists them ---
 CC_EN = {"Sverige": "Sweden", "Norge": "Norway", "Finland": "Finland", "Österrike": "Austria", "Schweiz": "Switzerland",
-         "Frankrike": "France", "Italien": "Italy", "Japan": "Japan"}
-CC_ISO = {"Sverige": "SE", "Norge": "NO", "Finland": "FI", "Österrike": "AT", "Schweiz": "CH", "Frankrike": "FR", "Italien": "IT", "Japan": "JP"}
-AREA = {"japan": ("Japan", "Japan"), "scandinavia": ("Skandinavien", "Scandinavia"), "alps": ("Alperna", "The Alps")}
+         "Frankrike": "France", "Italien": "Italy", "Japan": "Japan", "USA": "USA", "Kanada": "Canada"}
+CC_ISO = {"Sverige": "SE", "Norge": "NO", "Finland": "FI", "Österrike": "AT", "Schweiz": "CH", "Frankrike": "FR", "Italien": "IT", "Japan": "JP", "USA": "US", "Kanada": "CA"}
+AREA = {"japan": ("Japan", "Japan"), "scandinavia": ("Skandinavien", "Scandinavia"), "alps": ("Alperna", "The Alps"), "namerica": ("Nordamerika", "North America")}
 src_html = open(os.path.join(src, "index.html"), encoding="utf-8").read()
 resorts = []
 for row in re.findall(r'^  \{id:"\w+".*\},$', src_html, re.M):
@@ -238,9 +238,9 @@ urls = []   # (path, {lang: path}) for the sitemap
 # --- Start pages ---
 START = {
     "sv": ("Yuki Report – snörapport, puder och lavinprognos för skidåkare",
-           "Snöprognos timme för timme, puder, lavinläge, uppmätt snö och webbkameror för skidorter i Japan, Skandinavien och Alperna."),
+           "Snöprognos timme för timme, puder, lavinläge, uppmätt snö och webbkameror för skidorter i Japan, Skandinavien, Alperna och Nordamerika."),
     "en": ("Yuki Report – snow forecast, powder and avalanche conditions for skiers",
-           "Hour-by-hour snow forecasts, powder, avalanche conditions, measured snow and webcams for ski resorts in Japan, Scandinavia and the Alps."),
+           "Hour-by-hour snow forecasts, powder, avalanche conditions, measured snow and webcams for ski resorts in Japan, Scandinavia, the Alps and North America."),
 }
 alt_start = {"sv": "/sv/", "en": "/en/", "x-default": "/"}
 for lang, (title, desc) in START.items():
