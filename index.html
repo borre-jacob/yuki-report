@@ -4315,7 +4315,7 @@ function drawForecast(){
   // night 18–06), oldest at the left, newest at the right: the model's own picture of what fell and blew, not measurements.
   const pastDays = top.daily.time.slice(0, todayIdx).filter(d => H.indexOf(d + "T06:00") >= 0), pastSum = pastDays.reduce((a, d) => a + dayCm(d), 0);
   const pastCards = [...pastDays].reverse();
-  const hmg = days => {
+  const hmg = (days, gid) => {
     const P = periods(days), N = P.length, W = 48;
     const avg = (arr, p) => { const v = (arr || []).slice(p.s, p.e).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const I = P.map(p => {
@@ -4337,7 +4337,7 @@ function drawForecast(){
       return key ? `<svg viewBox="0 0 24 24" aria-hidden="true">${skyIcon(key, isSnow ? lvl(o.sn, 1, 3) : lvl(o.rn, 1.5, 4), o.night)}</svg>` : "";
     };
     const col = j => `grid-column:${j + 2}`;
-    const dayHead = days.map((d, k) => `<button type="button" class="hm-d" data-d="${d}" style="grid-column:${k * 3 + 2}/span 3;grid-row:1">${cap(WD[wdOf(d)])} ${+d.slice(8)}/${+d.slice(5, 7)}<small>${dayCm(d) >= 0.5 ? uSnow(dayCm(d)) : "–"}</small></button>`).join("");
+    const dayHead = days.map((d, k) => `<button type="button" class="hm-d" data-d="${d}" style="grid-column:${k * 3 + 2}/span 3;grid-row:1">${d === today ? T("Idag", "Today") : cap(WD[wdOf(d)])} ${+d.slice(8)}/${+d.slice(5, 7)}<small>${dayCm(d) >= 0.5 ? uSnow(dayCm(d)) : "–"}</small></button>`).join("");
     return `<div class="hmg"><div class="hm" style="grid-template-columns:38px repeat(${N},${W}px)">
       ${I.map((o, j) => `<span class="hm-bg ${o.night ? "n" : ""} ${j % 3 === 0 ? "ds" : ""}" style="${col(j)};grid-row:1/7"></span>`).join("")}
       ${dayHead}
@@ -4347,26 +4347,29 @@ function drawForecast(){
       ${I.map((o, j) => `<span class="hm-i" style="${col(j)};grid-row:3">${sky(o)}</span>`).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:4;padding-top:20px">${TEMP_U}</span>
       <span class="hm-t" style="grid-column:2/-1;grid-row:4">${t0 < 0 && t1 > 0 ? `<span class="zero" style="top:calc(14px + (100% - 20px) * ${(zy / 100).toFixed(3)})"></span>` : ""}
-        <svg viewBox="0 0 ${N * W} 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hmgt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+        <svg viewBox="0 0 ${N * W} 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
           <stop class="warm" offset="${(zOff / 100).toFixed(3)}"/><stop class="cold" offset="${(zOff / 100).toFixed(3)}"/></linearGradient></defs>
-          <polyline points="${pts}" fill="none" stroke="url(#hmgt)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+          <polyline points="${pts}" fill="none" stroke="url(#${gid})" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
         ${I.map((o, j) => o.t == null ? "" : `<span class="tl" style="left:${(j + .5) * W}px;top:calc(14px + (100% - 20px) * ${(ty(o.t) / 100).toFixed(3)})">${uTempN(o.t)}°</span>`).join("")}</span>
       <span class="hm-l" style="grid-column:1;grid-row:5;position:relative"><span class="ax" style="top:${BT - BH}px">${uSnowN(scale)} ${SNOW_U}</span><span class="ax" style="top:${BT - BH / 2}px">${uSnowN(scale / 2)}</span><span class="ax" style="top:${BT}px">0</span></span>
       <span class="hm-grid" style="grid-column:2/-1;grid-row:5"><span class="gl" style="top:${BT - BH}px"></span><span class="gl" style="top:${BT - BH / 2}px"></span><span class="gl" style="top:${BT}px;border-top:1px solid var(--muted)"></span></span>
-      ${I.map((o, j) => `<span class="hm-b" style="${col(j)};grid-row:5">${val[j] >= 0.3 ? `<small>${uSnowN(val[j])}</small>` : ""}<i class="${o.rr ? "r" : ""}" style="height:${val[j] >= 0.05 ? Math.max(2, val[j] / scale * BH).toFixed(1) + "px" : 0}"></i></span>`).join("")}
+      ${I.map((o, j) => `<span class="hm-b" style="${col(j)};grid-row:5">${val[j] >= 0.5 ? `<small>${uSnowN(val[j])}</small>` : ""}<i class="${o.rr ? "r" : ""}" style="height:${val[j] >= 0.05 ? Math.max(2, val[j] / scale * BH).toFixed(1) + "px" : 0}"></i></span>`).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:6;line-height:1.15">${WIND_U}<br><small style="font-size:9.5px">${T("byar", "gusts")}</small></span>
       ${I.map((o, j) => `<span class="hm-w ${o.g >= 15 ? "x" : o.g >= 10 ? "s" : ""}" style="${col(j)};grid-row:6"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(o.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(o.sp)}<small>${uWindN(o.g)}</small></span>`).join("")}
     </div></div>`;
   };
+  // The same chart for the coming days, above the day cards
+  const aheadFull = ahead.filter(d => H.indexOf(d + "T06:00") >= 0);
+  $("#fp-days").insertAdjacentHTML("afterbegin", `<div class="panel histbox"><p class="hint">${T(`Så blir vädret ${atLv} de närmaste ${aheadFull.length} dagarna: <b>${uSnow(sum7)}</b> snö. Varje dag är delad i förmiddag (06–12), eftermiddag (12–18) och natt (18–06). Tryck på en dag för timme för timme.`, `The weather ${atLv} over the next ${aheadFull.length} days: <b>${uSnow(sum7)}</b> of snow. Each day is split in morning (06–12), afternoon (12–18) and night (18–06). Tap a day for hour by hour.`)}</p>${hmg(aheadFull, "hmgd")}</div>`);
+  const openDay = (box, b) => { const c = $(box).querySelector(`.daycard[data-d="${b.dataset.d}"]`); if (!c) return;
+    c.setAttribute("aria-expanded", "true"); fcOpen.add(b.dataset.d); c.scrollIntoView({behavior: "smooth", block: "start"}); };
+  $("#fp-days").querySelectorAll(".hm-d").forEach(b => b.onclick = () => openDay("#fp-days", b));
   $("#fp-hist").innerHTML = pastDays.length ? `<div class="panel histbox"><p class="hint">${T(`Så blev vädret ${atLv} de senaste ${pastDays.length} dygnen: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i förmiddag (06–12), eftermiddag (12–18) och natt (18–06). Tryck på en dag för timme för timme. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar.`, `How the weather turned out ${atLv} over the last ${pastDays.length} days: <b>${uSnow(pastSum)}</b> of snow. Each day is split in morning (06–12), afternoon (12–18) and night (18–06). Tap a day for hour by hour. The figures are the weather model's analysis of what happened, not measurements.`)}</p>
-      ${hmg(pastDays)}</div>
+      ${hmg(pastDays, "hmgh")}</div>
     <h4 class="histh">${T("Timme för timme", "Hour by hour")}</h4>` + pastCards.map(d => card(d, top.daily.time.indexOf(d) - todayIdx, true)).join("") : `<p class="hint">${T("Ingen historik tillgänglig just nu.", "No history available right now.")}</p>`;
   document.querySelectorAll("#fp-hist .mg").forEach(wireMg);
   document.querySelectorAll("#fp-hist .daycard").forEach(wireCard);
-  $("#fp-hist").querySelectorAll(".hm-d").forEach(b => b.onclick = () => {
-    const c = $("#fp-hist").querySelector(`.daycard[data-d="${b.dataset.d}"]`); if (!c) return;
-    c.setAttribute("aria-expanded", "true"); fcOpen.add(b.dataset.d); c.scrollIntoView({behavior: "smooth", block: "start"});
-  });
+  $("#fp-hist").querySelectorAll(".hm-d").forEach(b => b.onclick = () => openDay("#fp-hist", b));
   if (!$("#fp-hist").hidden) showFcTab("hist");
 
   $("#fc").hidden = false;
