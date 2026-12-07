@@ -280,8 +280,8 @@ details.how .hint{margin-top:6px}
 .ftabs button{font-weight:600;font-size:14px;border:0;border-radius:9px;padding:8px 0;background:transparent;color:var(--muted-2);cursor:pointer}
 .ftabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .daycards{display:flex;flex-direction:column;gap:8px}
-.hmg{overflow-x:auto;margin:0 -16px;padding:0 16px}
-.hm{display:grid;grid-template-rows:auto auto 34px 84px 120px 46px;position:relative;width:max-content;user-select:none;-webkit-user-select:none}
+.hmg{overflow-x:auto;margin:0 -10px}
+.hm{display:grid;grid-template-rows:auto auto 34px 84px 120px 46px;position:relative;user-select:none;-webkit-user-select:none}
 .hm>*{position:relative;z-index:1}.hm .hm-bg{z-index:0;pointer-events:none}.hm .hm-bg.ds{border-left:1px solid var(--line)}.hm .hm-bg.n::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45}
 .hm-l{position:sticky!important;left:0;z-index:4!important;background:var(--surface);font:500 10px var(--mono);color:var(--muted);text-align:right;padding-right:6px}
 .hm-l .ax{position:absolute;right:6px;transform:translateY(-50%);line-height:1}
@@ -4339,7 +4339,7 @@ function drawForecast(){
     };
     const col = j => `grid-column:${j + 2}`;
     const dayHead = days.map((d, k) => `<button type="button" class="hm-d" data-d="${d}" style="grid-column:${k * 3 + 2}/span 3;grid-row:1">${d === today ? T("Idag", "Today") : cap(WD[wdOf(d)])} ${+d.slice(8)}/${+d.slice(5, 7)}<small>${dayCm(d) >= 0.5 ? uSnow(dayCm(d)) : "–"}</small></button>`).join("");
-    return `<div class="hmg"><div class="hm" style="grid-template-columns:38px repeat(${N},${W}px)">
+    return `<div class="hmg"><div class="hm" style="grid-template-columns:44px repeat(${N},minmax(0,1fr));min-width:${44 + N * W}px">
       ${I.map((o, j) => `<span class="hm-bg ${o.night ? "n" : ""} ${j % 3 === 0 ? "ds" : ""}" style="${col(j)};grid-row:1/7"></span>`).join("")}
       ${dayHead}
       <span class="hm-l" style="grid-column:1;grid-row:1"></span><span class="hm-l" style="grid-column:1;grid-row:2"></span>
@@ -4351,7 +4351,7 @@ function drawForecast(){
         <svg viewBox="0 0 ${N * W} 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
           <stop class="warm" offset="${(zOff / 100).toFixed(3)}"/><stop class="cold" offset="${(zOff / 100).toFixed(3)}"/></linearGradient></defs>
           <polyline points="${pts}" fill="none" stroke="url(#${gid})" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-        ${I.map((o, j) => o.t == null ? "" : `<span class="tl" style="left:${(j + .5) * W}px;top:calc(14px + (100% - 20px) * ${(ty(o.t) / 100).toFixed(3)})">${uTempN(o.t)}°</span>`).join("")}</span>
+        ${I.map((o, j) => o.t == null ? "" : `<span class="tl" style="left:${((j + .5) / N * 100).toFixed(2)}%;top:calc(14px + (100% - 20px) * ${(ty(o.t) / 100).toFixed(3)})">${uTempN(o.t)}°</span>`).join("")}</span>
       <span class="hm-l" style="grid-column:1;grid-row:5;position:relative"><span class="ax" style="top:${BT - BH}px">${uSnowN(scale)} ${SNOW_U}</span><span class="ax" style="top:${BT - BH / 2}px">${uSnowN(scale / 2)}</span><span class="ax" style="top:${BT}px">0</span></span>
       <span class="hm-grid" style="grid-column:2/-1;grid-row:5"><span class="gl" style="top:${BT - BH}px"></span><span class="gl" style="top:${BT - BH / 2}px"></span><span class="gl" style="top:${BT}px;border-top:1px solid var(--muted)"></span></span>
       ${I.map((o, j) => `<span class="hm-b" style="${col(j)};grid-row:5">${val[j] >= 0.5 ? `<small>${uSnowN(val[j])}</small>` : ""}<i class="${o.rr ? "r" : ""}" style="height:${val[j] >= 0.05 ? Math.max(2, val[j] / scale * BH).toFixed(1) + "px" : 0}"></i></span>`).join("")}
