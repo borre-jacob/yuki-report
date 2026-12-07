@@ -280,7 +280,13 @@ details.how .hint{margin-top:6px}
 .ftabs button{font-weight:600;font-size:14px;border:0;border-radius:9px;padding:8px 0;background:transparent;color:var(--muted-2);cursor:pointer}
 .ftabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .daycards{display:flex;flex-direction:column;gap:8px}
-.histnote{font-size:13px;color:var(--muted);margin:0 2px 2px}.histnote b{color:var(--ink)}
+.histbox{display:grid;gap:10px}.histbox .hint{margin:0}.histbox .hint b{color:var(--ink)}.histh{margin:6px 2px 0;font-size:14px}
+.hist{display:grid;gap:4px}.hrow{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:4px;align-items:stretch;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+button.hrow{cursor:pointer;border-radius:8px}button.hrow:hover .hc{outline:1px solid var(--line)}
+.hhead{font:600 11px var(--mono);color:var(--muted);text-align:center;text-transform:uppercase}
+.hd{display:flex;flex-direction:column;justify-content:center;font:600 12px var(--mono)}.hd small{font-weight:500;color:var(--muted);font-size:10.5px}.hd em{font:600 11px var(--body);font-style:normal;color:var(--snow);margin-top:2px}
+.hc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:7px;padding:5px 2px;background:var(--bg);min-height:54px}
+.hc b{font:700 15px var(--body)}.hc small{font-size:10.5px;color:var(--muted);line-height:1.2}.hc small.hot{color:var(--warn-ink);font-weight:600}.hc.rain{background:color-mix(in srgb,var(--toilet) 18%,var(--bg))}.hc.rain b{color:var(--toilet);font-size:12px}
 .daycard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:4px 10px;align-items:center;cursor:pointer;background:var(--surface);text-align:left;width:100%}
 .daycard.best{border-color:var(--future);box-shadow:0 0 0 1px var(--future) inset}
 .daycard .d{font:600 12px var(--mono);line-height:1.3}
@@ -4221,10 +4227,31 @@ function drawForecast(){
     </button>`;
   };
   $("#fp-days").innerHTML = ahead.map((d, k) => card(d, k, false)).join("");
-  // History: the days that have passed, newest first (the model's own picture of what fell and blew, not measurements)
+  // History: the days that have passed, newest first (the model's own picture of what fell and blew, not measurements).
+  // An overview with each day split in morning, afternoon and night, then the day cards for hour by hour.
   const past = top.daily.time.slice(0, todayIdx).reverse(), pastSum = past.reduce((a, d) => a + dayCm(d), 0);
-  $("#fp-hist").innerHTML = past.length ? `<p class="hint histnote">${T(`Så blev vädret ${atLv} de senaste ${past.length} dygnen: <b>${uSnow(pastSum)}</b> snö. Samma vy som Dagar, men bakåt i tiden. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar.`, `How the weather turned out ${atLv} over the last ${past.length} days: <b>${uSnow(pastSum)}</b> of snow. The same view as Days, looking back. The figures are the weather model's analysis of what happened, not measurements.`)}</p>`
-    + past.map(d => card(d, top.daily.time.indexOf(d) - todayIdx, true)).join("") : `<p class="hint">${T("Ingen historik tillgänglig just nu.", "No history available right now.")}</p>`;
+  const avgOf = (arr, s0, e0) => { const v = arr.slice(s0, e0).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  const histCell = (s0, e0) => {
+    const sn = sumRange(top.hourly.snowfall, s0, e0), rn = sumRange(top.hourly.rain || [], s0, e0), t = avgOf(top.hourly.temperature_2m, s0, e0);
+    let x = 0, y = 0, sp = 0, n = 0, g = 0;
+    for (let i = s0; i < e0; i++){ const w = top.hourly.wind_speed_10m[i] || 0, dd = top.hourly.wind_direction_10m?.[i]; sp += w; n++; g = Math.max(g, top.hourly.wind_gusts_10m?.[i] || 0);
+      if (dd != null){ x += w * Math.sin(dd * Math.PI / 180); y += w * Math.cos(dd * Math.PI / 180); } }
+    const dir = x || y ? CMP[Math.round(((Math.atan2(x, y) * 180 / Math.PI + 360) % 360) / 45) % 8] + " " : "";
+    const rainy = isRain(sn, rn);
+    return `<span class="hc ${rainy ? "rain" : ""}" ${rainy ? "" : `style="background:${shadeSnow(sn)};color:${snowInk(sn)}"`}><b>${rainy ? T("regn", "rain") : sn >= 0.5 ? uSnowN(sn) : "–"}</b><small>${t != null ? uTempN(t) + "°" : ""}</small><small class="${g >= 20 ? "hot" : ""}">${dir}${uWindN(n ? sp / n : 0)} (${uWindN(g)})</small></span>`;
+  };
+  const histRows = past.map(d => {
+    const a0 = H.indexOf(d + "T06:00"), k = top.daily.time.indexOf(d) - todayIdx;
+    if (a0 < 0 || a0 + 24 > H.length) return "";
+    return `<button type="button" class="hrow" data-d="${d}"><span class="hd">${k === -1 ? T("Igår", "Yest.") : cap(WD[wdOf(d)])}<small>${+d.slice(8)}/${+d.slice(5, 7)}</small><em>${dayCm(d) >= 0.5 ? uSnow(dayCm(d)) : "–"}</em></span>${histCell(a0, a0 + 6)}${histCell(a0 + 6, a0 + 12)}${histCell(a0 + 12, a0 + 24)}</button>`;
+  }).join("");
+  $("#fp-hist").innerHTML = past.length ? `<div class="panel histbox"><p class="hint">${T(`Så blev vädret ${atLv} de senaste ${past.length} dygnen: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i förmiddag (06–12), eftermiddag (12–18) och natt (18–06): snö, temperatur och vind (byar). Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar.`, `How the weather turned out ${atLv} over the last ${past.length} days: <b>${uSnow(pastSum)}</b> of snow. Each day is split in morning (06–12), afternoon (12–18) and night (18–06): snow, temperature and wind (gusts). The figures are the weather model's analysis of what happened, not measurements.`)}</p>
+      <div class="hist"><div class="hrow hhead"><span></span><span>${T("Fm", "AM")}</span><span>${T("Em", "PM")}</span><span>${T("Natt", "Night")}</span></div>${histRows}</div></div>
+    <h4 class="histh">${T("Timme för timme", "Hour by hour")}</h4>` + past.map(d => card(d, top.daily.time.indexOf(d) - todayIdx, true)).join("") : `<p class="hint">${T("Ingen historik tillgänglig just nu.", "No history available right now.")}</p>`;
+  $("#fp-hist").querySelectorAll(".hrow[data-d]").forEach(b => b.onclick = () => {
+    const c = $("#fp-hist").querySelector(`.daycard[data-d="${b.dataset.d}"]`); if (!c) return;
+    c.setAttribute("aria-expanded", "true"); fcOpen.add(b.dataset.d); c.scrollIntoView({behavior: "smooth", block: "start"});
+  });
   document.querySelectorAll("#fp-days .mg, #fp-hist .mg").forEach(m => {
     const read = m.nextElementSibling, sel = m.querySelector(".mg-sel");
     const pick = e => { const c = e.target.closest("[data-j]"); if (!c) return; const j = +c.dataset.j;
