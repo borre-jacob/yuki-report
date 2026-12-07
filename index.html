@@ -293,8 +293,8 @@ details.how .hint{margin-top:6px}
 .hm-t .tl{position:absolute;transform:translate(-50%,-100%);margin-top:-3px;font:600 10.5px var(--mono);color:var(--ink);white-space:nowrap}
 .hm-t .zero{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}.hm-t .warm{stop-color:var(--onsen)}.hm-t .cold{stop-color:var(--snow)}
 .hm-grid{pointer-events:none}.hm-grid .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
-.hm-b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 7px;z-index:2!important}.hm-b i{display:block;width:100%;background:var(--future);border-radius:2px 2px 0 0}.hm-b i.r{background:var(--toilet)}
-.hm-b small{font:600 10px var(--mono);color:var(--ink);margin-bottom:1px}
+.hm-b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 7px;z-index:2!important}.hm-b i{display:block;width:100%;background:var(--future);border-radius:2px 2px 0 0}.hm-b i.r{background:var(--toilet)}.hm-b i.r+i{border-radius:0}
+.hm-b small{font:600 10px/1.1 var(--mono);color:var(--ink);margin-bottom:1px;white-space:nowrap}.hm-b small.r{color:var(--toilet)}.hm-b small.s{color:var(--future)}
 .hm-w{display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 11px/1.15 var(--mono);color:var(--ink)}.hm-w svg{width:14px;height:14px;margin-bottom:1px}.hm-w small{font-size:9.5px;color:var(--muted);font-weight:500}.hm-w.s{color:var(--warn)}.hm-w.x{color:var(--lift)}
 .histbox{display:grid;gap:10px}.hm-title{font:600 12px var(--mono)}.hm-head{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;text-align:left}
 .hm-head .chev{font-size:12px;color:var(--muted);transition:transform .15s}.hm-head[aria-expanded="true"] .chev{transform:rotate(180deg)}.hm-head[aria-expanded="false"]~*{display:none!important}.histbox .hint{margin:0}.histbox .hint b{color:var(--ink)}.histh{margin:6px 2px 0;font-size:14px}
@@ -4329,7 +4329,7 @@ function drawForecast(){
         if (dd != null){ x += w * Math.sin(dd * Math.PI / 180); y += w * Math.cos(dd * Math.PI / 180); } }
       return {p, sn, rn, night, dark: night || p.lab === T("Kväll", "Eve"), rr: isRain(sn, rn), t: avg(top.hourly.temperature_2m, p), c: avg(top.hourly.cloud_cover, p), sp: n ? sp / n : 0, g, dir: (Math.atan2(x, y) * 180 / Math.PI + 360) % 360};
     });
-    const val = I.map(o => o.rr ? o.rn * 0.7 : o.sn), mx = Math.max(0, ...val), scale = [2, 5, 10, 15, 20, 30, 50].find(v => v >= mx) || Math.ceil(mx / 10) * 10;
+    const val = I.map(o => o.rr ? o.sn + o.rn * 0.7 : o.sn), mx = Math.max(0, ...val), scale = [2, 5, 10, 15, 20, 30, 50].find(v => v >= mx) || Math.ceil(mx / 10) * 10;
     // The numbers over the bars: whole centimetres, so a day's three add up to the total in its heading
     const nums = I.map(o => o.sn >= 0.5 ? uSnowN(o.sn) : "");
     if (!IN) days.forEach(d => {
@@ -4365,7 +4365,9 @@ function drawForecast(){
         ${I.map((o, j) => o.t == null ? "" : `<span class="tl" style="left:${((j + .5) / N * 100).toFixed(2)}%;top:calc(14px + (100% - 20px) * ${(ty(o.t) / 100).toFixed(3)})">${uTempN(o.t)}°</span>`).join("")}</span>
       <span class="hm-l" style="grid-column:1;grid-row:5;position:relative"><span class="ax" style="top:${BT - BH}px">${uSnowN(scale)} ${SNOW_U}</span><span class="ax" style="top:${BT - BH / 2}px">${uSnowN(scale / 2)}</span><span class="ax" style="top:${BT}px">0</span></span>
       <span class="hm-grid" style="grid-column:2/-1;grid-row:5"><span class="gl" style="top:${BT - BH}px"></span><span class="gl" style="top:${BT - BH / 2}px"></span><span class="gl" style="top:${BT}px;border-top:1px solid var(--muted)"></span></span>
-      ${I.map((o, j) => `<span class="hm-b" style="${col(j)};grid-row:5">${nums[j] ? `<small>${nums[j]}</small>` : ""}<i class="${o.rr ? "r" : ""}" style="height:${val[j] >= 0.05 ? Math.max(2, val[j] / scale * BH).toFixed(1) + "px" : 0}"></i></span>`).join("")}
+      ${I.map((o, j) => { const h = v => v >= 0.05 ? Math.max(2, v / scale * BH).toFixed(1) + "px" : 0;
+        // A rainy part stacks the rain (green, in mm) on whatever snow fell (blue, in cm), so each number has its own piece of the bar
+        return `<span class="hm-b" style="${col(j)};grid-row:5">${o.rr ? `<small class="r">${IN ? uRain(o.rn) : Math.round(o.rn) + " mm"}</small>` : ""}${nums[j] ? `<small${o.rr ? ' class="s"' : ""}>${nums[j]}</small>` : ""}${o.rr ? `<i class="r" style="height:${h(o.rn * 0.7)}"></i>` : ""}<i style="height:${h(o.sn)}"></i></span>`; }).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:6;line-height:1.15">${WIND_U}<br><small style="font-size:9.5px">${T("byar", "gusts")}</small></span>
       ${I.map((o, j) => `<span class="hm-w ${o.g >= 15 ? "x" : o.g >= 10 ? "s" : ""}" style="${col(j)};grid-row:6"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(o.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(o.sp)}<small>${uWindN(o.g)}</small></span>`).join("")}
     </div></div>`;
@@ -4374,11 +4376,12 @@ function drawForecast(){
   const ovHead = key => `<button type="button" class="hm-head" data-ov="${key}" aria-expanded="${!fcOpen.has("ov-closed:" + key)}"><span class="hm-title">${T("Översikt", "Overview")}</span><span class="chev" aria-hidden="true">▾</span></button>`;
   // The same chart for the coming days, above the day cards
   const aheadFull = ahead.filter(d => H.indexOf(d + "T06:00") >= 0);
-  $("#fp-days").insertAdjacentHTML("afterbegin", `<div class="panel histbox">${ovHead("days")}<p class="hint">${T(`Så blir vädret ${atLv} de närmaste ${aheadFull.length} dagarna: <b>${uSnow(sum7)}</b> snö. Varje dag är delad i natt (00–08), dag (08–16) och kväll (16–24). Tryck på en dag för timme för timme.`, `The weather ${atLv} over the next ${aheadFull.length} days: <b>${uSnow(sum7)}</b> of snow. Each day is split in night (00–08), day (08–16) and evening (16–24). Tap a day for hour by hour.`)}</p>${hmg(aheadFull, "hmgd")}</div>`);
+  const rainNote = days => periods(days).some(p => isRain(sumAt(top, "snowfall", p), sumAt(top, "rain", p))) ? " " + T("Gröna staplar är regn, i mm.", "Green bars are rain, in mm.") : "";
+  $("#fp-days").insertAdjacentHTML("afterbegin", `<div class="panel histbox">${ovHead("days")}<p class="hint">${T(`Så blir vädret ${atLv} de närmaste ${aheadFull.length} dagarna: <b>${uSnow(sum7)}</b> snö. Varje dag är delad i natt (00–08), dag (08–16) och kväll (16–24). Tryck på en dag för timme för timme.${rainNote(aheadFull)}`, `The weather ${atLv} over the next ${aheadFull.length} days: <b>${uSnow(sum7)}</b> of snow. Each day is split in night (00–08), day (08–16) and evening (16–24). Tap a day for hour by hour.${rainNote(aheadFull)}`)}</p>${hmg(aheadFull, "hmgd")}</div>`);
   const openDay = (box, b) => { const c = $(box).querySelector(`.daycard[data-d="${b.dataset.d}"]`); if (!c) return;
     c.setAttribute("aria-expanded", "true"); fcOpen.add(b.dataset.d); c.scrollIntoView({behavior: "smooth", block: "start"}); };
   $("#fp-days").querySelectorAll(".hm-d").forEach(b => b.onclick = () => openDay("#fp-days", b));
-  $("#fp-hist").innerHTML = pastDays.length ? `<div class="panel histbox">${ovHead("hist")}<p class="hint">${T(`Så blev vädret ${atLv} de senaste ${pastDays.length - 1} dygnen och idag: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i natt (00–08), dag (08–16) och kväll (16–24). Tryck på en dag för timme för timme. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar; idag efter nu-strecket är prognos.`, `How the weather turned out ${atLv} over the last ${pastDays.length - 1} days and today: <b>${uSnow(pastSum)}</b> of snow. Each day is split in night (00–08), day (08–16) and evening (16–24). Tap a day for hour by hour. The figures are the weather model's analysis of what happened, not measurements; today after the now line is forecast.`)}</p>
+  $("#fp-hist").innerHTML = pastDays.length ? `<div class="panel histbox">${ovHead("hist")}<p class="hint">${T(`Så blev vädret ${atLv} de senaste ${pastDays.length - 1} dygnen och idag: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i natt (00–08), dag (08–16) och kväll (16–24). Tryck på en dag för timme för timme. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar; idag efter nu-strecket är prognos.${rainNote(pastDays)}`, `How the weather turned out ${atLv} over the last ${pastDays.length - 1} days and today: <b>${uSnow(pastSum)}</b> of snow. Each day is split in night (00–08), day (08–16) and evening (16–24). Tap a day for hour by hour. The figures are the weather model's analysis of what happened, not measurements; today after the now line is forecast.${rainNote(pastDays)}`)}</p>
       ${hmg(pastDays, "hmgh")}</div>
     <h4 class="histh">${T("Timme för timme", "Hour by hour")}</h4>` + pastCards.map(d => card(d, top.daily.time.indexOf(d) - todayIdx, true)).join("") : `<p class="hint">${T("Ingen historik tillgänglig just nu.", "No history available right now.")}</p>`;
   document.querySelectorAll("#fp-hist .mg").forEach(wireMg);
