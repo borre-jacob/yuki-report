@@ -3917,7 +3917,7 @@ function drawForecast(){
   const F = fcData;
   if (!F || curId() !== F.r.id || !$("#stats")) return;
   const {r, top: topAt, base, mid, idx, todayIdx} = F;
-  // Everything below follows the chosen height; "topAt" is the real top for the table and the heights view
+  // Everything below follows the chosen height; "topAt" is the real top for the table
   const LV = fcLevelOf(r), top = {top: topAt, mid, base}[LV];
   const atLv = {top: T("vid toppen", "at the top"), mid: T("på mitten", "at mid height"), base: T("i dalen", "at the base")}[LV];
   const H = mid.hourly.time, today = top.daily.time[todayIdx];
