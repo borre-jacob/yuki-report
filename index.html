@@ -847,8 +847,8 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .aboutlist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.55;color:var(--muted-2)}
 .aboutchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.aboutchips span{color:var(--muted);font-weight:600;margin-right:2px}
 .aboutchips i{font-style:normal;background:var(--snow-soft);color:var(--snow-ink);border-radius:999px;padding:3px 11px;font-weight:600}
-/* The overview shows the summary without the ten-day chart */
-#dview[data-tab="ov"] #stats :is(.mchart,.flg,.how){display:none}
+/* The overview shows the summary with the ten-day chart instead of the text about the days ahead */
+#dview[data-tab="ov"] #stats :is(.outlook,.how){display:none}
 #dview{display:flex;flex-direction:column;gap:16px}
 /* The overview is a grid of small cards: the next days and the avalanche, then the webcam and the map (in miniature, with
    its buttons, but without the lists and the planning bar that belong to the Karta page) */
