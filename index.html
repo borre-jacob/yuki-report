@@ -4272,20 +4272,22 @@ function drawForecast(){
       ${lv ? dayBadge(lv, rel(d)) : ""}</button>`; }).join("")}</div>
     <button type="button" class="ovgo" data-go="vader"><span></span><span class="more">${T("Hela prognosen", "The full forecast")} →</span></button>`;
 
-  // --- Table and heights: morning 06–12, afternoon 12–18, night 18–06, per day ---
-  const periods = days => {
-    const out = [];
-    for (const d of days){
-      const a = H.indexOf(d + "T06:00");
-      if (a < 0) continue;
-      [[a, a + 6, T("Fm", "AM")], [a + 6, a + 12, T("Em", "PM")], [a + 12, a + 24, T("Natt", "Night")]].forEach(([s, e, lab]) => { if (e <= H.length) out.push({d, s, e, lab}); });
-    }
-    return out;
+  // --- Table and overview: the calendar day in three parts, night 00–08, day 08–16, evening 16–24, so they add up to the day's total ---
+  const periods = days => days.flatMap(d => { const a = H.indexOf(d + "T00:00"); return a < 0 || a + 24 > H.length ? [] :
+    [[0, T("Natt", "Night")], [8, T("Dag", "Day")], [16, T("Kväll", "Eve")]].map(([h, lab]) => ({d, h, s: a + h, e: a + h + 8, lab, night: h === 0})); });
+  // Whole centimetres shared out over the parts of a day (largest remainder first), so they always add up to the rounded total
+  const wholeCm = (vals, total) => {
+    const n = vals.map(v => Math.floor(v));
+    let left = Math.round(total) - n.reduce((a, b) => a + b, 0);
+    vals.map((v, k) => [v - n[k], k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0){ n[k]++; left--; } });
+    return n;
   };
   const sumAt = (loc, key, p) => sumRange(loc.hourly[key] || [], p.s, p.e);
   const range = (arr, p) => arr.slice(p.s, p.e).filter(x => x != null);
-    const cell = (loc, p) => { const sn = sumAt(loc, "snowfall", p), rn = sumAt(loc, "rain", p);
-    return isRain(sn, rn) ? ["", `<span class="rn">${T("regn", "rain")}</span>`] : ["", `<span class="sc" style="background:${shadeSnow(sn)};color:${snowInk(sn)}">${sn >= 0.5 ? uSnowN(sn) : "–"}</span>`]; };
+  const cell = (loc, p) => { const sn = sumAt(loc, "snowfall", p), rn = sumAt(loc, "rain", p);
+    if (isRain(sn, rn)) return ["", `<span class="rn">${T("regn", "rain")}</span>`];
+    const a = p.s - p.h, v = IN ? sn : wholeCm([0, 8, 16].map(h => sumRange(loc.hourly.snowfall, a + h, a + h + 8)), loc.daily.snowfall_sum[loc.daily.time.indexOf(p.d)] || 0)[p.h / 8];
+    return ["", `<span class="sc" style="background:${shadeSnow(v)};color:${snowInk(v)}">${v >= (IN ? 0.5 : 1) ? uSnowN(v) : "–"}</span>`]; };
   // f(p) gives [class, html] for one cell; the first period of each day gets the day divider
   const row = (P, label, f, cls = "") => `<tr class="${cls}"><th scope="row">${label}</th>${P.map((p, j) => { const [c, h] = f(p); return `<td class="${j % 3 === 0 ? "ds " : ""}${c}">${h}</td>`; }).join("")}</tr>`;
   const windCell = p => {
@@ -4295,7 +4297,7 @@ function drawForecast(){
     const dir = x || y ? CMP[Math.round(((Math.atan2(x, y) * 180 / Math.PI + 360) % 360) / 45) % 8] + " " : "";
     return [g >= 20 ? "hot" : "", `${dir}${uWindN(n ? s / n : 0)}<small> (${uWindN(g)})</small>`];
   };
-  // The table of morning, afternoon and night per day; "aval" adds the avalanche level row (forecast days only)
+  // The table of night, day and evening per day; "aval" adds the avalanche level row (forecast days only)
   const buildTable = (P, aval) => { const dayCols = [...new Set(P.map(p => p.d))];
     return `<div class="fctable"><table>
     <thead><tr><th scope="row"></th>${dayCols.map(d => `<th colspan="${P.filter(p => p.d === d).length}" class="ds">${d === today ? T("Idag", "Today") : cap(WD[wdOf(d)])} ${+d.slice(8)}/${+d.slice(5, 7)}</th>`).join("")}</tr>
@@ -4309,7 +4311,7 @@ function drawForecast(){
       ${aval ? `<tr class="sep"><th scope="row">${T("Lavin", "Aval.")}</th>${dayCols.map((d, k) => `<td colspan="${P.filter(p => p.d === d).length}" class="ds">${dayBadge(k === 0 ? avl.today : k === 1 ? avl.tomorrow : 0, rel(d))}</td>`).join("")}</tr>` : ""}
     </tbody></table></div>
     <div class="flg"><span>${SNOW_U} ${T("snö", "snow")}</span><span><i style="background:${shadeSnow(2)}"></i>${T("lite", "a little")}</span><span><i style="background:${shadeSnow(15)}"></i>${T("mycket", "a lot")}</span>
-      <span>${T("Fm 06–12 · Em 12–18 · Natt 18–06", "AM 06–12 · PM 12–18 · Night 18–06")}</span>${
+      <span>${T("Natt 00–08 · Dag 08–16 · Kväll 16–24", "Night 00–08 · Day 08–16 · Eve 16–24")}</span>${
       P.some(p => windCell(p)[0] === "hot") ? `<span class="hotkey">${T(`orange vind: byar från ${uWind(20)}`, `orange wind: gusts from ${uWind(20)}`)}</span>` : ""}</div>`; };
   $("#fp-table").innerHTML = buildTable(periods(ahead.slice(0, 5)), true);
 
@@ -4317,9 +4319,7 @@ function drawForecast(){
   const pastDays = top.daily.time.slice(0, todayIdx + 1).filter(d => H.indexOf(d + "T06:00") >= 0), pastSum = pastDays.reduce((a, d) => a + dayCm(d), 0);
   const pastCards = [...pastDays].reverse();
   const hmg = (days, gid) => {
-    // Three parts of the calendar day, so the bars add up to the day's total in the heading (unlike the table's 06-06 day)
-    const P = days.flatMap(d => { const a = H.indexOf(d + "T00:00"); return a < 0 || a + 24 > H.length ? [] :
-      [[0, T("Natt", "Night"), true], [8, T("Dag", "Day"), false], [16, T("Kväll", "Eve"), false]].map(([h, lab, night]) => ({d, s: a + h, e: a + h + 8, lab, night})); });
+    const P = periods(days);
     const N = P.length, W = 48;
     const avg = (arr, p) => { const v = (arr || []).slice(p.s, p.e).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const I = P.map(p => {
@@ -4330,13 +4330,11 @@ function drawForecast(){
       return {p, sn, rn, night, dark: night || p.lab === T("Kväll", "Eve"), rr: isRain(sn, rn), t: avg(top.hourly.temperature_2m, p), c: avg(top.hourly.cloud_cover, p), sp: n ? sp / n : 0, g, dir: (Math.atan2(x, y) * 180 / Math.PI + 360) % 360};
     });
     const val = I.map(o => o.rr ? o.rn * 0.7 : o.sn), mx = Math.max(0, ...val), scale = [2, 5, 10, 15, 20, 30, 50].find(v => v >= mx) || Math.ceil(mx / 10) * 10;
-    // The numbers over the bars: whole centimetres shared out so a day's three always add up to the total in its heading
+    // The numbers over the bars: whole centimetres, so a day's three add up to the total in its heading
     const nums = I.map(o => o.sn >= 0.5 ? uSnowN(o.sn) : "");
     if (!IN) days.forEach(d => {
-      const js = I.map((o, j) => o.p.d === d ? j : -1).filter(j => j >= 0), n = js.map(j => Math.floor(I[j].sn));
-      let left = Math.round(dayCm(d)) - n.reduce((a, b) => a + b, 0);
-      js.map((j, k) => [I[j].sn - n[k], k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0){ n[k]++; left--; } });
-      js.forEach((j, k) => nums[j] = n[k] > 0 ? uSnowN(n[k]) : "");
+      const js = I.map((o, j) => o.p.d === d ? j : -1).filter(j => j >= 0);
+      wholeCm(js.map(j => I[j].sn), dayCm(d)).forEach((n, k) => nums[js[k]] = n > 0 ? uSnowN(n) : "");
     });
     const BH = 96, BT = 120;   // tallest bar and the height of the bar row
     const tv = I.map(o => o.t).filter(x => x != null), t0 = Math.min(...tv), t1 = Math.max(...tv), tsp = Math.max(4, t1 - t0), tmid = (t0 + t1) / 2;
