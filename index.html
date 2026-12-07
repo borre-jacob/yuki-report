@@ -284,7 +284,7 @@ details.how .hint{margin-top:6px}
 .hm{display:grid;grid-template-rows:auto auto 34px 84px 120px 46px;position:relative;user-select:none;-webkit-user-select:none}
 .hm>*{position:relative;z-index:1}.hm .hm-bg{z-index:0;pointer-events:none}.hm .hm-bg.ds{border-left:1px solid var(--line)}.hm .hm-bg.n::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45}
 .hm-l{position:sticky!important;left:0;z-index:4!important;background:var(--surface);font:500 10px var(--mono);color:var(--muted);text-align:right;padding-right:6px}
-.hm-l .ax{position:absolute;right:6px;transform:translateY(-50%);line-height:1}
+.hm-l .ax{position:absolute;right:6px;transform:translateY(-50%);line-height:1}.hm-l .ax em,.mg .ax em{font-style:normal;color:var(--toilet)}
 .hm-d{border:0;background:none;font:700 11.5px var(--mono);color:var(--ink);text-align:center;padding:2px 0 1px;cursor:pointer}.hm-d small{display:block;font:700 11px var(--body);color:var(--snow)}.hm-d:hover{background:var(--future-soft)}
 .hm .hm-now{z-index:3;pointer-events:none}.hm-now i{position:absolute;top:0;bottom:0;border-left:2px solid var(--snow)}.hm-now b{position:absolute;top:121px;left:3px;font:700 9.5px var(--mono);font-style:normal;color:var(--snow);text-transform:uppercase}
 .hm-p{font:500 10px var(--mono);color:var(--muted);text-align:center;padding:2px 0}
@@ -4155,7 +4155,7 @@ function drawForecast(){
     const ws = at(top, "wind_speed_10m"), wg = at(top, "wind_gusts_10m"), wd = at(top, "wind_direction_10m");
     const rr = snow.map((s, j) => rain[j] >= 0.2 && rain[j] > s * 0.7);
     const toU = cm => IN ? cm / 2.54 : cm;
-    const val = snow.map((s, j) => toU(rr[j] ? rain[j] * 0.7 : s));
+    const val = snow.map((s, j) => rr[j] ? (IN ? rain[j] / 25.4 : rain[j]) : toU(s));
     const mx = Math.max(...val), steps = IN ? [0.2, 0.4, 1, 2, 4] : [0.4, 1, 2, 4, 6, 10];
     const scale = steps.find(x => x >= mx) || Math.ceil(mx);
     const di = mid.daily.time.indexOf(d), sr = hourOf(mid.daily.sunrise?.[di]), ss = hourOf(mid.daily.sunset?.[di]);
@@ -4201,7 +4201,7 @@ function drawForecast(){
           <stop class="warm" offset="${(zOff / 100).toFixed(3)}"/><stop class="cold" offset="${(zOff / 100).toFixed(3)}"/></linearGradient></defs>
           <polyline points="${pts}" fill="none" stroke="url(#${id})" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
         ${[1, 4, 7, 10, 13, 16, 19, 22].filter(j => temp[j] != null).map(j => `<span class="tl" style="left:${pct(j + 0.5)};top:calc(14px + (100% - 20px) * ${(ty(temp[j]) / 100).toFixed(3)})">${uTempN(temp[j])}°</span>`).join("")}</span>
-      <span class="lab" style="grid-row:3"><span class="ax" style="top:0">${fmt(scale, scale < 1 ? 1 : 0)} ${SNOW_U}</span><span class="ax" style="top:50%">${fmt(scale / 2, scale / 2 < 1 ? 1 : 0)}</span><span class="ax" style="top:100%">0</span></span>
+      <span class="lab" style="grid-row:3"><span class="ax" style="top:0">${fmt(scale, scale < 1 ? 1 : 0)} ${SNOW_U}${rr.some(Boolean) && !IN ? "<br><em>mm</em>" : ""}</span><span class="ax" style="top:50%">${fmt(scale / 2, scale / 2 < 1 ? 1 : 0)}</span><span class="ax" style="top:100%">0</span></span>
       <span class="c mg-b"><span class="gl" style="top:0"></span><span class="gl" style="top:50%"></span>
         ${mx < 0.05 ? `<span class="none">${T("Ingen snö väntas", "No snow expected")}</span>` : ""}
         ${val.map((v, j) => `<i class="${rr[j] ? "r" : ""}" style="height:${v >= 0.02 ? Math.max(2, v / scale * 100).toFixed(1) + "%" : 0}"></i>`).join("")}</span>
@@ -4236,7 +4236,7 @@ function drawForecast(){
         <span>${T("Vind", "Wind")} ${dir != null ? CMP[Math.round(((dir % 360) + 360) % 360 / 45) % 8] + " " : ""}${uWindN(sp)}, ${T("byar", "gusts")} ${uWind(g)}</span>
         <span>${uTempN(top.daily.temperature_2m_min[i])} ${T("till", "to")} ${uTemp(top.daily.temperature_2m_max[i])}</span>
       </span>
-      <span class="exp">${T(`Timme för timme: snö, temperatur och vind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? ". Grönt är regn" : ""}`, `Hour by hour: snow, temperature and wind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? ". Green is rain" : ""}`)}
+      <span class="exp">${T(`Timme för timme: snö, temperatur och vind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? (IN ? ". Grönt är regn" : ". Grönt är regn, i mm") : ""}`, `Hour by hour: snow, temperature and wind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? (IN ? ". Green is rain" : ". Green is rain, in mm") : ""}`)}
         ${meteogram(d, hs)}
         ${!hist && dayRange(d)?.max >= 1 ? `<span class="mlist">${T(`Snö ${atLv} per modell`, `Snow ${atLv} per model`)}: ${dayModels(d).map(x => `${MODEL_NAME[x.m]} <b>${uSnowN(x.v)}</b>`).join(" · ")} ${SNOW_U}</span>` : ""}</span>
     </button>`;
@@ -4329,7 +4329,9 @@ function drawForecast(){
         if (dd != null){ x += w * Math.sin(dd * Math.PI / 180); y += w * Math.cos(dd * Math.PI / 180); } }
       return {p, sn, rn, night, dark: night || p.lab === T("Kväll", "Eve"), rr: isRain(sn, rn), t: avg(top.hourly.temperature_2m, p), c: avg(top.hourly.cloud_cover, p), sp: n ? sp / n : 0, g, dir: (Math.atan2(x, y) * 180 / Math.PI + 360) % 360};
     });
-    const val = I.map(o => o.rr ? o.sn + o.rn * 0.7 : o.sn), mx = Math.max(0, ...val), scale = [2, 5, 10, 15, 20, 30, 50].find(v => v >= mx) || Math.ceil(mx / 10) * 10;
+    // Rain is read on the same numbers as snow: 7 mm reaches the 7 on the scale (in inches both are simply inches)
+    const rv = o => IN ? o.rn / 10 : o.rn, anyRain = I.some(o => o.rr);
+    const val = I.map(o => o.rr ? o.sn + rv(o) : o.sn), mx = Math.max(0, ...val), scale = [2, 5, 10, 15, 20, 30, 50].find(v => v >= mx) || Math.ceil(mx / 10) * 10;
     // The numbers over the bars: whole centimetres, so a day's three add up to the total in its heading
     const nums = I.map(o => o.sn >= 0.5 ? uSnowN(o.sn) : "");
     if (!IN) days.forEach(d => {
@@ -4363,11 +4365,11 @@ function drawForecast(){
           <stop class="warm" offset="${(zOff / 100).toFixed(3)}"/><stop class="cold" offset="${(zOff / 100).toFixed(3)}"/></linearGradient></defs>
           <polyline points="${pts}" fill="none" stroke="url(#${gid})" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
         ${I.map((o, j) => o.t == null ? "" : `<span class="tl" style="left:${((j + .5) / N * 100).toFixed(2)}%;top:calc(14px + (100% - 20px) * ${(ty(o.t) / 100).toFixed(3)})">${uTempN(o.t)}°</span>`).join("")}</span>
-      <span class="hm-l" style="grid-column:1;grid-row:5;position:relative"><span class="ax" style="top:${BT - BH}px">${uSnowN(scale)} ${SNOW_U}</span><span class="ax" style="top:${BT - BH / 2}px">${uSnowN(scale / 2)}</span><span class="ax" style="top:${BT}px">0</span></span>
+      <span class="hm-l" style="grid-column:1;grid-row:5;position:relative"><span class="ax" style="top:${BT - BH}px">${uSnowN(scale)} ${SNOW_U}${anyRain && !IN ? "<br><em>mm</em>" : ""}</span><span class="ax" style="top:${BT - BH / 2}px">${uSnowN(scale / 2)}</span><span class="ax" style="top:${BT}px">0</span></span>
       <span class="hm-grid" style="grid-column:2/-1;grid-row:5"><span class="gl" style="top:${BT - BH}px"></span><span class="gl" style="top:${BT - BH / 2}px"></span><span class="gl" style="top:${BT}px;border-top:1px solid var(--muted)"></span></span>
       ${I.map((o, j) => { const h = v => v >= 0.05 ? Math.max(2, v / scale * BH).toFixed(1) + "px" : 0;
         // A rainy part stacks the rain (green, in mm) on whatever snow fell (blue, in cm), so each number has its own piece of the bar
-        return `<span class="hm-b" style="${col(j)};grid-row:5">${o.rr ? `<small class="r">${IN ? uRain(o.rn) : Math.round(o.rn) + " mm"}</small>` : ""}${nums[j] ? `<small${o.rr ? ' class="s"' : ""}>${nums[j]}</small>` : ""}${o.rr ? `<i class="r" style="height:${h(o.rn * 0.7)}"></i>` : ""}<i style="height:${h(o.sn)}"></i></span>`; }).join("")}
+        return `<span class="hm-b" style="${col(j)};grid-row:5">${o.rr ? `<small class="r">${IN ? uRain(o.rn) : Math.round(o.rn) + " mm"}</small>` : ""}${nums[j] ? `<small${o.rr ? ' class="s"' : ""}>${nums[j]}</small>` : ""}${o.rr ? `<i class="r" style="height:${h(rv(o))}"></i>` : ""}<i style="height:${h(o.sn)}"></i></span>`; }).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:6;line-height:1.15">${WIND_U}<br><small style="font-size:9.5px">${T("byar", "gusts")}</small></span>
       ${I.map((o, j) => `<span class="hm-w ${o.g >= 15 ? "x" : o.g >= 10 ? "s" : ""}" style="${col(j)};grid-row:6"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(o.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(o.sp)}<small>${uWindN(o.g)}</small></span>`).join("")}
     </div></div>`;
@@ -4376,7 +4378,7 @@ function drawForecast(){
   const ovHead = key => `<button type="button" class="hm-head" data-ov="${key}" aria-expanded="${!fcOpen.has("ov-closed:" + key)}"><span class="hm-title">${T("Översikt", "Overview")}</span><span class="chev" aria-hidden="true">▾</span></button>`;
   // The same chart for the coming days, above the day cards
   const aheadFull = ahead.filter(d => H.indexOf(d + "T06:00") >= 0);
-  const rainNote = days => periods(days).some(p => isRain(sumAt(top, "snowfall", p), sumAt(top, "rain", p))) ? " " + T("Gröna staplar är regn, i mm.", "Green bars are rain, in mm.") : "";
+  const rainNote = days => periods(days).some(p => isRain(sumAt(top, "snowfall", p), sumAt(top, "rain", p))) ? " " + (IN ? T("Gröna staplar är regn.", "Green bars are rain.") : T("Gröna staplar är regn, och för dem visar skalan mm.", "Green bars are rain, and for them the scale reads in mm.")) : "";
   $("#fp-days").insertAdjacentHTML("afterbegin", `<div class="panel histbox">${ovHead("days")}<p class="hint">${T(`Så blir vädret ${atLv} de närmaste ${aheadFull.length} dagarna: <b>${uSnow(sum7)}</b> snö. Varje dag är delad i natt (00–08), dag (08–16) och kväll (16–24). Tryck på en dag för timme för timme.${rainNote(aheadFull)}`, `The weather ${atLv} over the next ${aheadFull.length} days: <b>${uSnow(sum7)}</b> of snow. Each day is split in night (00–08), day (08–16) and evening (16–24). Tap a day for hour by hour.${rainNote(aheadFull)}`)}</p>${hmg(aheadFull, "hmgd")}</div>`);
   const openDay = (box, b) => { const c = $(box).querySelector(`.daycard[data-d="${b.dataset.d}"]`); if (!c) return;
     c.setAttribute("aria-expanded", "true"); fcOpen.add(b.dataset.d); c.scrollIntoView({behavior: "smooth", block: "start"}); };
