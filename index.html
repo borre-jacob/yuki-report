@@ -295,7 +295,8 @@ details.how .hint{margin-top:6px}
 .hm-b{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 7px;z-index:2!important}.hm-b i{display:block;width:100%;background:var(--future);border-radius:2px 2px 0 0}.hm-b i.r{background:var(--toilet)}
 .hm-b small{font:600 10px var(--mono);color:var(--ink);margin-bottom:1px}
 .hm-w{display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 11px/1.15 var(--mono);color:var(--ink)}.hm-w svg{width:14px;height:14px;margin-bottom:1px}.hm-w small{font-size:9.5px;color:var(--muted);font-weight:500}.hm-w.s{color:var(--warn)}.hm-w.x{color:var(--lift)}
-.histbox{display:grid;gap:10px}.hm-title{font:600 12px var(--mono)}.histbox .hint{margin:0}.histbox .hint b{color:var(--ink)}.histh{margin:6px 2px 0;font-size:14px}
+.histbox{display:grid;gap:10px}.hm-title{font:600 12px var(--mono)}.hm-head{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;text-align:left}
+.hm-head .chev{font-size:12px;color:var(--muted);transition:transform .15s}.hm-head[aria-expanded="true"] .chev{transform:rotate(180deg)}.hm-head[aria-expanded="false"]~*{display:none!important}.histbox .hint{margin:0}.histbox .hint b{color:var(--ink)}.histh{margin:6px 2px 0;font-size:14px}
 .daycard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:4px 10px;align-items:center;cursor:pointer;background:var(--surface);text-align:left;width:100%}
 .daycard.best{border-color:var(--future);box-shadow:0 0 0 1px var(--future) inset}
 .daycard .d{font:600 12px var(--mono);line-height:1.3}
@@ -4358,18 +4359,26 @@ function drawForecast(){
       ${I.map((o, j) => `<span class="hm-w ${o.g >= 15 ? "x" : o.g >= 10 ? "s" : ""}" style="${col(j)};grid-row:6"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(o.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(o.sp)}<small>${uWindN(o.g)}</small></span>`).join("")}
     </div></div>`;
   };
+  // The overview opens by default and folds away like a day card; the choice holds while the page is open
+  const ovHead = key => `<button type="button" class="hm-head" data-ov="${key}" aria-expanded="${!fcOpen.has("ov-closed:" + key)}"><span class="hm-title">${T("Översikt", "Overview")}</span><span class="chev" aria-hidden="true">▾</span></button>`;
   // The same chart for the coming days, above the day cards
   const aheadFull = ahead.filter(d => H.indexOf(d + "T06:00") >= 0);
-  $("#fp-days").insertAdjacentHTML("afterbegin", `<div class="panel histbox"><span class="hm-title">${T("Översikt", "Overview")}</span><p class="hint">${T(`Så blir vädret ${atLv} de närmaste ${aheadFull.length} dagarna: <b>${uSnow(sum7)}</b> snö. Varje dag är delad i förmiddag (06–12), eftermiddag (12–18) och natt (18–06). Tryck på en dag för timme för timme.`, `The weather ${atLv} over the next ${aheadFull.length} days: <b>${uSnow(sum7)}</b> of snow. Each day is split in morning (06–12), afternoon (12–18) and night (18–06). Tap a day for hour by hour.`)}</p>${hmg(aheadFull, "hmgd")}</div>`);
+  $("#fp-days").insertAdjacentHTML("afterbegin", `<div class="panel histbox">${ovHead("days")}<p class="hint">${T(`Så blir vädret ${atLv} de närmaste ${aheadFull.length} dagarna: <b>${uSnow(sum7)}</b> snö. Varje dag är delad i förmiddag (06–12), eftermiddag (12–18) och natt (18–06). Tryck på en dag för timme för timme.`, `The weather ${atLv} over the next ${aheadFull.length} days: <b>${uSnow(sum7)}</b> of snow. Each day is split in morning (06–12), afternoon (12–18) and night (18–06). Tap a day for hour by hour.`)}</p>${hmg(aheadFull, "hmgd")}</div>`);
   const openDay = (box, b) => { const c = $(box).querySelector(`.daycard[data-d="${b.dataset.d}"]`); if (!c) return;
     c.setAttribute("aria-expanded", "true"); fcOpen.add(b.dataset.d); c.scrollIntoView({behavior: "smooth", block: "start"}); };
   $("#fp-days").querySelectorAll(".hm-d").forEach(b => b.onclick = () => openDay("#fp-days", b));
-  $("#fp-hist").innerHTML = pastDays.length ? `<div class="panel histbox"><span class="hm-title">${T("Översikt", "Overview")}</span><p class="hint">${T(`Så blev vädret ${atLv} de senaste ${pastDays.length} dygnen: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i förmiddag (06–12), eftermiddag (12–18) och natt (18–06). Tryck på en dag för timme för timme. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar.`, `How the weather turned out ${atLv} over the last ${pastDays.length} days: <b>${uSnow(pastSum)}</b> of snow. Each day is split in morning (06–12), afternoon (12–18) and night (18–06). Tap a day for hour by hour. The figures are the weather model's analysis of what happened, not measurements.`)}</p>
+  $("#fp-hist").innerHTML = pastDays.length ? `<div class="panel histbox">${ovHead("hist")}<p class="hint">${T(`Så blev vädret ${atLv} de senaste ${pastDays.length} dygnen: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i förmiddag (06–12), eftermiddag (12–18) och natt (18–06). Tryck på en dag för timme för timme. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar.`, `How the weather turned out ${atLv} over the last ${pastDays.length} days: <b>${uSnow(pastSum)}</b> of snow. Each day is split in morning (06–12), afternoon (12–18) and night (18–06). Tap a day for hour by hour. The figures are the weather model's analysis of what happened, not measurements.`)}</p>
       ${hmg(pastDays, "hmgh")}</div>
     <h4 class="histh">${T("Timme för timme", "Hour by hour")}</h4>` + pastCards.map(d => card(d, top.daily.time.indexOf(d) - todayIdx, true)).join("") : `<p class="hint">${T("Ingen historik tillgänglig just nu.", "No history available right now.")}</p>`;
   document.querySelectorAll("#fp-hist .mg").forEach(wireMg);
   document.querySelectorAll("#fp-hist .daycard").forEach(wireCard);
   $("#fp-hist").querySelectorAll(".hm-d").forEach(b => b.onclick = () => openDay("#fp-hist", b));
+  document.querySelectorAll("#fp-days .hm-head, #fp-hist .hm-head").forEach(b => b.onclick = () => {
+    const o = b.getAttribute("aria-expanded") !== "true", key = "ov-closed:" + b.dataset.ov;
+    b.setAttribute("aria-expanded", o);
+    if (o) fcOpen.delete(key); else fcOpen.add(key);
+    if (o && b.dataset.ov === "hist") showFcTab("hist");
+  });
   if (!$("#fp-hist").hidden) showFcTab("hist");
 
   $("#fc").hidden = false;
