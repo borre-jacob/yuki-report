@@ -216,11 +216,11 @@ select{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1p
 .sumtext{margin:0;font-size:15.5px;max-width:62ch}
 .lvl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .lvl .label{margin-right:2px}
-.lvl .mtn{width:52px;height:50px;flex:none}.lvl .mtn rect{fill:var(--line);opacity:.6}.lvl .mtn rect.on{fill:var(--snow);opacity:1}
+.lvl .mtn{width:52px;height:48px;flex:none}.lvl .mtn rect{fill:var(--line);opacity:.6}.lvl .mtn rect.on{fill:var(--snow);opacity:1}
 .lvl[hidden]{display:none}
 .lvl button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 13px var(--body);cursor:pointer}
 .lvl button[aria-pressed="true"]{background:var(--snow);border-color:var(--snow);color:#fff}
-@media(max-width:520px){.lvl .label{display:none}.lvl .mtn{width:38px;height:37px}.lvl{gap:5px}.lvl button{padding:4px 8px;font-size:12px}}
+@media(max-width:520px){.lvl .label{display:none}.lvl .mtn{width:38px;height:35px}.lvl{gap:5px}.lvl button{padding:4px 8px;font-size:12px}}
 .nextsnow{margin:0;align-self:flex-start;font-size:13.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 .nextsnow b{color:var(--ink)}.nextsnow i{font-style:normal;color:var(--future);margin-right:2px}
 .outlook{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
@@ -4093,13 +4093,12 @@ function drawForecast(){
   const lvBox = $("#lvl");
   lvBox.hidden = !hasLevels(r);
   // A small mountain with the chosen part shaded, so it is clear where on the mountain the numbers are from
-  // The same mountain line and axes as the logo; the area under the line is split in three bands and the chosen one is filled blue
+  // The same mountain line as the logo, closed down to the ground; the area under the line is split in three bands and the chosen one is filled blue
   const RIDGE = "M40 575 L148 428 L215 480 L330 275 L408 365 L525 45 L615 335 L685 280 L860 585", BANDS = {top: [0, 420], mid: [420, 630], base: [630, 830]};
-  const mountain = `<svg class="mtn" viewBox="0 0 900 870" aria-hidden="true"><defs><clipPath id="mtnclip"><path d="${RIDGE} V820 H40 Z"/></clipPath></defs>
+  const mountain = `<svg class="mtn" viewBox="0 20 900 830" aria-hidden="true"><defs><clipPath id="mtnclip"><path d="${RIDGE} V820 H40 Z"/></clipPath></defs>
     <g clip-path="url(#mtnclip)">${Object.entries(BANDS).map(([k, [a, b]]) => `<rect x="0" y="${a}" width="900" height="${b - a}" class="${k === LV ? "on" : ""}"/>`).join("")}
     <path d="M0 420H900M0 630H900" stroke="var(--surface)" stroke-width="22"/></g>
-    <path d="M40 110 V820 H805" fill="none" stroke="var(--muted)" stroke-width="38" stroke-linecap="round"/>
-    <path d="${RIDGE}" fill="none" stroke="var(--muted)" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    <path d="${RIDGE} V820 H40 Z" fill="none" stroke="var(--muted)" stroke-width="38" stroke-linejoin="round"/></svg>`;
   lvBox.innerHTML = hasLevels(r) ? `${mountain}<span class="label">${T("Prognos för", "Forecast for")}</span>${
     [["top", T("Topp", "Top")], ["mid", T("Mitt", "Mid")], ["base", T("Dal", "Base")]].map(([k, n]) => `<button type="button" data-lv="${k}" aria-pressed="${k === LV}">${n} ${uH(r[k])}</button>`).join("")}` : "";
   lvBox.querySelectorAll("button").forEach(b => b.onclick = () => setFcLevel(b.dataset.lv));
