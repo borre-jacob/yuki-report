@@ -55,7 +55,7 @@ jobs:
         run: |
           mkdir -p data/snow
           # Start from the published files, so an area whose fetch fails keeps its last forecast
-          for area in japan scandinavia alps; do
+          for area in japan scandinavia alps namerica; do
             curl -sSf "${{ steps.pages.outputs.base_url }}/data/snow/$area.json" -o "data/snow/$area.json" || rm -f "data/snow/$area.json"
           done
           python3 tools/fetch_snow.py index.html data/snow
@@ -63,7 +63,7 @@ jobs:
         run: |
           mkdir -p data/avalanche
           # Start from the published files, so a source that fails keeps its last bulletins
-          for area in japan scandinavia alps; do
+          for area in japan scandinavia alps namerica; do
             curl -sSf "${{ steps.pages.outputs.base_url }}/data/avalanche/$area.json" -o "data/avalanche/$area.json" || rm -f "data/avalanche/$area.json"
           done
           python3 tools/fetch_avalanche.py index.html data/avalanche || echo "Lavinhämtningen misslyckades, behåller de senast publicerade filerna."
@@ -73,7 +73,7 @@ jobs:
         run: |
           mkdir -p data/obs
           # Start from the published files: they hold the history that JMA and SLF only give for a short time
-          for area in japan scandinavia alps; do
+          for area in japan scandinavia alps namerica; do
             curl -sSf "${{ steps.pages.outputs.base_url }}/data/obs/$area.json" -o "data/obs/$area.json" || rm -f "data/obs/$area.json"
           done
           python3 tools/fetch_obs.py index.html data/obs || echo "Hämtningen av mätvärden misslyckades, behåller de senast publicerade filerna."
@@ -89,7 +89,7 @@ jobs:
         run: |
           mkdir -p data/cams
           # Start from the published files; the script only asks Windy again when they are 20 hours old
-          for area in japan scandinavia alps; do
+          for area in japan scandinavia alps namerica; do
             curl -sSf "${{ steps.pages.outputs.base_url }}/data/cams/$area.json" -o "data/cams/$area.json" || rm -f "data/cams/$area.json"
           done
           python3 tools/fetch_cams.py index.html data/osm/places data/cams || echo "Hämtningen av webbkameror misslyckades, behåller de senast publicerade filerna."

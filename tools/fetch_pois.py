@@ -2,7 +2,7 @@ import json, re, sys, time, math, subprocess, os
 
 html = open(sys.argv[1], encoding="utf-8").read()
 out_path = sys.argv[2]
-resorts = re.findall(r'\{id:"(\w+)",name:"[^"]+",jp:"[^"]*",region:"[^"]+",lat:([\d.]+),lon:([\d.]+)', html)
+resorts = re.findall(r'\{id:"(\w+)",name:"[^"]+",jp:"[^"]*",region:"[^"]+",lat:(-?[\d.]+),lon:(-?[\d.]+)', html)
 PRIO = ['happo','goryu','iwatake','tsugaike','cortina','akakura','arai','nozawa','madarao','shiga']
 resorts.sort(key=lambda x: PRIO.index(x[0]) if x[0] in PRIO else 99)
 result = json.load(open(out_path)) if os.path.exists(out_path) else {}

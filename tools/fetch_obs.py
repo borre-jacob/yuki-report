@@ -31,7 +31,7 @@ out_dir = sys.argv[2]
 os.makedirs(out_dir, exist_ok=True)
 NOW = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
 START = NOW - timedelta(days=DAYS)
-CC = {"Sverige": "SE", "Norge": "NO", "Finland": "FI", "Österrike": "AT", "Schweiz": "CH", "Frankrike": "FR", "Italien": "IT"}
+CC = {"Sverige": "SE", "Norge": "NO", "Finland": "FI", "Österrike": "AT", "Schweiz": "CH", "Frankrike": "FR", "Italien": "IT", "USA": "US", "Kanada": "CA"}
 
 resorts = []
 for row in re.findall(r'^  \{id:"\w+".*\},$', html, re.M):

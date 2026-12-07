@@ -9,7 +9,7 @@ import json, math, os, re, subprocess, sys, time
 html = open(sys.argv[1], encoding="utf-8").read()
 out_path = sys.argv[2]
 resorts = [(i, float(a), float(b)) for i, a, b in
-           re.findall(r'\{id:"(\w+)",name:"[^"]+",jp:"[^"]*",region:"[^"]+",lat:([\d.]+),lon:([\d.]+)', html)]
+           re.findall(r'\{id:"(\w+)",name:"[^"]+",jp:"[^"]*",region:"[^"]+",lat:(-?[\d.]+),lon:(-?[\d.]+)', html)]
 result = json.load(open(out_path, encoding="utf-8")) if os.path.exists(out_path) else {}
 todo = [r for r in resorts if r[0] not in result]
 URLS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"]

@@ -5,6 +5,9 @@ Writes <dir>/<area>.json, read by the app instead of asking each service itself:
   japan.json       {"at", "jan": {areaId: {date, url, levels:[alpine, treeline, belowTreeline], advice, problems, summary}}}
   scandinavia.json {"at", "se": {slug: {level, label, published, validTo, message, url, problems}},
                     "no": {"warnings": {"<RegionId>-<date>": Varsom warning}, "resorts": {resortId: {date: key}}}}
+  namerica.json    {"at", "us": {resortId: {zone, center, level, link, from, to, tz, warning}}  (avalanche.org, level -1 = none),
+                    "ca": {resortId: {area, forecaster, url, issued, until, tz, days: [{date, levels:[alp, tln, btl]}],
+                                      problems: [{name, heights:[alp, tln, btl], aspects: [8], like}]}}}  (Avalanche Canada)
   alps.json        {"at", "eaws": {"bulletins": {bulletinID: EAWS CAAML bulletin}, "resorts": {resortId: {date: bulletinID}}}}
 Varsom and EAWS hold today and tomorrow (local date), trimmed to the fields the app uses.
 Problems also carry how likely and how large avalanches are, when the service gives it (JAN: like + size [min, max];
@@ -15,7 +18,7 @@ Levels: 0 = no rating, 1 = low ... 5 = very high. A JAN or Swedish problem can h
 0 = not exposed, 1 = exposed, 2 = most exposed.
 A part that fails keeps what the file already had (the workflow puts the published files there first).
 """
-import html, json, os, re, subprocess, sys, time
+import html, json, math, os, re, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -321,6 +324,103 @@ def sweden_all():
     return out
 
 
+# ---- North America. A resort belongs to the forecast zone whose outline holds it.
+
+def in_ring(lon, lat, ring):
+    hit = False
+    for (x1, y1, *_), (x2, y2, *_) in zip(ring, ring[1:] + ring[:1]):
+        if (y1 > lat) != (y2 > lat) and lon < x1 + (lat - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+def holds(geometry, lon, lat):
+    polys = geometry["coordinates"] if geometry["type"] == "MultiPolygon" else [geometry["coordinates"]]
+    return any(in_ring(lon, lat, p[0]) and not any(in_ring(lon, lat, hole) for hole in p[1:]) for p in polys)
+
+
+def zone_for(features, r, reach_km=5):
+    """The zone holding the resort, else the nearest whose outline comes within reach_km (zones are drawn along ridges,
+    so a resort at the edge of the mountains can fall just outside: Deer Valley)."""
+    inside = next((f for f in features if holds(f["geometry"], r["lon"], r["lat"])), None)
+    if inside:
+        return inside
+    k = math.cos(math.radians(r["lat"]))
+
+    def gap(f):
+        g = f["geometry"]
+        polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        return min(111.2 * math.hypot((p[0] - r["lon"]) * k, p[1] - r["lat"]) for poly in polys for p in poly[0])
+
+    near = min(features, key=gap, default=None)
+    return near if near and gap(near) <= reach_km else None
+
+
+def usa(rows):
+    """avalanche.org's public map: one danger level per zone. Its times are UTC without a zone mark."""
+    try:
+        zones = json.loads(get("https://api.avalanche.org/v2/public/products/map-layer"))["features"]
+    except Exception as e:
+        print("avalanche.org failed:", e, file=sys.stderr)
+        return None
+    utc = lambda t: t + "Z" if t else None
+    out = {}
+    for r in rows:
+        found = zone_for(zones, r)
+        z = found and found["properties"]
+        if z:
+            out[r["id"]] = {"zone": z["name"], "center": z["center"], "level": z["danger_level"], "link": z["link"],
+                            "from": utc(z.get("start_date")), "to": utc(z.get("end_date")), "tz": z["timezone"],
+                            "warning": bool((z.get("warning") or {}).get("product"))}
+    return out
+
+
+CA_LEVEL = {"low": 1, "moderate": 2, "considerable": 3, "high": 4, "extreme": 5}
+CA_PROBLEM = {"Loose Wet": "Wet loose", "Loose Dry": "Dry loose", "Cornices": "Cornice"}
+
+
+def ca_problem(p):
+    f = {x["type"]["value"]: x.get("graphic") or {} for x in p.get("factors", [])}
+    flags = lambda key, n: ([int(v) for v in m.group(1).split("-")] if (m := re.match(key + r"-([01](?:-[01]){%d})_" % (n - 1),
+                            f.get(key, {}).get("id", ""))) else [0] * n)
+    like = (f.get("likelihood", {}).get("alt") or "").split("-")[-1].strip().lower()
+    like = {"unlikely": "unlikely", "possible": "possible", "likely": "likely", "very likely": "very_likely",
+            "almost certain": "certain", "certain": "certain"}.get(like)
+    name = p["type"]["display"]
+    # The elevation graphic counts from below the treeline up; the app counts from the top down
+    return {"name": CA_PROBLEM.get(name, name), "heights": flags("elevation", 3)[::-1], "aspects": flags("aspect", 8), "like": like}
+
+
+def canada(rows):
+    """Avalanche Canada's forecast regions and the current bulletin for each (figures only, not the text)."""
+    try:
+        base = "https://api.avalanche.ca/forecasts/en/"
+        areas = json.loads(get(base + "areas"))["features"]
+        products = {p["area"]["id"]: p for p in json.loads(get(base + "products")) if p.get("type") == "avalancheforecast"}
+    except Exception as e:
+        print("Avalanche Canada failed:", e, file=sys.stderr)
+        return None
+    out = {}
+    for r in rows:
+        a = zone_for(areas, r)
+        p = products.get(a["id"]) if a else None
+        if not p:
+            continue
+        rep = p["report"]
+        tz = rep.get("timezone") or "America/Vancouver"
+        days = []
+        for d in rep.get("dangerRatings") or []:
+            when = datetime.fromisoformat(d["date"]["value"].replace("Z", "+00:00")).astimezone(ZoneInfo(tz))
+            days.append({"date": str(when.date()), "levels": [CA_LEVEL.get(d["ratings"][k]["rating"]["value"], 0) for k in ("alp", "tln", "btl")]})
+        # The region's title lists every sub-area; the first two say enough
+        title = rep.get("title") or r["id"]
+        parts = title.split("-")
+        out[r["id"]] = {"area": ", ".join(parts[:2]) + (" …" if len(parts) > 2 else ""), "forecaster": rep.get("forecaster") or "Avalanche Canada",
+                        "url": p.get("url"), "issued": rep["dateIssued"], "until": rep["validUntil"], "tz": tz, "days": days,
+                        "problems": [ca_problem(x) for x in rep.get("problems") or []]}
+    return out
+
+
 def main(index_html, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     rows = resorts(index_html)
@@ -347,6 +447,8 @@ def main(index_html, out_dir):
     save("japan", [("jan", japan(), True)])
     save("scandinavia", [("se", sweden_all(), True), ("no", norway([r for r in rows if r["country"] == "Norge"]), False)])
     save("alps", [("eaws", alps([r for r in rows if r["area"] == "alps"]), False)])
+    save("namerica", [("us", usa([r for r in rows if r["country"] == "USA"]), False),
+                      ("ca", canada([r for r in rows if r["country"] == "Kanada"]), False)])
 
 
 if __name__ == "__main__":

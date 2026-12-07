@@ -34,7 +34,9 @@ for fn in os.listdir(out_dir):
         fresh.append(now - at < timedelta(hours=20) and bool(d.get("resorts")))   # an empty file is never fresh
     except Exception:
         fresh.append(False)
-if fresh and all(fresh) and os.environ.get("CAMS_FORCE") != "1":
+# A new area has no file yet: fetch then, rather than wait for the others to grow old
+wanted = {json.loads(a) for a in re.findall(r',area:("\w+")', html)} | {"japan"}
+if fresh and all(fresh) and all(os.path.exists(os.path.join(out_dir, a + ".json")) for a in wanted) and os.environ.get("CAMS_FORCE") != "1":
     print("Webcam files are less than 20 hours old, keeping them", file=sys.stderr)
     sys.exit(0)
 
