@@ -730,7 +730,13 @@ html.bigmap,html.bigmap body{overflow:hidden}
 /* ===== Himmel-design: bergshimmel överst, vita kort, lätta stora siffror ===== */
 body{position:relative;background:var(--bg)}
 body::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--skyh,380px);z-index:-1;pointer-events:none;
-  background:var(--ridge) bottom/100% 120px no-repeat,linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 62%,var(--sky-c) 100%)}
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 1px,transparent 1px 80px),linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 100%)}
+/* The mountain in the header: sharp peaks drawn as a chart, with the resort's weather at each height */
+.peak{position:absolute;right:0;bottom:-6px;pointer-events:none;overflow:visible;z-index:0}
+.peak .pk-body{fill:#1d4a7a}.peak .pk-shade{fill:#143a63}.peak .pk-line{fill:none;stroke:#a9cdf5;stroke-width:2;stroke-linejoin:round}.peak .pk-snow{fill:#fff}
+.peak circle{fill:#fff}.peak .pk-lead{stroke:#a9cdf5;stroke-width:1;stroke-dasharray:2 4;opacity:.8}
+.peak .pk-val{fill:#fff;font:600 15px var(--display)}.peak .pk-sub{fill:#b9d0ea;font:500 12px var(--display)}
+.peak .pk-fl{stroke:#f59e6b;stroke-width:1.5;stroke-dasharray:6 4}.peak .pk-flt{fill:#f9b894;font:500 12px var(--display)}
 header.top .brand h1,header.top .brand h1 span{color:#fff}
 header.top .brand h1 span{color:#a8d2ff}
 header.top .logo .ink-s{stroke:#fff}header.top .logo .ink-f{fill:#fff}
@@ -743,7 +749,10 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .brand h1{font-weight:700;letter-spacing:-.015em}
 
 /* Startsida: rubrik, sök och områdesval i himlen */
-.hero{display:flex;flex-direction:column;gap:16px;align-items:flex-start;padding:28px 0 96px;color:#fff}
+.hero{position:relative;display:flex;flex-direction:column;gap:16px;align-items:flex-start;padding:28px 0 96px;color:#fff}
+.hero>*:not(.peak){position:relative;z-index:1}.hero .qbox{z-index:5}
+.hero .peak{width:min(500px,46%);height:auto}
+@media (max-width:860px){.hero .peak{width:100%;height:100px}}
 .hero-h{font:700 44px/1.06 var(--display);letter-spacing:-.025em;max-width:15ch;color:#fff}
 @media (max-width:760px){.hero-h{font-size:34px}}
 .hero .qbox{width:100%;max-width:520px;flex:none}
@@ -777,7 +786,12 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 
 /* Ortsida: namn och knappar i himlen, sammanfattning som stort kort */
 .back{background:none;border:0;padding:6px 0;color:#d6e6f8;font-weight:500}
-.dhead{padding-bottom:64px;color:#fff}
+.dhead{position:relative;min-height:226px;padding-bottom:24px;color:#fff}
+.dhead>*:not(.peak){position:relative;z-index:1}
+.dhead .peak{width:min(530px,54%);height:auto}
+.dhead .newsnow{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;color:#d6e6f8}
+.dhead .newsnow b{color:#fff;font-size:15px}
+@media (max-width:860px){.dhead{min-height:0;padding-bottom:0}.dhead .peak{position:static;display:block;width:100%;margin:4px 0 -6px}}
 .dhead .label{color:rgba(255,255,255,.78);font-weight:500;letter-spacing:.06em}
 .dhead h2{font:700 50px/1.04 var(--display);letter-spacing:-.03em;color:#fff}
 .dhead .jp{color:rgba(255,255,255,.7)}
@@ -2270,6 +2284,7 @@ function renderOverview(){
   app.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="hero" id="hero">
+        ${peakPlain()}
         <h2 class="hero-h">${T("Var ligger snön just nu?", "Where is the snow right now?")}</h2>
         <div class="qbox" id="qbox">
           <span class="qicon" aria-hidden="true">⌕</span>
@@ -2454,6 +2469,33 @@ function listWithoutSnow(msg, listOnly = false){
   markerLayer.addLayers(rows.map(r => L.marker([r.lat, r.lon], {icon: snowIcon(null, 1, "", isTour(r) ? "tour" : ""), title: r.name, snow: null})
     .bindTooltip(`<b>${esc(r.name)}</b>`, {direction:"top"}).on("click", () => go(r.id))));
   fitMap(rows);
+}
+// The header's mountain. Drawn sharp and lopsided on purpose: the old smooth ridge read as waves.
+const PEAK_RIDGE = "M210 232L286 178 306 188 372 112 394 136 452 44 476 82 492 72 530 134 546 128 612 232";
+const peakShape = () => `<path class="pk-body" d="${PEAK_RIDGE}Z"/><path class="pk-shade" d="M452 44L476 82 492 72 530 134 546 128 612 232H494L470 140Z"/><path class="pk-line" d="${PEAK_RIDGE}"/><path class="pk-snow" d="M452 44L434 73 444 70 446 84 456 72 466 86 470 73 476 82Z"/>`;
+const peakPlain = () => `<svg class="peak" viewBox="200 30 420 202" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${peakShape()}</svg>`;
+// On a resort page it is a chart: top, middle and base with the forecast's temperature and wind this hour, and the
+// freezing level as a line at its height (F = fcData, null until the forecast has arrived)
+function peakSvg(r, F){
+  const narrow = matchMedia("(max-width:860px)").matches;
+  const rows = [["top", T("Topp", "Top"), 452, 44, 568], ["mid", T("Mitt", "Mid"), 512, 104, 568], ["base", isTour(r) ? T("Start", "Start") : T("Dal", "Base"), 572, 170, 588]].map(([k, name, x, y, tx]) => {
+    const t = F?.[k]?.hourly.temperature_2m[F.idx], w = F?.[k]?.hourly.wind_speed_10m[F.idx];
+    return `<path class="pk-lead" d="M${x} ${y}H${tx - 8}"/><circle cx="${x}" cy="${y}" r="4"/><text class="pk-val" x="${tx}" y="${y}">${t != null ? `${uTempN(t)}° · ${uWindN(w || 0)} ${WIND_U}` : "–"}</text><text class="pk-sub" x="${tx}" y="${y + 16}">${name} ${uH(r[k])}</text>`;
+  }).join("");
+  const fl = F?.mid?.hourly.freezing_level_height?.[F.idx];
+  let freeze = "";
+  if (fl != null && r.top > r.base){
+    const y = Math.min(214, Math.max(30, 170 - (fl - r.base) / (r.top - r.base) * 126));
+    freeze = `<path class="pk-fl" d="M300 ${y.toFixed(0)}H556"/><text class="pk-flt" x="300" y="${(y > 200 ? y - 8 : y + 17).toFixed(0)}">${T("Nollgräns", "Freezing level")} ${uH(Math.round(Math.max(0, fl) / 10) * 10)}</text>`;
+  }
+  return `<svg class="peak" id="peak" viewBox="${narrow ? "296 22 404 210" : "200 22 500 210"}" role="img" aria-label="${T("Vädret just nu på tre höjder", "The weather right now at three heights")}">${peakShape()}${freeze}${rows}</svg>`;
+}
+function drawPeak(){
+  const el = $("#peak"); if (!el || !fcData || fcData.r.id !== curId()) return;
+  el.outerHTML = peakSvg(fcData.r, fcData);
+  const next = sumRange(fcData.top.hourly.snowfall, fcData.idx + 1, fcData.idx + 73), chip = $("#hdsnow");
+  if (chip){ chip.hidden = false; chip.innerHTML = `${T("Nysnö kommande 3 dygn", "New snow next 3 days")} <b>${uSnow(next)}</b>`; }
+  fitSky();
 }
 // The sky behind the top of the page is as tall as the top block (hero or resort name) plus its ridge
 function fitSky(){
@@ -2700,12 +2742,14 @@ async function renderDetail(id){
     <div id="dview" data-tab="${tab0}">
       <div><button class="back" id="back">${T("← Alla orter", "← All resorts")}</button></div>
       <div class="dhead">
-        <span class="label">${esc(r.region)}${r.area !== "japan" ? ", " + esc(cname(r.country)) : ""}${isTour(r) ? ` · ${T("topptur", "ski touring")} · ${T("start", "start")} ${uH(r.base)}` : ` · ${T("dal", "base")} ${uH(r.base)}`} · ${T("topp", "top")} ${uH(r.top)}</span>
+        <span class="label">${esc(r.region)}${r.area !== "japan" ? ", " + esc(cname(r.country)) : ""}${isTour(r) ? ` · ${T("topptur", "ski touring")} · ${T("start", "start")} ${uH(r.base)}` : ""}</span>
         <h2>${esc(r.name)}<span class="jp">${esc(r.jp)}</span><button type="button" class="favbtn" id="favbtn" aria-pressed="${favs.has(r.id)}"></button></h2>
         <div class="dlinks">
           <a class="dirbtn" href="${isTour(r) ? gmapsDir(r.slat, r.slon) : gmapsDir(r.lat, r.lon)}" target="_blank" rel="noopener">${isTour(r) ? T("Vägbeskrivning till startplatsen", "Directions to the start") : T("Vägbeskrivning till backen", "Directions to the slopes")} ↗</a>
           <a class="liftstat" id="liftstat" target="_blank" rel="noopener" hidden></a>
+          <span class="newsnow" id="hdsnow" hidden></span>
         </div>
+        ${peakSvg(r, null)}
       </div>
       <nav class="jumps dtabs" id="dtabs" role="tablist" aria-label="${T("Ortens sida", "The resort page")}">
         ${DTABS.map(([k, hash, sv, en]) => `<a href="${tabHref(id, k)}" role="tab" data-t="${k}" aria-selected="${k === tab0}"${k === "cams" && tab0 !== "cams" ? " hidden" : ""}>${T(sv, en)}</a>`).join("")}
@@ -3956,6 +4000,7 @@ async function loadForecast(r){
   fcData = {r, top, base, mid, idx, todayIdx: todayIdx < 0 ? 10 : todayIdx, depth};
   if (!fcOpen.has("init:" + r.id)) fcOpen = new Set(["init:" + r.id]);
   drawForecast();
+  drawPeak();
   drawAvalWeather();
   loadModels(r);
 }
