@@ -286,6 +286,7 @@ details.how .hint{margin-top:6px}
 .hm-l{position:sticky!important;left:0;z-index:4!important;background:var(--surface);font:500 10px var(--mono);color:var(--muted);text-align:right;padding-right:6px}
 .hm-l .ax{position:absolute;right:6px;transform:translateY(-50%);line-height:1}
 .hm-d{border:0;background:none;font:700 11.5px var(--mono);color:var(--ink);text-align:center;padding:2px 0 1px;cursor:pointer}.hm-d small{display:block;font:700 11px var(--body);color:var(--snow)}.hm-d:hover{background:var(--future-soft)}
+.hm .hm-now{z-index:3;pointer-events:none}.hm-now i{position:absolute;top:0;bottom:0;border-left:2px solid var(--snow)}.hm-now b{position:absolute;top:121px;left:3px;font:700 9.5px var(--mono);font-style:normal;color:var(--snow);text-transform:uppercase}
 .hm-p{font:500 10px var(--mono);color:var(--muted);text-align:center;padding:2px 0}
 .hm-i{display:grid;place-items:center}.hm-i svg{width:24px;height:24px}
 .hm-t svg{position:absolute;inset:14px 0 6px;width:100%;height:calc(100% - 20px);overflow:visible}
@@ -4313,7 +4314,7 @@ function drawForecast(){
   $("#fp-table").innerHTML = buildTable(periods(ahead.slice(0, 5)), true);
 
   // History: the days that have passed, drawn like the hour by hour chart but with three columns a day (night, day, evening), oldest at the left, newest at the right: the model's own picture of what fell and blew, not measurements.
-  const pastDays = top.daily.time.slice(0, todayIdx).filter(d => H.indexOf(d + "T06:00") >= 0), pastSum = pastDays.reduce((a, d) => a + dayCm(d), 0);
+  const pastDays = top.daily.time.slice(0, todayIdx + 1).filter(d => H.indexOf(d + "T06:00") >= 0), pastSum = pastDays.reduce((a, d) => a + dayCm(d), 0);
   const pastCards = [...pastDays].reverse();
   const hmg = (days, gid) => {
     // Three parts of the calendar day, so the bars add up to the day's total in the heading (unlike the table's 06-06 day)
@@ -4349,9 +4350,11 @@ function drawForecast(){
     };
     const col = j => `grid-column:${j + 2}`;
     const dayHead = days.map((d, k) => `<button type="button" class="hm-d" data-d="${d}" style="grid-column:${k * 3 + 2}/span 3;grid-row:1">${d === today ? T("Idag", "Today") : cap(WD[wdOf(d)])} ${+d.slice(8)}/${+d.slice(5, 7)}<small>${dayCm(d) >= 0.5 ? uSnow(dayCm(d)) : "–"}</small></button>`).join("");
+    const nowJ = I.findIndex(o => o.p.d === today && idx >= o.p.s && idx < o.p.e);
+    const nowMark = nowJ < 0 ? "" : `<span class="hm-now" style="grid-column:${nowJ + 2};grid-row:3/7"><i style="left:${(Math.min(8, idx - I[nowJ].p.s + new Date().getMinutes() / 60) / 8 * 100).toFixed(1)}%"><b>${T("nu", "now")}</b></i></span>`;
     return `<div class="hmg"><div class="hm" style="grid-template-columns:44px repeat(${N},minmax(0,1fr));min-width:${44 + N * W}px">
       ${I.map((o, j) => `<span class="hm-bg ${o.night ? "n" : ""} ${j % 3 === 0 ? "ds" : ""}" style="${col(j)};grid-row:1/7"></span>`).join("")}
-      ${dayHead}
+      ${dayHead}${nowMark}
       <span class="hm-l" style="grid-column:1;grid-row:1"></span><span class="hm-l" style="grid-column:1;grid-row:2"></span>
       ${I.map((o, j) => `<span class="hm-p" style="${col(j)};grid-row:2">${o.p.lab}</span>`).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:3"></span>
@@ -4377,7 +4380,7 @@ function drawForecast(){
   const openDay = (box, b) => { const c = $(box).querySelector(`.daycard[data-d="${b.dataset.d}"]`); if (!c) return;
     c.setAttribute("aria-expanded", "true"); fcOpen.add(b.dataset.d); c.scrollIntoView({behavior: "smooth", block: "start"}); };
   $("#fp-days").querySelectorAll(".hm-d").forEach(b => b.onclick = () => openDay("#fp-days", b));
-  $("#fp-hist").innerHTML = pastDays.length ? `<div class="panel histbox">${ovHead("hist")}<p class="hint">${T(`Så blev vädret ${atLv} de senaste ${pastDays.length} dygnen: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i natt (00–08), dag (08–16) och kväll (16–24). Tryck på en dag för timme för timme. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar.`, `How the weather turned out ${atLv} over the last ${pastDays.length} days: <b>${uSnow(pastSum)}</b> of snow. Each day is split in night (00–08), day (08–16) and evening (16–24). Tap a day for hour by hour. The figures are the weather model's analysis of what happened, not measurements.`)}</p>
+  $("#fp-hist").innerHTML = pastDays.length ? `<div class="panel histbox">${ovHead("hist")}<p class="hint">${T(`Så blev vädret ${atLv} de senaste ${pastDays.length - 1} dygnen och idag: <b>${uSnow(pastSum)}</b> snö. Varje dag är delad i natt (00–08), dag (08–16) och kväll (16–24). Tryck på en dag för timme för timme. Siffrorna är väderprognosmodellens analys av vad som hänt, inte mätningar; idag efter nu-strecket är prognos.`, `How the weather turned out ${atLv} over the last ${pastDays.length - 1} days and today: <b>${uSnow(pastSum)}</b> of snow. Each day is split in night (00–08), day (08–16) and evening (16–24). Tap a day for hour by hour. The figures are the weather model's analysis of what happened, not measurements; today after the now line is forecast.`)}</p>
       ${hmg(pastDays, "hmgh")}</div>
     <h4 class="histh">${T("Timme för timme", "Hour by hour")}</h4>` + pastCards.map(d => card(d, top.daily.time.indexOf(d) - todayIdx, true)).join("") : `<p class="hint">${T("Ingen historik tillgänglig just nu.", "No history available right now.")}</p>`;
   document.querySelectorAll("#fp-hist .mg").forEach(wireMg);
