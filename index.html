@@ -755,6 +755,7 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .seg.area{background:none;border:0;padding:0;gap:8px;display:flex;flex-wrap:wrap}
 .seg.area button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500}
 .seg.area button[aria-pressed="true"]{background:#fff;color:#071d38;border-color:#fff;font-weight:600}
+@media (max-width:520px){ .seg.area{display:grid;grid-template-columns:1fr 1fr;align-self:stretch} }   /* four areas: two and two */
 
 /* Lista och karta */
 .seg,.ftabs{background:var(--pill);border:0;border-radius:999px}
