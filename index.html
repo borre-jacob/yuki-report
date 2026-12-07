@@ -4093,7 +4093,7 @@ function drawForecast(){
   const lvBox = $("#lvl");
   lvBox.hidden = !hasLevels(r);
   // A small mountain with the chosen part shaded, so it is clear where on the mountain the numbers are from
-  const MTN = "M2 30 L13 9 L19 18 L24 11 L34 30 Z", BANDS = {top: [0, 15], mid: [15, 23], base: [23, 32]};
+  const MTN = "M1.5 30.5 L18 3.5 L34.5 30.5 Z", BANDS = {top: [0, 17], mid: [17, 24], base: [24, 32]};
   const mountain = `<svg class="mtn" viewBox="0 0 36 32" aria-hidden="true"><defs><clipPath id="mtnclip"><path d="${MTN}"/></clipPath></defs>
     <g clip-path="url(#mtnclip)">${Object.entries(BANDS).map(([k, [a, b]]) => `<rect x="0" y="${a}" width="36" height="${b - a}" class="${k === LV ? "on" : ""}"/>`).join("")}</g>
     <path d="${MTN}" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
