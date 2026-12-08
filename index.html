@@ -223,8 +223,6 @@ select{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1p
 @media(max-width:520px){.lvl .label{display:none}.lvl .mtn{width:40px;height:28px}.lvl{gap:5px}.lvl button{padding:4px 8px;font-size:12px}}
 .nextsnow{margin:0;align-self:flex-start;font-size:13.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 .nextsnow b{color:var(--ink)}.nextsnow i{font-style:normal;color:var(--future);margin-right:2px}
-.outlook{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
-.outlook p{margin:0}.outlook b{color:var(--ink)}
 .schips{display:flex;flex-wrap:wrap;gap:6px}
 .schip{font-size:12.5px;border-radius:999px;padding:3px 10px;background:var(--bg);display:inline-flex;align-items:center;gap:6px}
 .schip.ok{background:color-mix(in srgb,var(--snow) 14%,var(--surface))}
@@ -852,8 +850,8 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .aboutlist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.55;color:var(--muted-2)}
 .aboutchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.aboutchips span{color:var(--muted);font-weight:600;margin-right:2px}
 .aboutchips i{font-style:normal;background:var(--snow-soft);color:var(--snow-ink);border-radius:999px;padding:3px 11px;font-weight:600}
-/* The overview shows the summary with the ten-day chart instead of the text about the days ahead */
-#dview[data-tab="ov"] #stats :is(.outlook,.how){display:none}
+/* "How it is worked out" belongs to the weather page */
+#dview[data-tab="ov"] #stats .how{display:none}
 #dview{display:flex;flex-direction:column;gap:16px}
 /* The overview is a grid of small cards: the next days and the avalanche, then the webcam and the map (in miniature, with
    its buttons, but without the lists and the planning bar that belong to the Karta page) */
@@ -4206,25 +4204,11 @@ function drawForecast(){
   ].join("");
   const days10 = top.daily.time.slice(Math.max(0, todayIdx - 3), todayIdx + 7);
   const dmax = Math.max(5, ...days10.map(d => Math.max(top.daily.snowfall_sum[top.daily.time.indexOf(d)] || 0, d >= today ? dayRange(d)?.max || 0 : 0)));
-  // The next snowfall in one line and a few words on the days ahead (laid out like snow-forecast.com)
+  // The next snowfall in one line (laid out like snow-forecast.com)
   const dayCm = d => top.daily.snowfall_sum[top.daily.time.indexOf(d)] || 0;
   const nextDay = top.daily.time.slice(todayIdx, todayIdx + 10).find(d => dayCm(d) >= 1);
   const nextSnow = nextDay ? `${T("Nästa snöfall", "Next snowfall")}: <b>${uSnow(dayCm(nextDay))}</b> ${rel(nextDay)}`
     : T("Ingen snö i prognosen de närmaste 10 dagarna", "No snow in the forecast for the next 10 days");
-  const outlook = days => {
-    const ix = days.map(d => top.daily.time.indexOf(d)).filter(i => i >= 0);
-    if (ix.length < 2) return "";
-    const sn = ix.map(i => top.daily.snowfall_sum[i] || 0), tot = sn.reduce((a, b) => a + b, 0), pk = sn.indexOf(Math.max(...sn)), pd = top.daily.time[ix[pk]];
-    const tmin = Math.min(...ix.map(i => top.daily.temperature_2m_min[i])), tmax = Math.max(...ix.map(i => top.daily.temperature_2m_max[i]));
-    const g = Math.max(0, ...days.flatMap(hoursOf).map(h => top.hourly.wind_gusts_10m?.[h] || 0)), rn = days.find(d => dayRain(d) >= 1);
-    const parts = [tot >= 3 ? T(`${uSnow(tot)} snö, mest ${rel(pd)} (${uSnow(sn[pk])})`, `${uSnow(tot)} of snow, most ${rel(pd)} (${uSnow(sn[pk])})`)
-        : tot >= 1 ? T("lite snö", "a little snow") : T("ingen snö att tala om", "no snow to speak of"),
-      `${uTempN(tmin)} ${T("till", "to")} ${uTemp(tmax)}`,
-      rn ? T(`regn i dalen ${rel(rn)}`, `rain at the base ${rel(rn)}`) : "",
-      g >= 20 ? T("hård vind", "strong wind") : g >= 14 ? T("blåsigt", "windy") : T("lugn vind", "light wind")].filter(Boolean);
-    return `<p><b>${cap(rel(days[0]))}–${rel(days.at(-1))}:</b> ${parts.join(" · ")}</p>`;
-  };
-  const outlookHtml = outlook(top.daily.time.slice(todayIdx, todayIdx + 3)) + outlook(top.daily.time.slice(todayIdx + 3, todayIdx + 6));
   $("#stats").innerHTML = `<section class="sum" aria-label="${T("Sammanfattning", "Summary")}">
     <p class="nextsnow"><i aria-hidden="true">❄</i> ${nextSnow}</p>
     <p class="dom v-${dom[0]}">${dom[1]}</p>
@@ -4235,7 +4219,6 @@ function drawForecast(){
     </div>
     <p class="sumtext">${sentence}</p>
     ${chips ? `<div class="schips">${chips}</div>` : ""}
-    <div class="outlook">${outlookHtml}</div>
     <div class="mchart">
       <div class="mdays" style="--n:${days10.length}">${days10.map(d => { const i = top.daily.time.indexOf(d), v = top.daily.snowfall_sum[i] || 0, past = d < today, rn = !past && dayRain(d) >= 1;
         const g = !past ? dayRange(d) : null, whisk = g && g.max >= 1;
