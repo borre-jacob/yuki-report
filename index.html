@@ -333,6 +333,10 @@ details.how .hint{margin-top:6px}
 .mg-b{grid-row:3;height:140px;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;border-bottom:1px solid var(--muted)}
 .mg-b i{display:block;background:var(--future);border-radius:2px 2px 0 0;position:relative;z-index:1}
 .mg-b i.r{background:var(--toilet)}
+.mg .mg-ax{grid-row:3}.mg-ax,.mg-b{margin-top:14px}
+.mg-b b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:1px;font:600 10px/1 var(--mono);font-style:normal;color:var(--ink);white-space:nowrap}
+/* Narrow columns: the numbers stand on end */
+@media (max-width:660px){.mg-ax,.mg-b{margin-top:24px}.mg-b b{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);padding:2px 0 0;font-size:9.5px}}
 .mg-b .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
 .mg .ax{position:absolute;right:0;transform:translateY(-50%);line-height:1}
 .mg-b .none{position:absolute;inset:auto 0 40%;text-align:center;font-size:12px;color:var(--muted)}
@@ -4353,10 +4357,11 @@ function drawForecast(){
           <stop class="warm" offset="${(zOff / 100).toFixed(3)}"/><stop class="cold" offset="${(zOff / 100).toFixed(3)}"/></linearGradient></defs>
           <polyline points="${pts}" fill="none" stroke="url(#${id})" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
         ${[1, 4, 7, 10, 13, 16, 19, 22].filter(j => temp[j] != null).map(j => `<span class="tl" style="left:${pct(j + 0.5)};top:calc(14px + (100% - 20px) * ${(ty(temp[j]) / 100).toFixed(3)})">${uTempN(temp[j])}°</span>`).join("")}</span>
-      <span class="lab" style="grid-row:3"><span class="ax" style="top:0">${fmt(scale, scale < 1 ? 1 : 0)} ${SNOW_U}${rr.some(Boolean) && !IN ? "<br><em>mm</em>" : ""}</span><span class="ax" style="top:50%">${fmt(scale / 2, scale / 2 < 1 ? 1 : 0)}</span><span class="ax" style="top:100%">0</span></span>
+      <span class="lab mg-ax"><span class="ax" style="top:0">${fmt(scale, scale < 1 ? 1 : 0)} ${SNOW_U}${rr.some(Boolean) && !IN ? "<br><em>mm</em>" : ""}</span><span class="ax" style="top:50%">${fmt(scale / 2, scale / 2 < 1 ? 1 : 0)}</span><span class="ax" style="top:100%">0</span></span>
       <span class="c mg-b"><span class="gl" style="top:0"></span><span class="gl" style="top:50%"></span>
         ${mx < 0.05 ? `<span class="none">${T("Ingen snö väntas", "No snow expected")}</span>` : ""}
-        ${val.map((v, j) => `<i class="${rr[j] ? "r" : ""}" style="height:${v >= 0.02 ? Math.max(2, v / scale * 100).toFixed(1) + "%" : 0}"></i>`).join("")}</span>
+        ${val.map((v, j) => { const n = v >= 0.02 ? fmt(v, IN && rr[j] ? 2 : 1).replace(/\.0$/, "") : "";   // hundredths for rain in inches
+          return `<i class="${rr[j] ? "r" : ""}" style="height:${v >= 0.02 ? Math.max(2, v / scale * 100).toFixed(1) + "%" : 0}">${+n ? `<b>${n}</b>` : ""}</i>`; }).join("")}</span>
       <span class="lab" style="grid-row:4;align-self:center;line-height:1.15">${WIND_U}<br><small style="font-size:9.5px">${T("byar", "gusts")}</small></span>
       <span class="c mg-w">${blocks.map(b => `<span class="${b.g >= 15 ? "x" : b.g >= 10 ? "s" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(b.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(b.sp)}<small>${uWindN(b.g)}</small></span>`).join("")}</span>
       <span class="c mg-h">${["00", "03", "06", "09", "12", "15", "18", "21"].map(x => `<span>${x}</span>`).join("")}</span>
