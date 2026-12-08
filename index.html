@@ -282,7 +282,7 @@ details.how .hint{margin-top:6px}
 .daycards{display:flex;flex-direction:column;gap:8px}
 .hmg{overflow-x:auto;margin:0 -10px}
 .hm{display:grid;grid-template-rows:auto auto 34px 84px 120px 46px;position:relative;user-select:none;-webkit-user-select:none}
-.hm>*{position:relative;z-index:1}.hm .hm-bg{z-index:0;pointer-events:none}.hm .hm-bg.ds{border-left:1px solid var(--line)}.hm .hm-bg.n::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45}
+.hm>*{position:relative;z-index:1}.hm .hm-bg{z-index:0;pointer-events:none}.hm .hm-bg.ds{border-left:1px solid var(--line)}.hm .hm-bg.alt::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45}
 .hm-l{position:sticky!important;left:0;z-index:4!important;background:var(--surface);font:500 10px var(--mono);color:var(--muted);text-align:right;padding-right:6px}
 .hm-l .ax{position:absolute;right:6px;transform:translateY(-50%);line-height:1}.hm-l .ax em,.mg .ax em{font-style:normal;color:var(--toilet)}
 .hm-d{border:0;background:none;font:700 11.5px var(--mono);color:var(--ink);text-align:center;padding:2px 0 1px;cursor:pointer}.hm-d small{display:block;font:700 11px var(--body);color:var(--snow)}.hm-d:hover{background:var(--future-soft)}
@@ -4510,7 +4510,7 @@ function drawForecast(){
     const nowJ = I.findIndex(o => o.p.d === today && idx >= o.p.s && idx < o.p.e);
     const nowMark = nowJ < 0 ? "" : `<span class="hm-now" style="grid-column:${nowJ + 2};grid-row:3/7"><i style="left:${(Math.min(8, idx - I[nowJ].p.s + new Date().getMinutes() / 60) / 8 * 100).toFixed(1)}%"><b>${T("nu", "now")}</b></i></span>`;
     return `<div class="hmg"><div class="hm" style="grid-template-columns:44px repeat(${N},minmax(0,1fr));min-width:${44 + N * W}px">
-      ${I.map((o, j) => `<span class="hm-bg ${o.night ? "n" : ""} ${j % 3 === 0 ? "ds" : ""}" style="${col(j)};grid-row:1/7"></span>`).join("")}
+      ${I.map((o, j) => `<span class="hm-bg ${Math.floor(j / 3) % 2 ? "alt" : ""} ${j % 3 === 0 ? "ds" : ""}" style="${col(j)};grid-row:1/7"></span>`).join("")}
       ${dayHead}${nowMark}
       <span class="hm-l" style="grid-column:1;grid-row:1"></span><span class="hm-l" style="grid-column:1;grid-row:2"></span>
       ${I.map((o, j) => `<span class="hm-p" style="${col(j)};grid-row:2">${o.p.lab}</span>`).join("")}
