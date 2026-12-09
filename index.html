@@ -2075,7 +2075,7 @@ function addOpenFreeMap(map, topo, wantTopo, startMode){
     if (topo) mapSwitch(map, topo, plain, startMode);
   }).catch(() => { if (topo && !wantTopo) topo.addTo(map); });
 }
-// Three buttons on the map, Topo | Karta | Lutning, instead of Leaflet's layer menu behind an icon. Lutning is the
+// Three buttons on the map, Karta | Topo | Lutning, instead of Leaflet's layer menu behind an icon. Lutning is the
 // topographic map with the steepness of the ground coloured over it, for finding tours and lines.
 function mapSwitch(map, topo, plain, mode){
   const ctl = L.control({position: "topright"});
@@ -2097,7 +2097,7 @@ function mapSwitch(map, topo, plain, mode){
     const box = L.DomUtil.create("div", "mapswitch");
     box.setAttribute("role", "group"); box.setAttribute("aria-label", T("Kartsort", "Map type"));
     const show = () => {
-      box.innerHTML = [["topo", "Topo", ""], ["map", T("Karta", "Map"), ""], ["slope", T("Lutning", "Slope"), T("Brantheten i terrängen, för att leta efter toppturer och linjer", "How steep the ground is, for finding tours and lines")]]
+      box.innerHTML = [["map", T("Karta", "Map"), ""], ["topo", "Topo", ""], ["slope", T("Lutning", "Slope"), T("Brantheten i terrängen, för att leta efter toppturer och linjer", "How steep the ground is, for finding tours and lines")]]
         .map(([k, t, tip]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}"${tip ? ` title="${tip}"` : ""}>${t}</button>`).join("");
     };
     show();
@@ -6143,8 +6143,8 @@ const TOURS = {
      p: T("Kartvyerna, hur du planerar en topptur eller ett offpiståk, och hur granskningen hjälper dig. Det tar en minut.",
           "The map views, how to plan a ski tour or an off-piste line, and how the review helps you. It takes a minute."), first: true},
     {el: ".mapswitch", tab: "karta", t: T("Tre kartvyer", "Three map views"),
-     p: T("Topo visar höjdkurvor och stigar, bra för att läsa terrängen. Karta är en vanlig vägkarta. Lutning färgar sluttningarna efter hur branta de är. Valet sparas till nästa gång.",
-          "Topo shows contour lines and trails, good for reading the terrain. Map is a plain road map. Slope colours the hillsides by how steep they are. Your choice is remembered.")},
+     p: T("Karta är en vanlig vägkarta. Topo visar höjdkurvor och stigar, bra för att läsa terrängen. Lutning färgar sluttningarna efter hur branta de är. Valet sparas till nästa gång.",
+          "Map is a plain road map. Topo shows contour lines and trails, good for reading the terrain. Slope colours the hillsides by how steep they are. Your choice is remembered.")},
     {el: ".mapswitch", tab: "karta", t: T("Lutningsvyn", "The slope view"),
      p: T("Under 20° är kartan oförändrad. Sedan: turkos 20–25°, blå 25–30°, gul 30–35°, orange 35–40°, röd 40–45° och lila över 45°. Lavinterräng är oftast 30–45°, så gult till rött är det du ser upp med. Zooma in en bit för att se den.",
           "Below 20° the map is unchanged. Then: turquoise 20–25°, blue 25–30°, yellow 30–35°, orange 35–40°, red 40–45° and purple over 45°. Avalanche terrain is mostly 30–45°, so yellow to red is what to watch. Zoom in a bit to see it.")},
