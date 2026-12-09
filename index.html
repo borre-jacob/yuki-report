@@ -482,6 +482,8 @@ details.how .hint{margin-top:6px}
 .acctform button,.acctbtns button{border:1px solid var(--snow);background:var(--snow);color:#fff;border-radius:999px;padding:8px 14px;font:600 13.5px var(--body);cursor:pointer}
 .acctbtns{display:flex;gap:8px;flex-wrap:wrap}.acctbtns button{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .acctbtns .danger{color:var(--lift)}
+.acctbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.acctbar h3{margin:0}
+.acctbtns .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
 .acctmsg{color:var(--muted)}
 .accttools{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
 .accttools h4{margin:0;font-size:14px}
@@ -4690,31 +4692,32 @@ function renderAcct(){
   const box = $("#acct");
   if (!box) return;
   if (sbUser){
-    box.innerHTML = `<h3 id="acct-t">${T("Medlem", "Member")}</h3>
+    box.innerHTML = `<div class="acctbar"><h3 id="acct-t">${T("Medlem", "Member")}</h3><span class="acctbtns"><button type="button" id="acctout">${T("Logga ut", "Log out")}</button></span></div>
       <p>${T("Inloggad som", "Logged in as")} <b>${esc(sbUser.email || "")}</b>. ${T("Du sparar favoriter, sätter nålar och spelar in toppturer och offpiståk, och ser det medlemmarna har delat på orternas kartor.", "You save favourites, drop pins and record ski tours and off-piste lines, and see what members have shared on the resorts' info maps.")}</p>
       <div class="accttools">
         <h4>${T("Toppturer och offpiståk", "Ski tours and off-piste lines")}</h4>
         <label class="acctres">${T("Ort", "Resort")} <select id="acctres">${resortOptions()}</select></label>
-        <div class="acctbtns"><button type="button" id="acctdraw">${T("Planera din topptur", "Plan your ski tour")}</button>
-          <label class="btnlike">⤒ ${T("Ladda upp GPX-fil", "Upload a GPX file")}<input type="file" id="acctgpx" accept=".gpx,application/gpx+xml" hidden></label></div>
-        <p class="mnote" id="accttoolmsg" role="status">${T("Planera en topptur eller ett offpiståk för orten du väljer. En GPX-fil från klockan, Strava eller liknande hamnar vid orten där spåret ligger.", "Plan a ski tour or off-piste line for the resort you choose. A GPX file from your watch, Strava or the like goes to the resort where the track is.")}</p>
+        <div class="acctbtns"><button type="button" data-k="hike"><i class="dot" style="background:${HIKE_C}"></i>${T("Planera topptur", "Plan ski tour")}</button>
+          <button type="button" data-k="line"><i class="dot" style="background:${LINE_C}"></i>${T("Planera offpiståk", "Plan off-piste line")}</button></div>
+        <div class="acctbtns"><label class="btnlike">⤒ ${T("Ladda upp GPX-fil", "Upload a GPX file")}<input type="file" id="acctgpx" accept=".gpx,application/gpx+xml" hidden></label></div>
+        <p class="mnote" id="accttoolmsg" role="status">${T("Välj en ort och rita en topptur eller ett offpiståk på dess karta. En GPX-fil från klockan, Strava eller liknande hamnar vid orten där spåret ligger.", "Pick a resort and draw a ski tour or off-piste line on its map. A GPX file from your watch, Strava or the like goes to the resort where the track is.")}</p>
       </div>
-      <div class="acctbtns"><button type="button" id="acctout">${T("Logga ut", "Log out")}</button><button type="button" id="acctdel" class="danger">${T("Radera mitt konto", "Delete my account")}</button></div>
+      <div class="acctbtns"><button type="button" id="acctdel" class="danger">${T("Radera mitt konto", "Delete my account")}</button></div>
       <p class="acctmsg" id="acctmsg" role="status"></p>`;
     $("#acctout").onclick = async () => { await (await sb()).auth.signOut(); };
     $("#acctgpx").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) gpxLoad(f, $("#accttoolmsg")); };
-    $("#acctdraw").onclick = () => {
-      const id = $("#acctres").value;
+    box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const id = $("#acctres").value, kind = b.dataset.k;
       if (rec && !rec.done){ $("#accttoolmsg").textContent = T("Avsluta inspelningen först.", "Finish the recording first."); return; }
       menu.close();
       if (curId() !== id) go(id, "karta"); else setTab("karta");
       // Start drawing once the resort page and its map are there
       let tries = 0;
       const wait = setInterval(() => {
-        if (poiMap && curId() === id && $("#mypin")){ clearInterval(wait); drawStart(RESORTS.find(x => x.id === id)); }
+        if (poiMap && curId() === id && $("#mypin")){ clearInterval(wait); drawStart(RESORTS.find(x => x.id === id), null, kind); }
         else if (++tries > 50) clearInterval(wait);
       }, 100);
-    };
+    });
     $("#acctdel").onclick = async () => {
       if (!confirm(T("Radera ditt konto? Dina nålar, toppturer, offpiståk och favoriter tas bort och kan inte återställas.",
                      "Delete your account? Your pins, ski tours, off-piste lines and favourites are removed and cannot be restored."))) return;
