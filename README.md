@@ -2,7 +2,13 @@
 
 https://yukireport.com
 
-Snöprognos, lavinläge, liftar, onsen/bastu, toaletter och parkering för skidresor med husbil i **Japan**, **Skandinavien** (Sverige, Norge, Finland), **Alperna** (Österrike, Schweiz, Frankrike, Italien) och **Nordamerika** (40 stora orter i USA och Kanada).
+Yuki Report är för dig som jagar pudersnö. Här finns det du behöver för att hitta och planera drömåket, både i och utanför pisten:
+
+- **Väderprognoser** för varje ort: nysnö, snötyp, temperatur, vind och nollgräns vid toppen, mitten och dalen, från flera vädermodeller så att du ser hur säker prognosen är.
+- **Lavinprognoser** från de officiella lavintjänsterna, med faronivå, lavinproblem och var på berget faran finns.
+- **Karta** med liftar och terrängens branthet, där du som medlem planerar, spelar in och sparar dina toppturer och offpiståk.
+
+Orterna finns i **Japan**, **Skandinavien** (Sverige, Norge, Finland), **Alperna** (Österrike, Schweiz, Frankrike, Italien) och **Nordamerika** (40 stora orter i USA och Kanada). Kartan visar också parkering, onsen, bastu och toaletter för den som reser med husbil.
 
 - **Startsidan** har ett val mellan Japan, Skandinavien, Alperna och Nordamerika och rankar orterna efter hur mycket snö som fallit de senaste 3 dygnen, eller hur mycket som väntas de kommande 3 dygnen.
 - **Ortsidan i flikar**: *Översikt* (kort sammanfattning: snösiffran utan tiodagarsdiagrammet, de tre närmaste dagarna, lavinnivån, en webbkamerabild och kartan i kompakt form med alla knappar för liftar, parkering, toppturer och offpiståk; planering öppnar hela kartan), *Väder* (hela prognosen med diagram, dagkort, tabell och höjd), *Lavin*, *Kameror* (döljs när orten saknar kameror) och *Karta*. En flik i taget på samma adress (`#vader`, `#lavin`, `#kameror`, `#karta`; översikten har ingen hash), så bakåtknappen går mellan dem och en länk öppnar rätt flik. Alla delar byggs på en gång och de andra döljs med CSS; kartan mäts om när fliken öppnas.
