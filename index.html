@@ -713,13 +713,11 @@ html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d .v3switch{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2}
 .view3d .v3close{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .view3d .v3ask{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px var(--body);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.view3d .v3help{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;width:min(330px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;padding:12px 16px;border-radius:14px;background:var(--surface);color:var(--ink);font:13px/1.35 var(--body);box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.view3d .v3help{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(330px,calc(100% - 24px));padding:12px 10px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:13px/1.25 var(--body);text-align:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 .view3d .v3help[hidden]{display:none}
-.view3d .v3help>b{font-size:15px}
-.view3d .v3help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0 10px}
-.view3d .v3help dt{font-weight:700}
-.view3d .v3help dd{margin:0;color:var(--muted)}
-.view3d .v3help button{display:block;width:100%;padding:7px;border:0;border-radius:999px;background:var(--snow);color:#fff;font:600 13px var(--body);cursor:pointer}
+.view3d .v3help span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.view3d .v3help svg{width:44px;height:44px;margin-bottom:4px;color:var(--snow)}
+.view3d .v3help small{font-size:11.5px;color:var(--muted)}
 .view3d .v3msg{position:absolute;top:45%;left:16px;right:16px;margin:0;text-align:center;font:600 14px var(--body);color:#14213a;z-index:2}
 .view3d .v3msg[hidden],.view3d .v3key[hidden]{display:none}
 .view3d .v3key{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -6117,13 +6115,16 @@ async function open3d(){
   if (!r || box3d) return;
   myPos(false);
   let mode = store.get("yr-basemap") || "topo";
-  // How to move around, with fingers or with a mouse depending on the device
-  const help = (matchMedia("(pointer: coarse)").matches
-    ? [[T("Flytta", "Move"), T("dra med ett finger", "drag with one finger")], [T("Zooma", "Zoom"), T("nyp eller dra isär två fingrar", "pinch or spread two fingers")],
-       [T("Vrid", "Turn"), T("vrid två fingrar runt varandra", "twist two fingers around each other")], [T("Luta", "Tilt"), T("dra två fingrar uppåt eller nedåt", "drag two fingers up or down")]]
-    : [[T("Flytta", "Move"), T("dra med musen", "drag with the mouse")], [T("Zooma", "Zoom"), T("scrolla, eller tryck + och −", "scroll, or press + and −")],
-       [T("Vrid", "Turn"), T("håll höger musknapp eller Ctrl och dra i sidled", "hold the right button or Ctrl and drag sideways")], [T("Luta", "Tilt"), T("håll höger musknapp eller Ctrl och dra uppåt eller nedåt", "hold the right button or Ctrl and drag up or down")]]);
-  help.push([T("Kompassen", "The compass"), T("norr upp, sett rakt ovanifrån", "north up, seen from straight above")]);
+  // How to move around in three pictures, for fingers or for a mouse depending on the device
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="currentColor" stroke="none"/>`;
+  const mouse = btn => `<rect x="14" y="8" width="20" height="32" rx="10"/><path d="M24 8v12M14 20h20"/>${btn}`;
+  const help = matchMedia("(pointer: coarse)").matches
+    ? [[dot(24, 24) + `<path d="M24 14V5M20 8l4-4 4 4M24 34v9M20 40l4 4 4-4M14 24H5M8 20l-4 4 4 4M34 24h9M40 20l4 4-4 4"/>`, T("Flytta", "Move"), T("ett finger", "one finger")],
+       [dot(16, 32) + dot(32, 16) + `<path d="M8 22A17 17 0 0 1 22 8M18 5l4 3-3 4M40 26a17 17 0 0 1-14 14M30 43l-4-3 3-4"/>`, T("Zooma, vrid", "Zoom, turn"), T("nyp och vrid", "pinch and twist")],
+       [dot(12, 24) + dot(36, 24) + `<path d="M24 8v32M19 13l5-5 5 5M19 35l5 5 5-5"/>`, T("Luta", "Tilt"), T("dra med två", "drag with two")]]
+    : [[mouse(`<path d="M15 18a9 9 0 0 1 8-9v9z" fill="currentColor"/><path d="M5 24h5M8 21l-3 3 3 3M43 24h-5M40 21l3 3-3 3"/>`), T("Flytta", "Move"), T("dra", "drag")],
+       [mouse(`<path d="M24 11v6" stroke-width="5"/><path d="M42 16v16M39 19l3-3 3 3M39 29l3 3 3-3"/>`), T("Zooma", "Zoom"), T("scrolla", "scroll")],
+       [mouse(`<path d="M33 18a9 9 0 0 0-8-9v9z" fill="currentColor"/><path d="M9 14c-5 6-5 14 0 20M5 33l4 1 1-4M39 14c5 6 5 14 0 20M43 33l-4 1-1-4"/>`), T("Vrid, luta", "Turn, tilt"), T("Ctrl + dra", "Ctrl + drag")]];
   const box = box3d = document.createElement("div");
   box.className = "view3d";
   box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", T("3D-vy", "3D view"));
@@ -6132,18 +6133,18 @@ async function open3d(){
     <div class="mapswitch v3switch" role="group" aria-label="${T("Kartsort", "Map type")}">${[["map", T("Karta", "Map")], ["topo", "Topo"], ["slope", T("Lutning", "Slope")]]
       .map(([k, t]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${t}</button>`).join("")}</div>
     <button type="button" class="v3ask" aria-label="${T("Så här styr du", "How to move around")}" aria-expanded="true">?</button>
-    <div class="v3help"><b>${T("Så här styr du", "How to move around")}</b><dl>${help.map(([k, t]) => `<dt>${k}</dt><dd>${t}</dd>`).join("")}</dl><button type="button">${T("Okej", "OK")}</button></div>
+    <button type="button" class="v3help" title="${T("Stäng", "Close")}">${help.map(([icon, what, how]) => `<span><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><b>${what}</b><small>${how}</small></span>`).join("")}</button>
     <p class="v3msg" role="status">${T("Laddar 3D-kartan …", "Loading the 3D map …")}</p>
     <div class="v3key" hidden>${[5, 4, 3, 2, 1, 0].map(k => `<span><i style="background:rgb(${SLOPE_COL[k][1].join(",")})"></i>${SLOPE_COL[k][0]}°${k ? "" : "+"}</span>`).join("")}</div>`;
   document.body.appendChild(box);
   document.documentElement.classList.add("bigmap3d");
   addEventListener("keydown", key3d); addEventListener("popstate", close3d);
   box.querySelector(".v3close").onclick = close3d;
-  // The box closes with its button, or by itself as soon as you take hold of the map; "?" brings it back
+  // The box closes when tapped, or by itself as soon as you take hold of the map; "?" brings it back
   const card = box.querySelector(".v3help"), ask = box.querySelector(".v3ask");
   const showHelp = on => { card.hidden = !on; ask.setAttribute("aria-expanded", on); };
   ask.onclick = () => showHelp(card.hidden);
-  card.querySelector("button").onclick = () => showHelp(false);
+  card.onclick = () => showHelp(false);
   ["pointerdown", "wheel"].forEach(ev => box.querySelector(".v3map").addEventListener(ev, () => showHelp(false), {passive: true}));
   const msg = box.querySelector(".v3msg");
   try {
