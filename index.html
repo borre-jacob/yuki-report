@@ -792,7 +792,7 @@ html.bigmap,html.bigmap body{overflow:hidden}
 :is(.poimapbox.big,.view3d) #mypin .minebtns.own .pinbtn,:is(.poimapbox.big,.view3d) #mypin .minechoice .pinbtn{padding:9px 12px}
 @media (max-width:520px){:is(.poimapbox.big,.view3d) #mypin .pinbtn{padding:6px 8px;font-size:12px}:is(.poimapbox.big,.view3d) #mypin .minebtns{gap:5px}:is(.poimapbox.big,.view3d) #mypin{padding:0 0 14px}:is(.poimapbox.big,.view3d) #mypin>*:not(.plhead){margin-left:14px;margin-right:14px}:is(.poimapbox.big,.view3d) #mypin .plhead{padding:13px 14px 24px}:is(.poimapbox.big,.view3d) #mypin:not(:has(.plhead)){padding-top:14px}}
 /* While planning in 3D the card is kept low, so the mountain stays in view */
-.view3d.draw3d #mypin{width:min(340px,calc(100% - 16px));bottom:calc(36px + env(safe-area-inset-bottom,0px));padding:0 0 7px;border-radius:12px;gap:5px}
+.view3d.draw3d #mypin{width:min(340px,calc(100% - 16px));bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:0 0 7px;border-radius:12px;gap:5px}
 .view3d.draw3d #mypin .plhead{padding:4px 10px;background:linear-gradient(180deg,var(--sky-a),var(--sky-b))}
 .view3d.draw3d #mypin .plhead b{font-size:12px}
 .view3d.draw3d #mypin .plstat{font-size:11px}
@@ -804,6 +804,7 @@ html.bigmap,html.bigmap body{overflow:hidden}
 .view3d.draw3d #mypin .pinmsg{font-size:11.5px}
 .view3d.draw3d #mypin .minebtns{gap:5px}
 .view3d.draw3d #mypin .pinbtn{font-size:11.5px;padding:3px 10px}
+@media (max-width:780px){.view3d.draw3d .maplibregl-ctrl-bottom-right{bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
 /* ===== Himmel-design: bergshimmel överst, vita kort, lätta stora siffror ===== */
 body{position:relative;background:var(--bg)}
 body::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--skyh,380px);z-index:-1;pointer-events:none;
