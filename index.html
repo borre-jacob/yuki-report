@@ -707,7 +707,7 @@ html[lang="en"] .t-sv, html[lang="sv"] .t-en{display:none}
 .maptools a{font-size:17px;line-height:30px;text-decoration:none;color:#14213a;cursor:pointer}
 .maptools a.on{color:#2f6fd6;font-weight:700}
 .maptools a#mt-3d{position:relative;font:700 12px/30px var(--body)}
-.maptools .betatag{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);padding:2px 7px;border-radius:6px;background:var(--snow);color:#fff;font:700 10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.maptools .betatag{position:absolute;right:-9px;bottom:-5px;padding:0 3px;border-radius:4px;background:#fff;border:1px solid #c5cede;color:#5b6880;font:600 7.5px/10px var(--mono);letter-spacing:.04em;text-transform:uppercase}
 html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d{position:fixed;inset:0;z-index:1600;background:#e8f1fb}
 .view3d .v3map{position:absolute;inset:0}
@@ -4819,6 +4819,7 @@ function renderAcct(){
   }
   box.classList.remove("slim"); $("#plan").hidden = true; $("#acctfoot").innerHTML = "";
   const why = {fav: T("Logga in för att spara favoriter.", "Log in to save favourites."),
+               "3d": T("Logga in för att öppna 3D-vyn.", "Log in to open the 3D view."),
                map: T("Logga in för att sätta nålar och spela in toppturer och offpiståk.", "Log in to drop pins and record ski tours and off-piste lines.")}[acctWhy] || "";
   acctWhy = "";
   box.innerHTML = `<h3 id="acct-t">${T("Logga in", "Log in")}</h3>
@@ -6107,15 +6108,10 @@ function showTheme(){
 darkMq.addEventListener("change", () => { showTheme(); if (!document.documentElement.dataset.theme) route(); });
 showTheme();
 
-// ---------- 3D view (a test, shown only after ?3d=1; ?3d=0 hides it again) ----------
+// ---------- 3D view (beta, for members) ----------
 // A MapLibre map over the whole screen with the ground raised from Mapterhorn's terrain tiles: the same three looks
 // as the flat map (plain, topographic, slope), the lifts and the tours on the flat map draped over the mountain.
-// Looking only: planning a route still happens on the flat map.
-const TEST3D = (() => { try {
-  const q = new URLSearchParams(location.search).get("3d");
-  if (q != null) localStorage.setItem("yr-3d", q === "0" ? "" : "1");
-  return localStorage.getItem("yr-3d") === "1";
-} catch { return false; } })();
+// Tours and lines can be planned here too.
 let gl3d = null, box3d = null, slopeProtocol = false, home3d = null;
 // (Escape in the save dialog closes the dialog only)
 const key3d = e => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) close3d(); };
@@ -6181,6 +6177,12 @@ function topoTiles(r){
     : r.country === "Norge" ? [["https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png"], 18, "© Kartverket"]
     : r.country === "Schweiz" ? [["https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg"], 17, "© swisstopo"]
     : [["a", "b", "c"].map(x => `https://${x}.tile.opentopomap.org/{z}/{x}/{y}.png`), 17, "© OpenStreetMap, SRTM · OpenTopoMap (CC BY-SA)"];
+}
+// The button is there for everyone; the view itself is for members
+async function members3d(){
+  let user = sbUser;
+  if (!user && !sbChecked) user = await sb().then(c => c.auth.getSession()).then(({data}) => data.session?.user).catch(() => null);   // the saved login is still loading
+  if (user) open3d(); else askLogin("3d");
 }
 async function open3d(){
   const r = RESORTS.find(x => x.id === curId());
@@ -6342,12 +6344,12 @@ function mapTools(map, box){
     const bar = L.DomUtil.create("div", "leaflet-bar maptools");
     bar.innerHTML = `<a href="#" role="button" id="mt-big" title="${T("Stor karta", "Big map")}" aria-label="${T("Stor karta", "Big map")}" aria-pressed="false">⤢</a>
       <a href="#" role="button" id="mt-pos" title="${T("Min position", "My position")}" aria-label="${T("Min position", "My position")}" aria-pressed="false">◎</a>
-      ${TEST3D ? `<a href="#" role="button" id="mt-3d" title="${T("3D-vy, beta", "3D view, beta")}" aria-label="${T("3D-vy, beta", "3D view, beta")}">3D<span class="betatag" aria-hidden="true">Beta</span></a>` : ""}`;
+      <a href="#" role="button" id="mt-3d" title="${T("3D-vy, beta", "3D view, beta")}" aria-label="${T("3D-vy, beta", "3D view, beta")}">3D<span class="betatag" aria-hidden="true">Beta</span></a>`;
     L.DomEvent.disableClickPropagation(bar);
     bar.onclick = e => {
       const a = e.target.closest("a"); if (!a) return;
       e.preventDefault();
-      if (a.id === "mt-big") bigMap(!bigBox, box, map); else if (a.id === "mt-3d") open3d(); else myPos(posWatch == null, map);
+      if (a.id === "mt-big") bigMap(!bigBox, box, map); else if (a.id === "mt-3d") members3d(); else myPos(posWatch == null, map);
     };
     return bar;
   };
