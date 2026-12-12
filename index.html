@@ -706,6 +706,18 @@ html[lang="en"] .t-sv, html[lang="sv"] .t-en{display:none}
 .mslopeh{margin-bottom:3px;font-weight:700}
 .maptools a{font-size:17px;line-height:30px;text-decoration:none;color:#14213a;cursor:pointer}
 .maptools a.on{color:#2f6fd6;font-weight:700}
+.maptools a#mt-3d{font:700 12px/30px var(--body)}
+html.bigmap3d,html.bigmap3d body{overflow:hidden}
+.view3d{position:fixed;inset:0;z-index:1600;background:#e8f1fb}
+.view3d .v3map{position:absolute;inset:0}
+.view3d .v3switch{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2}
+.view3d .v3close{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.view3d .v3msg{position:absolute;top:45%;left:16px;right:16px;margin:0;text-align:center;font:600 14px var(--body);color:#14213a;z-index:2}
+.view3d .v3msg[hidden],.view3d .v3key[hidden]{display:none}
+.view3d .v3key{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.view3d .v3key i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+.view3d .maplibregl-ctrl-bottom-right{padding-bottom:env(safe-area-inset-bottom,0px)}
+.view3d .maplibregl-popup-content{color:#14213a}
 .poimapbox.big{position:fixed;inset:0;z-index:1500;height:auto;border-radius:0;border:0}
 html.bigmap,html.bigmap body{overflow:hidden}
 .poimapbox.big{display:flex;flex-direction:column}.poimapbox.big #poimap{flex:1;height:auto;min-height:0}
@@ -2001,8 +2013,7 @@ function slopeDemTile(z, x, y){
 // elevation pixels and shows the steepest of them; zooming out never makes the terrain look gentler. Past
 // DEM_MAXZ one elevation tile is stretched. Where there is no detailed data, the zoom-12 tiles are used.
 // Below SLOPE_MINZ it would need too many tiles, so the map asks you to zoom in instead.
-const SlopeLayer = L.GridLayer.extend({
-  createTile(co, done){
+function slopeTile(co){
     const c = document.createElement("canvas"); c.width = c.height = 256;
     const draw = zd => {
       const sc = 2 ** (zd - co.z + 1), s = Math.max(1, sc);       // elevation pixels per map pixel
@@ -2031,8 +2042,13 @@ const SlopeLayer = L.GridLayer.extend({
       });
     };
     const zd = Math.min(DEM_MAXZ, co.z);
-    draw(zd).catch(() => zd > DEM_BASEZ ? draw(DEM_BASEZ) : null).catch(() => {}).then(() => done(null, c));
-    return c;
+    return {canvas: c, ready: draw(zd).catch(() => zd > DEM_BASEZ ? draw(DEM_BASEZ) : null).catch(() => {})};
+}
+const SlopeLayer = L.GridLayer.extend({
+  createTile(co, done){
+    const t = slopeTile(co);
+    t.ready.then(() => done(null, t.canvas));
+    return t.canvas;
   },
 });
 // The legend in the corner of the map while the slope view is on, and a hint to zoom in below SLOPE_MINZ
@@ -5953,7 +5969,7 @@ function route(){
     : T("Yuki Report – snörapport, puder och lavinprognos för skidåkare", "Yuki Report – snow forecast, powder and avalanche conditions for skiers");
   tourEnd();
   if (overviewMap){ overviewMap.remove(); overviewMap = null; }
-  bigMap(false); myPos(false);
+  bigMap(false); myPos(false); close3d();
   if (poiMap){ poiMap.remove(); poiMap = null; poiLayer = null; mineLayer = recLive = arrowLayer = null; drawing = null; }
   shownId = ""; mapShow = () => {};
   if (id) renderDetail(id); else renderOverview();
@@ -6054,6 +6070,153 @@ function showTheme(){
 darkMq.addEventListener("change", () => { showTheme(); if (!document.documentElement.dataset.theme) route(); });
 showTheme();
 
+// ---------- 3D view (a test, shown only after ?3d=1; ?3d=0 hides it again) ----------
+// A MapLibre map over the whole screen with the ground raised from Mapterhorn's terrain tiles: the same three looks
+// as the flat map (plain, topographic, slope), the lifts and the tours on the flat map draped over the mountain.
+// Looking only: planning a route still happens on the flat map.
+const TEST3D = (() => { try {
+  const q = new URLSearchParams(location.search).get("3d");
+  if (q != null) localStorage.setItem("yr-3d", q === "0" ? "" : "1");
+  return localStorage.getItem("yr-3d") === "1";
+} catch { return false; } })();
+let gl3d = null, box3d = null, slopeProtocol = false;
+const key3d = e => { if (e.key === "Escape") close3d(); };
+function close3d(){
+  if (!box3d) return;
+  removeEventListener("keydown", key3d); removeEventListener("popstate", close3d);
+  if (gl3d){ gl3d.remove(); gl3d = null; }
+  box3d.remove(); box3d = null;
+  document.documentElement.classList.remove("bigmap3d");
+}
+// The way the mountain faces: lifts are drawn bottom to top, so their mean direction is uphill, and looking that way
+// shows the slopes from the valley
+function uphill(lifts){
+  let x = 0, y = 0;
+  for (const [, , pts] of lifts){
+    const a = pts[0], b = pts[pts.length - 1];
+    x += (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180); y += b[0] - a[0];
+  }
+  return x || y ? (Math.atan2(x, y) * 180 / Math.PI + 360) % 360 : 0;
+}
+function topoTiles(r){
+  return r.area === "japan" ? [["https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png"], 18, "地理院タイル"]
+    : r.country === "Norge" ? [["https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png"], 18, "© Kartverket"]
+    : r.country === "Schweiz" ? [["https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg"], 17, "© swisstopo"]
+    : [["a", "b", "c"].map(x => `https://${x}.tile.opentopomap.org/{z}/{x}/{y}.png`), 17, "© OpenStreetMap, SRTM · OpenTopoMap (CC BY-SA)"];
+}
+async function open3d(){
+  const r = RESORTS.find(x => x.id === curId());
+  if (!r || box3d) return;
+  myPos(false);
+  let mode = store.get("yr-basemap") || "topo";
+  const box = box3d = document.createElement("div");
+  box.className = "view3d";
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", T("3D-vy", "3D view"));
+  box.innerHTML = `<div class="v3map"></div>
+    <button type="button" class="v3close" aria-label="${T("Stäng", "Close")}">✕</button>
+    <div class="mapswitch v3switch" role="group" aria-label="${T("Kartsort", "Map type")}">${[["map", T("Karta", "Map")], ["topo", "Topo"], ["slope", T("Lutning", "Slope")]]
+      .map(([k, t]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${t}</button>`).join("")}</div>
+    <p class="v3msg" role="status">${T("Laddar 3D-kartan …", "Loading the 3D map …")}</p>
+    <div class="v3key" hidden>${[5, 4, 3, 2, 1, 0].map(k => `<span><i style="background:rgb(${SLOPE_COL[k][1].join(",")})"></i>${SLOPE_COL[k][0]}°${k ? "" : "+"}</span>`).join("")}</div>`;
+  document.body.appendChild(box);
+  document.documentElement.classList.add("bigmap3d");
+  addEventListener("keydown", key3d); addEventListener("popstate", close3d);
+  box.querySelector(".v3close").onclick = close3d;
+  const msg = box.querySelector(".v3msg");
+  try {
+    await mapLib("maplibre");
+    if (box3d !== box) return;
+    if (!slopeProtocol){
+      slopeProtocol = true;
+      maplibregl.addProtocol("yrslope", async ({url}) => {
+        const [z, x, y] = url.slice("yrslope://".length).split("/").map(Number), t = slopeTile({z, x, y});
+        await t.ready;
+        const blob = await new Promise(ok => t.canvas.toBlob(ok, "image/png"));
+        return {data: await blob.arrayBuffer()};
+      });
+    }
+    const lifts = placeCache[r.id]?.lifts || [];
+    const gl = gl3d = new maplibregl.Map({container: box.querySelector(".v3map"), style: "https://tiles.openfreemap.org/styles/liberty",
+      center: [r.lon, r.lat], zoom: 12.5, pitch: 60, maxPitch: 75, attributionControl: false});
+    gl.addControl(new maplibregl.AttributionControl({compact: true}), "bottom-right");
+    gl.addControl(new maplibregl.NavigationControl({visualizePitch: true}), "bottom-right");
+    gl.on("error", () => {});   // single missing tiles are not worth a message
+    gl.on("load", () => {
+      if (gl3d !== gl) return;
+      msg.hidden = true;
+      const base = gl.getStyle().layers.map(l => [l.id, l.type]);
+      // Zoom 12 of the terrain tiles covers the whole world and is about 10 m a pixel, plenty for the shape of a mountain
+      const dem = () => ({type: "raster-dem", tiles: ["https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"], encoding: "terrarium", tileSize: 512, maxzoom: 12,
+        attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>'});
+      gl.addSource("dem", dem()); gl.addSource("shade", dem());
+      const firstSymbol = base.find(([, t]) => t === "symbol")?.[0];
+      const [tiles, maxzoom, credit] = topoTiles(r);
+      gl.addSource("topo", {type: "raster", tiles, tileSize: 256, maxzoom, attribution: credit});
+      gl.addSource("slope", {type: "raster", tiles: ["yrslope://{z}/{x}/{y}"], tileSize: 256, minzoom: SLOPE_MINZ, maxzoom: DEM_MAXZ});
+      gl.addLayer({id: "topo", type: "raster", source: "topo"});
+      gl.addLayer({id: "shade", type: "hillshade", source: "shade", paint: {"hillshade-exaggeration": 0.35, "hillshade-shadow-color": "#1c2b45"}}, firstSymbol);
+      gl.addLayer({id: "slope", type: "raster", source: "slope"});
+      gl.setTerrain({source: "dem", exaggeration: 1.15});
+      try { gl.setSky({"sky-color": "#8fbcee", "horizon-color": "#e8f1fb", "fog-color": "#e8f1fb", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.7}); } catch {}
+
+      // Lifts and tours lie on the ground
+      const line = (coords, props) => ({type: "Feature", properties: props, geometry: {type: "LineString", coordinates: coords.map(p => [p[1], p[0]])}});
+      gl.addSource("lifts", {type: "geojson", data: {type: "FeatureCollection", features: (liftOn ? lifts : []).map(([kind, name, pts]) =>
+        line(pts, {name: name || LIFT_NAMES[kind] || "Lift", surface: SURFACE_LIFTS.has(kind), big: kind === "gondola" || kind === "cable_car" || kind === "mixed_lift"}))}});
+      const liftC = css("--lift"), round = {"line-cap": "round", "line-join": "round"};
+      gl.addLayer({id: "lift-casing", type: "line", source: "lifts", layout: round, paint: {"line-color": "#fff", "line-width": ["case", ["get", "big"], 6, 5], "line-opacity": 0.8}});
+      gl.addLayer({id: "lift", type: "line", source: "lifts", filter: ["!", ["get", "surface"]], layout: round, paint: {"line-color": liftC, "line-width": ["case", ["get", "big"], 3.5, 2.5]}});
+      gl.addLayer({id: "lift-surface", type: "line", source: "lifts", filter: ["get", "surface"], paint: {"line-color": liftC, "line-width": 2.5, "line-dasharray": [2, 1.5]}});
+      gl.addLayer({id: "lift-name", type: "symbol", source: "lifts", minzoom: 12.5, layout: {"symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12},
+        paint: {"text-color": "#14213a", "text-halo-color": "#fff", "text-halo-width": 2}});
+      const tours = mineItems.filter(i => i.ll);
+      gl.addSource("tours", {type: "geojson", data: {type: "FeatureCollection", features: tours.map(i => line(i.ll, {n: mineItems.indexOf(i), c: i.c, hike: i.kind === "hike"}))}});
+      gl.addLayer({id: "tour-casing", type: "line", source: "tours", layout: round, paint: {"line-color": "#fff", "line-width": 7}});
+      gl.addLayer({id: "tour-hike", type: "line", source: "tours", filter: ["get", "hike"], paint: {"line-color": ["get", "c"], "line-width": 4.5, "line-dasharray": [2, 1.2]}});
+      gl.addLayer({id: "tour-line", type: "line", source: "tours", filter: ["!", ["get", "hike"]], layout: round, paint: {"line-color": ["get", "c"], "line-width": 4.5}});
+      const about = i => `<div class="pinpop"><b>${esc(i.name)}</b><span>${i.sub}</span></div>`;
+      const pins = [];
+      mineItems.forEach(i => {
+        const at = i.ll ? i.ll[0] : i.marker && [i.marker.getLatLng().lat, i.marker.getLatLng().lng];
+        if (!at) return;
+        const el = document.createElement("div");
+        el.innerHTML = `<div class="mepin ${i.kind}" aria-hidden="true"></div>`;
+        // (the pin's tip is 6 px below its box)
+        pins.push(new maplibregl.Marker({element: el, anchor: "bottom", offset: [0, -6]}).setLngLat([at[1], at[0]]).setPopup(new maplibregl.Popup({offset: 34}).setHTML(about(i))).addTo(gl));
+      });
+      // Markers are not moved when the ground under them arrives, so set them again each time the map comes to rest
+      gl.on("idle", () => pins.forEach(m => m.setLngLat(m.getLngLat())));
+      for (const id of ["tour-hike", "tour-line"]) gl.on("click", id, e => new maplibregl.Popup().setLngLat(e.lngLat).setHTML(about(mineItems[e.features[0].properties.n])).addTo(gl));
+
+      // "Karta" is the plain map as it is; "Topo" and "Lutning" put the topographic tiles over it
+      const show = () => {
+        const topo = mode !== "map";
+        for (const [id, type] of base) if (type !== "background") gl.setLayoutProperty(id, "visibility", topo ? "none" : "visible");
+        gl.setLayoutProperty("topo", "visibility", topo ? "visible" : "none");
+        gl.setLayoutProperty("shade", "visibility", "visible");
+        gl.setLayoutProperty("slope", "visibility", mode === "slope" ? "visible" : "none");
+        box.querySelector(".v3key").hidden = mode !== "slope";
+        box.querySelectorAll(".v3switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mode));
+      };
+      box.querySelector(".v3switch").onclick = e => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.m; show(); };
+      show();
+
+      // Start on the chosen tour, else the whole lift system, seen from below
+      const sel = mineSel?.ll, pts = sel || lifts.flatMap(l => l[2]);
+      if (pts.length){
+        const b = new maplibregl.LngLatBounds();
+        pts.forEach(p => b.extend([p[1], p[0]]));
+        // A tour is seen from its lowest point towards its highest, also when it ends where it began
+        const low = sel && sel.reduce((a, p) => (p[2] ?? Infinity) < (a[2] ?? Infinity) ? p : a), high = sel && sel.reduce((a, p) => (p[2] ?? -Infinity) > (a[2] ?? -Infinity) ? p : a);
+        const bearing = uphill(sel ? [[null, null, [low, high === low ? sel[sel.length >> 1] : high]]] : lifts), cam = gl.cameraForBounds(b, {bearing, padding: 30, maxZoom: 14});
+        if (cam) gl.jumpTo({center: cam.center, zoom: cam.zoom, bearing, pitch: 60});
+      } else gl.jumpTo({bearing: 0, pitch: 60});
+    });
+  } catch {
+    if (box3d === box) msg.textContent = T("3D-kartan går inte att visa här. Kontrollera uppkopplingen och försök igen.", "The 3D map cannot be shown here. Check your connection and try again.");
+  }
+}
+
 // ---------- Big map and my position (the resort map) ----------
 // ⤢ opens the map over the whole screen (a fixed box rather than the Fullscreen API, which iPhones lack for
 // anything but video); ◎ shows where the phone is, following it until pressed again. The position stays on the phone.
@@ -6063,12 +6226,13 @@ function mapTools(map, box){
   ctl.onAdd = () => {
     const bar = L.DomUtil.create("div", "leaflet-bar maptools");
     bar.innerHTML = `<a href="#" role="button" id="mt-big" title="${T("Stor karta", "Big map")}" aria-label="${T("Stor karta", "Big map")}" aria-pressed="false">⤢</a>
-      <a href="#" role="button" id="mt-pos" title="${T("Min position", "My position")}" aria-label="${T("Min position", "My position")}" aria-pressed="false">◎</a>`;
+      <a href="#" role="button" id="mt-pos" title="${T("Min position", "My position")}" aria-label="${T("Min position", "My position")}" aria-pressed="false">◎</a>
+      ${TEST3D ? `<a href="#" role="button" id="mt-3d" title="${T("3D-vy (test)", "3D view (test)")}" aria-label="${T("3D-vy (test)", "3D view (test)")}">3D</a>` : ""}`;
     L.DomEvent.disableClickPropagation(bar);
     bar.onclick = e => {
       const a = e.target.closest("a"); if (!a) return;
       e.preventDefault();
-      if (a.id === "mt-big") bigMap(!bigBox, box, map); else myPos(posWatch == null, map);
+      if (a.id === "mt-big") bigMap(!bigBox, box, map); else if (a.id === "mt-3d") open3d(); else myPos(posWatch == null, map);
     };
     return bar;
   };
