@@ -62,6 +62,8 @@ document.documentElement.lang=p?p[1]:l==="sv"||l==="en"?l:/^sv\b/i.test(navigato
 
 *{box-sizing:border-box}
 html,body{margin:0}
+/* Telefoner får inte förstora löpande text på egen hand i liggande läge; då blir den stor bredvid diagrammen */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:12px 40px}
