@@ -723,6 +723,8 @@ html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d .v3help span{display:flex;flex-direction:column;align-items:center;gap:2px}
 .view3d .v3help svg{width:44px;height:44px;margin-bottom:4px;color:var(--snow)}
 .view3d .v3help small{font-size:11.5px;color:var(--muted)}
+.view3d .v3beta{position:absolute;top:calc(57px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2;margin:0;padding:4px 12px;border-radius:999px;background:var(--surface);color:var(--muted);font:12px/1.4 var(--body);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none}
+.view3d .v3beta b{margin-right:5px;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--snow-ink)}
 .view3d .v3msg{position:absolute;top:45%;left:16px;right:16px;margin:0;text-align:center;font:600 14px var(--body);color:#14213a;z-index:2}
 .view3d .v3msg[hidden],.view3d .v3key[hidden]{display:none}
 .view3d .v3key{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -6137,6 +6139,7 @@ async function open3d(){
     <button type="button" class="v3close" aria-label="${T("Stäng", "Close")}">✕</button>
     <div class="mapswitch v3switch" role="group" aria-label="${T("Kartsort", "Map type")}">${[["map", T("Karta", "Map")], ["topo", "Topo"], ["slope", T("Lutning", "Slope")]]
       .map(([k, t]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${t}</button>`).join("")}</div>
+    <p class="v3beta"><b>Beta</b> ${T("3D-vyn testas fortfarande", "The 3D view is still being tested")}</p>
     <button type="button" class="v3ask" aria-label="${T("Så här styr du", "How to move around")}" aria-expanded="true">?</button>
     <button type="button" class="v3help" title="${T("Stäng", "Close")}">${help.map(([icon, what, how]) => `<span><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><b>${what}</b><small>${how}</small></span>`).join("")}<i aria-hidden="true">✕</i></button>
     <button type="button" class="v3north" title="${T("Norr upp", "North up")}" aria-label="${T("Kompass: vrid norr upp", "Compass: turn north up")}"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="n" d="M24 15l6 11H18z"/><path class="s" d="M24 39l6-13H18z"/><text x="24" y="12.5" text-anchor="middle">N</text></svg></button>
