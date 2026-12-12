@@ -320,6 +320,7 @@ details.how .hint{margin-top:6px}
 .daycard .wn.x>span{color:var(--lift)}
 .daycard .tp{display:flex;justify-content:flex-end;gap:7px;font:400 13px var(--mono);white-space:nowrap}
 .daycard .tp small{font-size:13px;color:var(--muted)}
+.daycard{scroll-margin-top:76px}
 .daycard .chev{font-size:11px;color:var(--muted);transition:transform .15s}
 .daycard[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .daycard .exp{grid-column:1/-1;margin-top:8px;font-size:12px;color:var(--muted)}
@@ -951,14 +952,10 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .ovav{flex-direction:column;align-items:stretch}
 .ovav .aans{display:flex;gap:12px;align-items:flex-start}
 .ovav .abottom{display:block;margin:2px 0 0;font-size:13px;color:var(--muted)}
-.ovdays{display:flex;flex-direction:column;gap:6px}
-.ovday{display:grid;grid-template-columns:62px 1fr auto;grid-template-areas:"d amt b" "d s b";align-items:center;gap:0 10px;text-align:left;font:inherit;color:inherit;background:var(--pill);border:0;border-radius:12px;padding:9px 12px;cursor:pointer}
-.ovday .d{grid-area:d;font-weight:700;display:flex;flex-direction:column}.ovday .d small{font-weight:400;color:var(--muted);font-size:11.5px}
-.ovday .amt{grid-area:amt;font-size:20px;font-weight:700;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ovday .amt small{font-size:12px;font-weight:600;color:var(--muted)}
-.ovday .amt.zero{color:var(--muted)}
-.ovday .pw,.ovday .rn{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
-.ovday .pw{background:color-mix(in srgb,var(--snow) 18%,var(--surface));color:var(--snow)}.ovday .rn{background:color-mix(in srgb,#0e7490 16%,var(--surface));color:#0e7490}
-.ovday .ovs{grid-area:s;font-size:12px;color:var(--muted)}.ovday>:last-child:not(.ovs){grid-area:b}
+/* The overview's day rows go from edge to edge of their card, so they get the same room as on the weather tab */
+#ov-days{padding-inline:0}
+#ov-days>h3,#ov-days>.ovgo{padding-inline:16px}
+#ov-days .daylist{border-radius:0;box-shadow:none;border-block:1px solid var(--line)}
 .ovcam{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .ovcam img{width:100%;height:auto;max-height:240px;aspect-ratio:400/224;object-fit:cover;border-radius:10px;background:var(--line)}
 @media (max-width:860px){.jumps a{padding:9px 14px}}
@@ -4436,7 +4433,8 @@ function drawForecast(){
     if (!sr || !ss || sr >= ss) return `<span class="su"></span>`;
     return `<span class="su">${[[sr, T("Soluppgång", "Sunrise"), "M12 10.5V3M8.8 6.2L12 3l3.2 3.2"], [ss, T("Solnedgång", "Sunset"), "M12 3v7.5M8.8 7.3l3.2 3.2 3.2-3.2"]].map(([iso, name, arrow]) =>
       `<span title="${name} ${iso.slice(11, 16)}"><svg viewBox="0 0 24 24" role="img" aria-label="${name}"><path class="mgi-sunf" d="M5 19a7 7 0 0 1 14 0z"/><path class="mgi-ray" d="M2.5 19h19"/><path class="mgi-arr" d="${arrow}"/></svg>${iso.slice(11, 16)}</span>`).join("")}</span>`; };
-  const card = (d, k, hist) => {
+  // (short: the overview's row, which leads to the day on the weather tab instead of folding out)
+  const card = (d, k, hist, short) => {
     const hs = hoursOf(d), i = todayIdx + k, v = top.daily.snowfall_sum[i] || 0;
     const fls = hs.map(h => mid.hourly.freezing_level_height[h]).filter(x => x != null);
     let sp = 0, dir = null, g = 0;
@@ -4449,14 +4447,14 @@ function drawForecast(){
     const flag = best ? `<span class="pw">${T("Puderdag", "Powder day")}</span>` : rn ? `<span class="fl r">${T("regn i dalen", "rain at the base")}</span>`
       : v >= 3 && q.kind ? `<span class="fl">${snowqText(q)}</span>` : bb ? `<span class="fl">☀ Bluebird</span>` : "";
     const gustCls = g >= 15 ? "x" : g >= 10 ? "s" : "";
-    return `<button type="button" class="daycard ${best ? "best" : ""}" data-d="${d}" aria-expanded="${open}">
+    return `<button type="button" class="daycard ${best ? "best" : ""}" data-d="${d}" ${short ? `data-go="vader"` : `aria-expanded="${open}"`}>
       <span class="d">${k === 0 ? T("Idag", "Today") : k === -1 ? T("Igår", "Yesterday") : cap(WD[wdOf(d)])}<small>${+d.slice(8)}/${+d.slice(5, 7)}</small></span>
       <span class="ic">${dayIcon(hs)}</span>
       <span class="sn"><span class="amt ${v < 3 ? "zero" : ""}">${uSnowN(v)}<small> ${SNOW_U}</small></span>${flag}</span>
       <span class="wn ${gustCls}" title="${T("Vind", "Wind")} ${dir != null ? CMP[Math.round(((dir % 360) + 360) % 360 / 45) % 8] : ""}, ${T("byar", "gusts")} ${uWind(g)}"><span>${dir != null ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>` : ""}<b>${uWindN(sp)}</b> <small>${WIND_U}</small></span><small>${T("byar", "gusts")} ${uWindN(g)}</small></span>
       <span class="tp"><small>${uTempN(top.daily.temperature_2m_min[i])}°</small><b>${uTempN(top.daily.temperature_2m_max[i])}°</b></span>
       ${sunTimes(d)}
-      <span class="chev" aria-hidden="true">▾</span>
+      <span class="chev" aria-hidden="true">${short ? "›" : "▾"}</span>${short ? "" : `
       <span class="exp">
         <span class="facts">
           <span>${T("Nollgräns", "Freezing level")} ${fls.length ? `${uHN(Math.round(Math.min(...fls) / 10) * 10)}–${uH(Math.round(Math.max(...fls) / 10) * 10)}` : "–"}${rn ? ` · <b class="r">${T("regn i dalen", "rain at the base")}</b>` : ""}</span>
@@ -4466,7 +4464,7 @@ function drawForecast(){
         </span>
         ${T(`Timme för timme: snö, temperatur och vind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? (IN ? ". Grönt är regn" : ". Grönt är regn, i mm") : ""}`, `Hour by hour: snow, temperature and wind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? (IN ? ". Green is rain" : ". Green is rain, in mm") : ""}`)}
         ${meteogram(d, hs)}
-        ${!hist && dayRange(d)?.max >= 1 ? `<span class="mlist">${T(`Snö ${atLv} per modell`, `Snow ${atLv} per model`)}: ${dayModels(d).map(x => `${MODEL_NAME[x.m]} <b>${uSnowN(x.v)}</b>`).join(" · ")} ${SNOW_U}</span>` : ""}</span>
+        ${!hist && dayRange(d)?.max >= 1 ? `<span class="mlist">${T(`Snö ${atLv} per modell`, `Snow ${atLv} per model`)}: ${dayModels(d).map(x => `${MODEL_NAME[x.m]} <b>${uSnowN(x.v)}</b>`).join(" · ")} ${SNOW_U}</span>` : ""}</span>`}
     </button>`;
   };
   $("#fp-days").innerHTML = `<div class="daylist">${ahead.map((d, k) => card(d, k, false)).join("")}</div>`;
@@ -4486,19 +4484,14 @@ function drawForecast(){
   $("#fp-days").querySelectorAll(".mg").forEach(wireMg);
   $("#fp-days").querySelectorAll(".daycard").forEach(wireCard);
 
-  // The next three days in short, for the overview
+  // The next three days on the overview, in the same rows as the forecast
   const ovd = $("#ov-days");
-  if (ovd) ovd.innerHTML = `<h3>${T("Närmaste dagarna", "The next days")}</h3><div class="ovdays">${ahead.slice(0, 3).map((d, k) => {
-    const hs = hoursOf(d), i = todayIdx + k, v = top.daily.snowfall_sum[i] || 0;
-    let sp = 0, dir = null, g = 0;
-    hs.forEach(h => { const w = top.hourly.wind_speed_10m[h] || 0; if (w > sp){ sp = w; dir = top.hourly.wind_direction_10m?.[h]; } g = Math.max(g, top.hourly.wind_gusts_10m?.[h] || 0); });
-    const best = k === bestK && powderOn(d, v), rn = dayRain(d) >= 1, lv = k === 0 ? avl.today : k === 1 ? avl.tomorrow : 0;
-    return `<button type="button" class="ovday ${best ? "best" : ""}" data-go="vader">
-      <span class="d">${k === 0 ? T("Idag", "Today") : cap(WD[wdOf(d)])}<small>${+d.slice(8)}/${+d.slice(5, 7)}</small></span>
-      <span class="amt ${v < 3 ? "zero" : ""}">${uSnowN(v)}<small> ${SNOW_U}</small>${best ? `<span class="pw">${T("Puderdag", "Powder day")}</span>` : ""}${rn ? `<span class="rn">${T("regn i dalen", "rain at the base")}</span>` : ""}</span>
-      <span class="ovs">${dir != null ? CMP[Math.round(((dir % 360) + 360) % 360 / 45) % 8] + " " : ""}${uWindN(sp)} (${uWindN(g)}) ${WIND_U} · ${uTempN(top.daily.temperature_2m_min[i])} ${T("till", "to")} ${uTemp(top.daily.temperature_2m_max[i])}</span>
-      ${lv ? dayBadge(lv, rel(d)) : ""}</button>`; }).join("")}</div>
-    <button type="button" class="ovgo" data-go="vader"><span></span><span class="more">${T("Hela prognosen", "The full forecast")} →</span></button>`;
+  if (ovd){
+    ovd.innerHTML = `<h3>${T("Närmaste dagarna", "The next days")}</h3><div class="daylist">${ahead.slice(0, 3).map((d, k) => card(d, k, false, true)).join("")}</div>
+      <button type="button" class="ovgo" data-go="vader"><span></span><span class="more">${T("Hela prognosen", "The full forecast")} →</span></button>`;
+    // (after the tab has been switched: show the day list, with this day folded out)
+    ovd.querySelectorAll(".daycard").forEach(b => b.onclick = () => setTimeout(() => { $("#ft-days")?.click(); openDay("#fp-days", b); }));
+  }
 
   // --- Table and overview: the calendar day in three parts, night 00–08, day 08–16, evening 16–24, so they add up to the day's total ---
   const periods = days => days.flatMap(d => { const a = H.indexOf(d + "T00:00"); return a < 0 || a + 24 > H.length ? [] :
