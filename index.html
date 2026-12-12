@@ -713,8 +713,13 @@ html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d .v3switch{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2}
 .view3d .v3close{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .view3d .v3ask{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px var(--body);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.view3d .v3help{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(330px,calc(100% - 24px));padding:12px 10px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:13px/1.25 var(--body);text-align:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.view3d .v3help{position:absolute;top:calc(108px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(330px,calc(100% - 24px));padding:24px 10px 12px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:13px/1.25 var(--body);text-align:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 .view3d .v3help[hidden]{display:none}
+.view3d .v3help>i{position:absolute;top:6px;right:12px;font-style:normal;font-size:15px;color:var(--muted)}
+.view3d .v3north{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));z-index:2;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.view3d .v3north svg{display:block;width:100%;height:100%}
+.view3d .v3north .n{fill:#dc2626}.view3d .v3north .s{fill:#9aa8bb}
+.view3d .v3north text{fill:currentColor;font:700 11px var(--body)}
 .view3d .v3help span{display:flex;flex-direction:column;align-items:center;gap:2px}
 .view3d .v3help svg{width:44px;height:44px;margin-bottom:4px;color:var(--snow)}
 .view3d .v3help small{font-size:11.5px;color:var(--muted)}
@@ -6133,7 +6138,8 @@ async function open3d(){
     <div class="mapswitch v3switch" role="group" aria-label="${T("Kartsort", "Map type")}">${[["map", T("Karta", "Map")], ["topo", "Topo"], ["slope", T("Lutning", "Slope")]]
       .map(([k, t]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${t}</button>`).join("")}</div>
     <button type="button" class="v3ask" aria-label="${T("Så här styr du", "How to move around")}" aria-expanded="true">?</button>
-    <button type="button" class="v3help" title="${T("Stäng", "Close")}">${help.map(([icon, what, how]) => `<span><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><b>${what}</b><small>${how}</small></span>`).join("")}</button>
+    <button type="button" class="v3help" title="${T("Stäng", "Close")}">${help.map(([icon, what, how]) => `<span><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><b>${what}</b><small>${how}</small></span>`).join("")}<i aria-hidden="true">✕</i></button>
+    <button type="button" class="v3north" title="${T("Norr upp", "North up")}" aria-label="${T("Kompass: vrid norr upp", "Compass: turn north up")}"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="n" d="M24 15l6 11H18z"/><path class="s" d="M24 39l6-13H18z"/><text x="24" y="12.5" text-anchor="middle">N</text></svg></button>
     <p class="v3msg" role="status">${T("Laddar 3D-kartan …", "Loading the 3D map …")}</p>
     <div class="v3key" hidden>${[5, 4, 3, 2, 1, 0].map(k => `<span><i style="background:rgb(${SLOPE_COL[k][1].join(",")})"></i>${SLOPE_COL[k][0]}°${k ? "" : "+"}</span>`).join("")}</div>`;
   document.body.appendChild(box);
@@ -6163,7 +6169,11 @@ async function open3d(){
     const gl = gl3d = new maplibregl.Map({container: box.querySelector(".v3map"), style: "https://tiles.openfreemap.org/styles/liberty",
       center: [r.lon, r.lat], zoom: 12.5, pitch: 60, maxPitch: 75, attributionControl: false});
     gl.addControl(new maplibregl.AttributionControl({compact: true}), "bottom-right");
-    gl.addControl(new maplibregl.NavigationControl({visualizePitch: true}), "bottom-right");
+    gl.addControl(new maplibregl.NavigationControl({showCompass: false}), "bottom-right");
+    const north = box.querySelector(".v3north"), needle = north.querySelector("svg");
+    const turnNeedle = () => { needle.style.transform = `rotate(${-gl.getBearing()}deg)`; };
+    gl.on("rotate", turnNeedle); turnNeedle();
+    north.onclick = () => gl.easeTo({bearing: 0});
     gl.on("error", () => {});   // single missing tiles are not worth a message
     gl.on("load", () => {
       if (gl3d !== gl) return;
