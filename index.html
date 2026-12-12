@@ -327,7 +327,13 @@ details.how .hint{margin-top:6px}
 .daycard .facts .sq{margin-top:0}
 .daycard .facts .av{display:inline-flex;gap:5px;align-items:center}
 .daycard[aria-expanded="false"] .exp{display:none}
-@media (min-width:660px){.daycard{grid-template-columns:64px 36px 150px minmax(0,1fr) 80px 12px;gap:0 14px;padding:8px 18px}}
+/* Wider screens: symbol, snow and wind stay together at the left, and a bar between the lowest and highest temperature fills the row */
+.daycard .tbar{display:none}
+@media (min-width:660px){.daycard{grid-template-columns:64px 40px 104px 96px minmax(0,1fr) 12px;gap:0 18px;padding:8px 22px}
+.daycard .tp{gap:12px;align-items:center}
+.daycard .tp small,.daycard .tp b{width:34px;text-align:right}
+.daycard .tbar{display:block;position:relative;flex:1;height:6px;border-radius:3px;background:var(--bg)}
+.daycard .tbar i{position:absolute;top:0;bottom:0;min-width:6px;border-radius:3px}}
 @media (max-width:359px){.daycard{grid-template-columns:36px 24px minmax(0,1fr) 58px 52px 8px;gap:0 5px;padding:6px 8px}.daycard .di{width:24px;height:24px}.daycard .tp{gap:5px;font-size:12px}.daycard .tp small{font-size:12px}.daycard .wn{font-size:11px}.daycard .wn small{font-size:10px}}
 .mg{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:6px;margin-top:8px;user-select:none;-webkit-user-select:none}
 .mg .lab{grid-column:1;font:500 10px var(--mono);color:var(--muted);text-align:right;position:relative}
@@ -4374,6 +4380,12 @@ function drawForecast(){
   if (!fcOpen.has("seen") && powderOn(bestD, bestV)){ fcOpen.add(bestD); }
   fcOpen.add("seen");
   // One card per day; "hist" is a day that has passed: no powder pick, no avalanche level, no model spread
+  const tLo = Math.min(...(top.daily.temperature_2m_min || []).filter(x => x != null)), tHi = Math.max(...(top.daily.temperature_2m_max || []).filter(x => x != null));
+  // Blue below zero, orange above, placed on the common scale
+  const tempBar = (lo, hi) => { if (lo == null || hi == null) return `<i class="tbar"></i>`;
+    const span = Math.max(1, tHi - tLo), left = (lo - tLo) / span * 100, width = (hi - lo) / span * 100;
+    const zero = Math.max(0, Math.min(100, (0 - lo) / Math.max(0.1, hi - lo) * 100)).toFixed(0);
+    return `<i class="tbar" aria-hidden="true"><i style="left:${Math.min(left, 98).toFixed(1)}%;width:${width.toFixed(1)}%;background:linear-gradient(90deg,var(--snow) ${zero}%,var(--warn) ${zero}%)"></i></i>`; };
   const card = (d, k, hist) => {
     const hs = hoursOf(d), i = todayIdx + k, v = top.daily.snowfall_sum[i] || 0;
     const fls = hs.map(h => mid.hourly.freezing_level_height[h]).filter(x => x != null);
@@ -4392,7 +4404,7 @@ function drawForecast(){
       <span class="ic">${dayIcon(hs)}</span>
       <span class="sn"><span class="amt ${v < 3 ? "zero" : ""}">${uSnowN(v)}<small> ${SNOW_U}</small></span>${flag}</span>
       <span class="wn ${gustCls}" title="${T("Vind", "Wind")} ${dir != null ? CMP[Math.round(((dir % 360) + 360) % 360 / 45) % 8] : ""}, ${T("byar", "gusts")} ${uWind(g)}"><span>${dir != null ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>` : ""}<b>${uWindN(sp)}</b> <small>${WIND_U}</small></span><small>${T("byar", "gusts")} ${uWindN(g)}</small></span>
-      <span class="tp"><small>${uTempN(top.daily.temperature_2m_min[i])}°</small><b>${uTempN(top.daily.temperature_2m_max[i])}°</b></span>
+      <span class="tp"><small>${uTempN(top.daily.temperature_2m_min[i])}°</small>${tempBar(top.daily.temperature_2m_min[i], top.daily.temperature_2m_max[i])}<b>${uTempN(top.daily.temperature_2m_max[i])}°</b></span>
       <span class="chev" aria-hidden="true">▾</span>
       <span class="exp">
         <span class="facts">
