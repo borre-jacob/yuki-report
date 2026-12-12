@@ -706,7 +706,8 @@ html[lang="en"] .t-sv, html[lang="sv"] .t-en{display:none}
 .mslopeh{margin-bottom:3px;font-weight:700}
 .maptools a{font-size:17px;line-height:30px;text-decoration:none;color:#14213a;cursor:pointer}
 .maptools a.on{color:#2f6fd6;font-weight:700}
-.maptools a#mt-3d{font:700 12px/30px var(--body)}
+.maptools a#mt-3d{position:relative;font:700 12px/30px var(--body)}
+.maptools .betatag{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);padding:2px 7px;border-radius:6px;background:var(--snow);color:#fff;font:700 10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d{position:fixed;inset:0;z-index:1600;background:#e8f1fb}
 .view3d .v3map{position:absolute;inset:0}
@@ -6264,7 +6265,7 @@ function mapTools(map, box){
     const bar = L.DomUtil.create("div", "leaflet-bar maptools");
     bar.innerHTML = `<a href="#" role="button" id="mt-big" title="${T("Stor karta", "Big map")}" aria-label="${T("Stor karta", "Big map")}" aria-pressed="false">⤢</a>
       <a href="#" role="button" id="mt-pos" title="${T("Min position", "My position")}" aria-label="${T("Min position", "My position")}" aria-pressed="false">◎</a>
-      ${TEST3D ? `<a href="#" role="button" id="mt-3d" title="${T("3D-vy (test)", "3D view (test)")}" aria-label="${T("3D-vy (test)", "3D view (test)")}">3D</a>` : ""}`;
+      ${TEST3D ? `<a href="#" role="button" id="mt-3d" title="${T("3D-vy, beta", "3D view, beta")}" aria-label="${T("3D-vy, beta", "3D view, beta")}">3D<span class="betatag" aria-hidden="true">Beta</span></a>` : ""}`;
     L.DomEvent.disableClickPropagation(bar);
     bar.onclick = e => {
       const a = e.target.closest("a"); if (!a) return;
