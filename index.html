@@ -728,8 +728,14 @@ html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d .v3beta b{margin-right:5px;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--snow-ink)}
 .view3d .v3msg{position:absolute;top:45%;left:16px;right:16px;margin:0;text-align:center;font:600 14px var(--body);color:#14213a;z-index:2}
 .view3d .v3msg[hidden],.view3d .v3key[hidden]{display:none}
-.view3d .v3key{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.view3d .v3key{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(54px + env(safe-area-inset-top,0px));z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .view3d .v3key i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+.view3d .v3plan{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(36px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;gap:8px}
+.view3d .v3plan[hidden]{display:none}
+.view3d .v3plan button{display:flex;align-items:center;gap:6px;white-space:nowrap;font:600 12.5px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.view3d .v3plan i{width:10px;height:10px;border-radius:50%}
+.view3d #drawaudit{display:none}
+@media (max-width:640px){.view3d.draw3d .maplibregl-ctrl-bottom-right{display:none}}
 .view3d .maplibregl-ctrl-bottom-right{padding-bottom:env(safe-area-inset-bottom,0px)}
 .view3d .maplibregl-popup-content{color:#14213a}
 .poimapbox.big{position:fixed;inset:0;z-index:1500;height:auto;border-radius:0;border:0}
@@ -753,7 +759,7 @@ html.bigmap,html.bigmap body{overflow:hidden}
 .mapdraw button{font:600 12.5px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);display:inline-flex;align-items:center;gap:6px}
 .mapdraw button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 /* In the big map the buttons are a card on top of the map, so they are clearly in front of it */
-.poimapbox.big #mypin{position:absolute;z-index:1200;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:30px;margin:0;padding:0 0 16px;background:var(--surface);border:0;border-radius:18px;box-shadow:0 10px 32px rgba(13,27,46,.26);max-height:45%;overflow:auto;gap:8px 12px}
+:is(.poimapbox.big,.view3d) #mypin{position:absolute;z-index:1200;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:30px;margin:0;padding:0 0 16px;background:var(--surface);border:0;border-radius:18px;box-shadow:0 10px 32px rgba(13,27,46,.26);max-height:45%;overflow:auto;gap:8px 12px}
 @media (max-width:1249px){.drawing .mslope{display:none}}
 .plhead{flex:1 1 100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .plhead b{font:700 17px var(--display)}
@@ -766,25 +772,25 @@ html.bigmap,html.bigmap body{overflow:hidden}
 .plstats b{font:700 15px var(--display);white-space:nowrap}
 .plstats.stale b{opacity:.45}
 @media (max-width:520px){.mslope{margin-bottom:34px}.poimapbox.big .mslope{margin-bottom:0}}
-.poimapbox.big #mypin .pinbtn{font-size:13px;padding:7px 12px}
+:is(.poimapbox.big,.view3d) #mypin .pinbtn{font-size:13px;padding:7px 12px}
 #drawdone{background:var(--snow);border-color:var(--snow);color:#fff}
 #drawdone:disabled{opacity:.45}
 .pinbtn.gpx:disabled{opacity:.45}
 .mineh{display:none}
 /* The card on the big map gets a header band like the page's own sky and ridge, so it reads as part of the app and stands out from the map */
-.poimapbox.big #mypin{overflow-x:hidden;box-shadow:0 14px 44px rgba(7,16,32,.42),0 0 0 1px rgba(255,255,255,.35)}
-.poimapbox.big #mypin>*:not(.plhead){margin-left:18px;margin-right:18px}
-.poimapbox.big #mypin:not(:has(.plhead)){padding-top:16px}
-.poimapbox.big #mypin .plhead{margin:0 0 2px;padding:15px 18px 26px;align-items:center;color:#fff;background:var(--ridge) bottom/100% 44px no-repeat,linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 62%,var(--sky-c) 100%)}
-.poimapbox.big #mypin .plhead b{font-size:18px;color:#fff;letter-spacing:.01em}
-.poimapbox.big #mypin .plstat{color:rgba(255,255,255,.82)}
-.poimapbox.big #mypin .mineh{display:flex}
-.poimapbox.big #mypin .minebtns.own,.poimapbox.big #mypin .minechoice{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.poimapbox.big #mypin .minechoice{border:0;padding:0;margin:0}
-.poimapbox.big #mypin .minechoice #chdraw{grid-column:1/-1}
-.poimapbox.big #mypin .minechoice[hidden]{display:none}
-.poimapbox.big #mypin .minebtns.own .pinbtn,.poimapbox.big #mypin .minechoice .pinbtn{padding:9px 12px}
-@media (max-width:520px){.poimapbox.big #mypin .pinbtn{padding:6px 8px;font-size:12px}.poimapbox.big #mypin .minebtns{gap:5px}.poimapbox.big #mypin{padding:0 0 14px}.poimapbox.big #mypin>*:not(.plhead){margin-left:14px;margin-right:14px}.poimapbox.big #mypin .plhead{padding:13px 14px 24px}.poimapbox.big #mypin:not(:has(.plhead)){padding-top:14px}}
+:is(.poimapbox.big,.view3d) #mypin{overflow-x:hidden;box-shadow:0 14px 44px rgba(7,16,32,.42),0 0 0 1px rgba(255,255,255,.35)}
+:is(.poimapbox.big,.view3d) #mypin>*:not(.plhead){margin-left:18px;margin-right:18px}
+:is(.poimapbox.big,.view3d) #mypin:not(:has(.plhead)){padding-top:16px}
+:is(.poimapbox.big,.view3d) #mypin .plhead{margin:0 0 2px;padding:15px 18px 26px;align-items:center;color:#fff;background:var(--ridge) bottom/100% 44px no-repeat,linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 62%,var(--sky-c) 100%)}
+:is(.poimapbox.big,.view3d) #mypin .plhead b{font-size:18px;color:#fff;letter-spacing:.01em}
+:is(.poimapbox.big,.view3d) #mypin .plstat{color:rgba(255,255,255,.82)}
+:is(.poimapbox.big,.view3d) #mypin .mineh{display:flex}
+:is(.poimapbox.big,.view3d) #mypin .minebtns.own,:is(.poimapbox.big,.view3d) #mypin .minechoice{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:is(.poimapbox.big,.view3d) #mypin .minechoice{border:0;padding:0;margin:0}
+:is(.poimapbox.big,.view3d) #mypin .minechoice #chdraw{grid-column:1/-1}
+:is(.poimapbox.big,.view3d) #mypin .minechoice[hidden]{display:none}
+:is(.poimapbox.big,.view3d) #mypin .minebtns.own .pinbtn,:is(.poimapbox.big,.view3d) #mypin .minechoice .pinbtn{padding:9px 12px}
+@media (max-width:520px){:is(.poimapbox.big,.view3d) #mypin .pinbtn{padding:6px 8px;font-size:12px}:is(.poimapbox.big,.view3d) #mypin .minebtns{gap:5px}:is(.poimapbox.big,.view3d) #mypin{padding:0 0 14px}:is(.poimapbox.big,.view3d) #mypin>*:not(.plhead){margin-left:14px;margin-right:14px}:is(.poimapbox.big,.view3d) #mypin .plhead{padding:13px 14px 24px}:is(.poimapbox.big,.view3d) #mypin:not(:has(.plhead)){padding-top:14px}}
 /* ===== Himmel-design: bergshimmel överst, vita kort, lätta stora siffror ===== */
 body{position:relative;background:var(--bg)}
 body::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--skyh,380px);z-index:-1;pointer-events:none;
@@ -5033,6 +5039,7 @@ async function drawMine(r, fitTo = null){
     refreshArrows();
     if (fitTo?.length) poiMap.fitBounds(L.latLngBounds(fitTo).pad(0.2), {maxZoom: 15});
     recDrawLive();
+    tours3d();
   }
   // The same things as rows above the parking list; a tap highlights them on the map
   const list = $("#minelist");
@@ -5672,6 +5679,7 @@ function drawEnd(){
   drawing.layer.remove();
   if (poiMap){ poiMap.off("click", drawClick); poiMap.doubleClickZoom.enable(); poiMap.getContainer().classList.remove("drawing"); }
   const r = drawing.r; drawing = null;
+  ui3d();
   if (curId() === r.id) drawMine(r);
 }
 // While planning: the line's length, where it starts, its highest point, and the total climb and descent, worked out from the
@@ -5726,6 +5734,7 @@ function drawBar(){
       <button type="button" class="pinbtn gpx" id="drawcancel">${T("Avbryt", "Cancel")}</button>
     </div>`;
   planStats();
+  ui3d();
   $("#drawundo").onclick = () => { if (drawing.pts.length > (drawing.track ? 1 : 0)) drawing.pts.pop(); auditAfterEdit(); drawPaint(); drawBar(); };
   $("#drawaudit").onclick = () => drawAudit(false);
   $("#drawcancel").onclick = drawEnd;
@@ -6093,11 +6102,52 @@ const TEST3D = (() => { try {
   if (q != null) localStorage.setItem("yr-3d", q === "0" ? "" : "1");
   return localStorage.getItem("yr-3d") === "1";
 } catch { return false; } })();
-let gl3d = null, box3d = null, slopeProtocol = false;
-const key3d = e => { if (e.key === "Escape") close3d(); };
+let gl3d = null, box3d = null, slopeProtocol = false, home3d = null;
+// (Escape in the save dialog closes the dialog only)
+const key3d = e => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) close3d(); };
+const about3d = i => `<div class="pinpop"><b>${esc(i.name)}</b><span>${i.sub}</span></div>`;
+// The tours and start pins of the flat map, put on the mountain (again after one is saved or removed)
+function tours3d(){
+  const gl = gl3d, src = gl?.getSource("tours");
+  if (!src) return;
+  src.setData({type: "FeatureCollection", features: mineItems.filter(i => i.ll).map(i => ({type: "Feature", properties: {n: mineItems.indexOf(i), c: i.c, hike: i.kind === "hike"},
+    geometry: {type: "LineString", coordinates: i.ll.map(p => [p[1], p[0]])}}))});
+  (gl._yrPins || []).forEach(m => m.remove());
+  gl._yrPins = [];
+  mineItems.forEach(i => {
+    const at = i.ll ? i.ll[0] : i.marker && [i.marker.getLatLng().lat, i.marker.getLatLng().lng];
+    if (!at) return;
+    const el = document.createElement("div");
+    el.innerHTML = `<div class="mepin ${i.kind}" aria-hidden="true"></div>`;
+    // (the pin's tip is 6 px below its box)
+    gl._yrPins.push(new maplibregl.Marker({element: el, anchor: "bottom", offset: [0, -6]}).setLngLat([at[1], at[0]]).setPopup(new maplibregl.Popup({offset: 34}).setHTML(about3d(i))).addTo(gl));
+  });
+}
+// Planning in 3D uses the flat map's planning: the same points, card and saving. The card is moved over the 3D map
+// while planning there, and back when done or when the view closes (the plan then goes on on the flat map).
+function park3d(){
+  const mp = box3d?.querySelector("#mypin");
+  if (mp && home3d?.[0]?.isConnected) home3d[0].insertBefore(mp, home3d[1]?.parentNode === home3d[0] ? home3d[1] : null);
+  home3d = null;
+}
+function ui3d(){
+  if (!box3d) return;
+  const mp = $("#mypin");
+  if (!drawing) park3d();
+  else if (mp && !box3d.contains(mp)){ home3d = [mp.parentNode, mp.nextSibling]; box3d.appendChild(mp); }
+  box3d.classList.toggle("draw3d", !!drawing);
+  const src = gl3d?.getSource("draw");
+  box3d.querySelector(".v3plan").hidden = !!drawing || !src;
+  if (!src) return;
+  gl3d.doubleClickZoom[drawing ? "disable" : "enable"]();
+  const at = (drawing?.pts || []).map(p => [p[1], p[0]]);
+  src.setData({type: "FeatureCollection", features: [...(at.length > 1 ? [{type: "Feature", properties: {}, geometry: {type: "LineString", coordinates: at}}] : []),
+    ...at.map((c, i) => ({type: "Feature", properties: {first: !i}, geometry: {type: "Point", coordinates: c}}))]});
+}
 function close3d(){
   if (!box3d) return;
   removeEventListener("keydown", key3d); removeEventListener("popstate", close3d);
+  park3d();
   if (gl3d){ gl3d.remove(); gl3d = null; }
   box3d.remove(); box3d = null;
   document.documentElement.classList.remove("bigmap3d");
@@ -6121,7 +6171,7 @@ function topoTiles(r){
 async function open3d(){
   const r = RESORTS.find(x => x.id === curId());
   if (!r || box3d) return;
-  myPos(false);
+  myPos(false); bigMap(false);
   let mode = store.get("yr-basemap") || "topo";
   // How to move around in three pictures, for fingers or for a mouse depending on the device
   const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="currentColor" stroke="none"/>`;
@@ -6144,6 +6194,7 @@ async function open3d(){
     <button type="button" class="v3ask" aria-label="${T("Så här styr du", "How to move around")}" aria-expanded="true">?</button>
     <button type="button" class="v3help" title="${T("Stäng", "Close")}">${help.map(([icon, what, how]) => `<span><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><b>${what}</b><small>${how}</small></span>`).join("")}<i aria-hidden="true">✕</i></button>
     <button type="button" class="v3north" title="${T("Norr upp", "North up")}" aria-label="${T("Kompass: vrid norr upp", "Compass: turn north up")}"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="n" d="M24 15l6 11H18z"/><path class="s" d="M24 39l6-13H18z"/><text x="24" y="12.5" text-anchor="middle">N</text></svg></button>
+    <div class="v3plan" hidden><button type="button" data-k="hike"><i style="background:${HIKE_C}"></i>${T("Planera topptur", "Plan ski tour")}</button><button type="button" data-k="line"><i style="background:${LINE_C}"></i>${T("Planera offpist", "Plan off-piste")}</button></div>
     <p class="v3msg" role="status">${T("Laddar 3D-kartan …", "Loading the 3D map …")}</p>
     <div class="v3key" hidden>${[5, 4, 3, 2, 1, 0].map(k => `<span><i style="background:rgb(${SLOPE_COL[k][1].join(",")})"></i>${SLOPE_COL[k][0]}°${k ? "" : "+"}</span>`).join("")}</div>`;
   document.body.appendChild(box);
@@ -6156,6 +6207,15 @@ async function open3d(){
   ask.onclick = () => showHelp(card.hidden);
   card.onclick = () => showHelp(false);
   ["pointerdown", "wheel"].forEach(ev => box.querySelector(".v3map").addEventListener(ev, () => showHelp(false), {passive: true}));
+  box.querySelector(".v3plan").onclick = e => {
+    const b = e.target.closest("button");
+    if (!b || drawing) return;
+    if (!sbUser) return askLogin("map");
+    if (rec && !rec.done){ const m = box.querySelector(".v3msg"); m.textContent = T("En inspelning pågår, avsluta den först.", "A recording is running, finish it first."); m.hidden = false; setTimeout(() => m.hidden = true, 4000); return; }
+    showHelp(false);
+    drawStart(r, null, b.dataset.k);
+    if (gl3d && gl3d.getPitch() > 45) gl3d.easeTo({pitch: 45});   // easier to hit the right spot from a bit higher
+  };
   const msg = box.querySelector(".v3msg");
   try {
     await mapLib("maplibre");
@@ -6207,24 +6267,27 @@ async function open3d(){
       gl.addLayer({id: "lift-surface", type: "line", source: "lifts", filter: ["get", "surface"], paint: {"line-color": liftC, "line-width": 2.5, "line-dasharray": [2, 1.5]}});
       gl.addLayer({id: "lift-name", type: "symbol", source: "lifts", minzoom: 12.5, layout: {"symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12},
         paint: {"text-color": "#14213a", "text-halo-color": "#fff", "text-halo-width": 2}});
-      const tours = mineItems.filter(i => i.ll);
-      gl.addSource("tours", {type: "geojson", data: {type: "FeatureCollection", features: tours.map(i => line(i.ll, {n: mineItems.indexOf(i), c: i.c, hike: i.kind === "hike"}))}});
+      gl.addSource("tours", {type: "geojson", data: {type: "FeatureCollection", features: []}});
       gl.addLayer({id: "tour-casing", type: "line", source: "tours", layout: round, paint: {"line-color": "#fff", "line-width": 7}});
       gl.addLayer({id: "tour-hike", type: "line", source: "tours", filter: ["get", "hike"], paint: {"line-color": ["get", "c"], "line-width": 4.5, "line-dasharray": [2, 1.2]}});
       gl.addLayer({id: "tour-line", type: "line", source: "tours", filter: ["!", ["get", "hike"]], layout: round, paint: {"line-color": ["get", "c"], "line-width": 4.5}});
-      const about = i => `<div class="pinpop"><b>${esc(i.name)}</b><span>${i.sub}</span></div>`;
-      const pins = [];
-      mineItems.forEach(i => {
-        const at = i.ll ? i.ll[0] : i.marker && [i.marker.getLatLng().lat, i.marker.getLatLng().lng];
-        if (!at) return;
-        const el = document.createElement("div");
-        el.innerHTML = `<div class="mepin ${i.kind}" aria-hidden="true"></div>`;
-        // (the pin's tip is 6 px below its box)
-        pins.push(new maplibregl.Marker({element: el, anchor: "bottom", offset: [0, -6]}).setLngLat([at[1], at[0]]).setPopup(new maplibregl.Popup({offset: 34}).setHTML(about(i))).addTo(gl));
-      });
+      tours3d();
+      for (const id of ["tour-hike", "tour-line"]) gl.on("click", id, e => { if (!drawing) new maplibregl.Popup().setLngLat(e.lngLat).setHTML(about3d(mineItems[e.features[0].properties.n])).addTo(gl); });
       // Markers are not moved when the ground under them arrives, so set them again each time the map comes to rest
-      gl.on("idle", () => pins.forEach(m => m.setLngLat(m.getLngLat())));
-      for (const id of ["tour-hike", "tour-line"]) gl.on("click", id, e => new maplibregl.Popup().setLngLat(e.lngLat).setHTML(about(mineItems[e.features[0].properties.n])).addTo(gl));
+      gl.on("idle", () => (gl._yrPins || []).forEach(m => m.setLngLat(m.getLngLat())));
+
+      // The line being planned, on top of everything; a tap on the mountain adds a point to it
+      gl.addSource("draw", {type: "geojson", data: {type: "FeatureCollection", features: []}});
+      gl.addLayer({id: "draw-casing", type: "line", source: "draw", filter: ["==", ["geometry-type"], "LineString"], layout: round, paint: {"line-color": "#fff", "line-width": 7}});
+      gl.addLayer({id: "draw-line", type: "line", source: "draw", filter: ["==", ["geometry-type"], "LineString"], paint: {"line-color": "#e11d48", "line-width": 4, "line-dasharray": [1.5, 1]}});
+      gl.addLayer({id: "draw-point", type: "circle", source: "draw", filter: ["==", ["geometry-type"], "Point"],
+        paint: {"circle-radius": ["case", ["get", "first"], 7, 5], "circle-color": "#e11d48", "circle-stroke-color": "#fff", "circle-stroke-width": 2}});
+      gl.on("click", e => {
+        // A tap in the sky gives a point far behind the mountain, which is never meant
+        const c = gl.getCenter();
+        if (drawing && metres([e.lngLat.lat, e.lngLat.lng], [c.lat, c.lng]) < 25000) drawClick({latlng: e.lngLat});
+      });
+      ui3d();
 
       // "Karta" is the plain map as it is; "Topo" and "Lutning" put the topographic tiles over it
       const show = () => {
