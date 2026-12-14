@@ -117,7 +117,7 @@ ${r.coming.length ? `<tr><td style="padding:5px 8px">${T("Totalt", "Total")}</td
       ? T(`${found.all.length} orter från ${near(from) || weekday(from)}`, `${found.all.length} resorts from ${near(from) || weekday(from)}`)
       : `${best.cm} cm ${T("i", "in")} ${first.name} ${near(best.d) || T("på ", "on ") + weekday(best.d)}`);
   const intro = !first ? T("Puderlarmet fungerar. Just nu väntas inget puder som når din gräns.", "The powder alert works. No powder that reaches your limit is expected right now.")
-    : found.areas.length ? T("Snart puder på väg.", "Powder is on the way.") : T("Snart puder vid dina favoriter.", "Powder is on the way at your favourites.");
+    : T("Packa väskan, nu är det puder på väg!", "Pack your bag, powder is on the way!");
   const caution = T("Nysnö och vind kan höja lavinfaran. Kolla lavinläget innan du åker utanför pisten.",
     "New snow and wind can raise the avalanche danger. Check the avalanche bulletin before you ski off-piste.");
   const min = member.min_cm || 10;
