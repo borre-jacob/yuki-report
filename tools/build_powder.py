@@ -12,7 +12,7 @@ import json, os, re, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
 
 UA = "YukiReport/1.0 (ski trip app; github.com/borre-jacob/yuki-report)"
-DAYS = 3          # today and the two days after
+AHEAD = 3         # today and this many days after, so the mail can come three days before the snow
 CANDIDATE_CM = 7  # mid-mountain snow that is worth a closer look at the top
 MAX_AGE_H = 5
 
@@ -48,7 +48,7 @@ for area in ("japan", "scandinavia", "alps", "namerica"):
             continue
         today = (now + timedelta(seconds=f.get("utc_offset_seconds", 0))).strftime("%Y-%m-%d")
         days = dict(zip(f["daily"]["time"], f["daily"]["snowfall_sum"]))
-        dates = sorted(d for d in days if d >= today)[:DAYS]
+        dates = sorted(d for d in days if d >= today)[:AHEAD + 1]
         if any((days[d] or 0) >= CANDIDATE_CM for d in dates):
             candidates.append(rid)
             area_of[rid] = area
@@ -60,7 +60,7 @@ def fetch(ids):
            + "&longitude=" + ",".join(r["lon"] for r in part)
            + "&elevation=" + ",".join(r["top"] for r in part)
            + "&hourly=snowfall,temperature_2m,wind_speed_10m,rain,snow_depth&daily=snowfall_sum"
-           + f"&forecast_days={DAYS + 1}&timezone=auto&wind_speed_unit=ms")
+           + f"&forecast_days={AHEAD + 1}&timezone=auto&wind_speed_unit=ms")
     for attempt in range(4):
         out = subprocess.run(["curl", "-sS", "-m", "120", "-A", UA, url], capture_output=True, text=True).stdout
         try:
@@ -96,7 +96,7 @@ def powder_days(f):
         kind = None if total < 1 or t is None else "wet" if t > 0.5 or rain >= 2 else "dry" if t <= -7 else "powder" if t <= -3 else "heavy"
         if kind in (None, "dry", "powder"):
             out.append({"d": d, "cm": round(cm), "kind": kind, "windy": wind >= WINDY_MS})
-    return out[:DAYS]
+    return out
 
 
 result = {}

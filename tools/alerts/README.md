@@ -1,6 +1,6 @@
 # Puderlarmet
 
-Medlemmar som kryssar i *Mejla mig när puder väntas* får högst ett mejl om dagen, på morgonen. Det gäller deras
+Medlemmar som kryssar i *Mejla mig när puder väntas* får högst ett mejl om dagen, på morgonen, upp till tre dagar innan snön väntas. Det gäller deras
 favoritorter, och de kan också välja hela områden (Japan, Skandinavien, Alperna, Nordamerika), där mejlet listar de fem
 orter som väntar mest snö. De väljer själva hur mycket snö som krävs, från 10 cm på en dag. Puder betyder i övrigt samma sak som i appen. Delarna:
 

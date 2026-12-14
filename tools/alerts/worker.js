@@ -88,8 +88,8 @@ export function mail(member, found, offLink, test = false){
   const caution = T("Nysnö och vind kan höja lavinfaran. Kolla lavinläget innan du åker utanför pisten.",
     "New snow and wind can raise the avalanche danger. Check the avalanche bulletin before you ski off-piste.");
   const min = member.min_cm || 10;
-  const why = T(`Du får mejlet för att du har slagit på puderlarmet på Yuki Report, med gränsen minst ${min} cm på en dag. Siffrorna är prognoser för toppen och kan ändras.`,
-    `You get this because you turned on the powder alert on Yuki Report, set to at least ${min} cm in a day. The figures are forecasts for the top and can change.`);
+  const why = T(`Du får mejlet för att du har slagit på puderlarmet på Yuki Report, med gränsen minst ${min} cm på en dag. Siffrorna är prognoser för toppen och kan ändras, särskilt för dagar längre fram.`,
+    `You get this because you turned on the powder alert on Yuki Report, set to at least ${min} cm in a day. The figures are forecasts for the top and can change, especially for days further ahead.`);
   const off = T("Stäng av puderlarmet", "Turn off the powder alert");
   const moreText = n => T(`och ${n} orter till med puder`, `and ${n} more resorts with powder`);
   const text = [intro, "", ...parts.flatMap(p => [p.title.toUpperCase(), ...p.list.flatMap(r => [r.name, ...r.days.map(d => `  ${day(d.d)}: ${d.cm} cm ${kind(d)}`), `  ${url(r.id)}`]),

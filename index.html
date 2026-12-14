@@ -4747,7 +4747,7 @@ async function powderOpt(){
   const hint = () => {
     $("#powderminrow").hidden = $("#powderareas").hidden = !input.checked;
     msg.textContent = !input.checked ? "" : favs.size || areas.some(a => a.checked)
-      ? T("Högst ett mejl om dagen, på morgonen. Siffrorna gäller toppen.", "At most one e-mail a day, in the morning. The figures are for the top.")
+      ? T("Besked upp till tre dagar innan snön väntas. Högst ett mejl om dagen, på morgonen. Siffrorna gäller toppen.", "Up to three days' notice before the snow. At most one e-mail a day, in the morning. The figures are for the top.")
       : T("Spara en ort som favorit (stjärnan) eller välj ett område för att få larm.", "Save a resort as a favourite (the star) or choose an area to be told about powder.");
   };
   box.hidden = false;
