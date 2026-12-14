@@ -114,6 +114,9 @@ header.top.member{padding-right:108px}
 .mseg label:has(input:checked){background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .mseg label:has(input:focus-visible){outline:2px solid var(--snow);outline-offset:1px}
 .mnote{margin:0;font-size:12px;color:var(--muted)}
+.powderopt{margin-top:16px}.powderopt label{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.powderopt input{margin:2px 0 0;width:17px;height:17px;accent-color:var(--snow);flex:none}
+.powderopt .mnote:empty{display:none}
 .menu .gset{border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--muted)}
 .offbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
 .offbtn.done{color:var(--muted);font-weight:500}
@@ -4727,6 +4730,33 @@ function renderAcctBtn(){
   } else l.textContent = T("Logga in", "Log in");
   b.onclick = l.onclick = open;
 }
+// The powder alert (sent by tools/alerts/worker.js): a row in powder_alerts means the member wants it. The box stays
+// hidden until the database has the table (supabase/alerts.sql).
+async function powderOpt(){
+  const box = $("#powderopt"), user = sbUser;
+  if (!box || !user) return;
+  const c = await sb().catch(() => null);
+  const res = c && await c.from("powder_alerts").select("lang,tz").eq("user_id", user.id);
+  if (!res || res.error || !box.isConnected) return;
+  const input = $("#powderon"), msg = $("#powdermsg");
+  const mine = () => ({user_id: user.id, lang: EN ? "en" : "sv", tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Stockholm"});
+  const hint = () => msg.textContent = !input.checked ? "" : favs.size
+    ? T("Högst ett mejl om dagen, på morgonen. Siffrorna gäller toppen.", "At most one e-mail a day, in the morning. The figures are for the top.")
+    : T("Spara en ort som favorit (stjärnan) för att få larm om den.", "Save a resort as a favourite (the star) to be told about it.");
+  box.hidden = false;
+  input.checked = !!res.data?.length;
+  hint();
+  // (the mail follows the language and time zone the member uses now)
+  const row = res.data?.[0];
+  if (row && (row.lang !== mine().lang || row.tz !== mine().tz)) await c.from("powder_alerts").upsert(mine());
+  input.onchange = async () => {
+    input.disabled = true;
+    const {error} = input.checked ? await c.from("powder_alerts").upsert(mine()) : await c.from("powder_alerts").delete().eq("user_id", user.id);
+    input.disabled = false;
+    if (error){ input.checked = !input.checked; msg.textContent = T("Kunde inte spara: ", "Could not save: ") + error.message; return; }
+    hint();
+  };
+}
 async function onAuthChange(){
   if (sbUser && otpMail) setOtpMail(null);
   renderAcct();
@@ -4800,7 +4830,11 @@ function renderAcct(){
         <button type="button" data-k="line"><i class="dot" style="background:${LINE_C}"></i>${T("Offpiståk", "Off-piste line")}</button></div>
       <span class="planor">${T("eller", "or")}</span>
       <label class="planfile">${T("Ladda upp GPX-fil", "Upload a GPX file")}<input type="file" id="acctgpx" accept=".gpx,application/gpx+xml" hidden></label>
-      <p class="mnote" id="accttoolmsg" role="status"></p></fieldset>`;
+      <p class="mnote" id="accttoolmsg" role="status"></p></fieldset>
+    <fieldset class="opt powderopt" id="powderopt" hidden><legend>${T("Puderlarm", "Powder alert")}</legend>
+      <label><input type="checkbox" id="powderon"> ${T("Mejla mig när puder väntas vid mina favoritorter", "E-mail me when powder is expected at my favourite resorts")}</label>
+      <p class="mnote" id="powdermsg" role="status"></p></fieldset>`;
+    powderOpt();
     $("#acctfoot").innerHTML = `<button type="button" id="acctdel" class="linkbtn danger">${T("Radera mitt konto", "Delete my account")}</button><p class="acctmsg" id="acctmsg" role="status"></p>`;
     $("#acctout").onclick = async () => { await (await sb()).auth.signOut(); };
     $("#acctgpx").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) gpxLoad(f, $("#accttoolmsg")); };
