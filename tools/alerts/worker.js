@@ -1,5 +1,5 @@
 // Cloudflare Worker "yuki-puderlarm": e-mails members who have turned it on when powder is expected at one of their
-// favourite resorts. Set-up in tools/alerts/README.md; the database part is supabase/alerts.sql.
+// favourite resorts or in the areas they have chosen. Set-up in tools/alerts/README.md; the database part is supabase/alerts.sql.
 //
 // It runs every 15 minutes. A member is mailed at most once a day, from seven in the morning where they are, and the
 // same resort and powder day is never mailed twice. The powder days come from data/powder.json on the site
@@ -17,6 +17,8 @@ const FROM = "Yuki Report <noreply@yukireport.com>";
 const HOURS = [7, 8];        // the member's local hours in which the mail may go
 const MAX_PER_RUN = 80;      // Resend's free plan: 100 mails a day, shared with the login mails
 const MAX_AGE_H = 30;        // a powder list older than this is not sent
+const PER_AREA = 5;          // resorts listed for each chosen area
+const AREAS = {japan: ["Japan", "Japan"], scandinavia: ["Skandinavien", "Scandinavia"], alps: ["Alperna", "The Alps"], namerica: ["Nordamerika", "North America"]};
 
 async function db(env, path, options = {}){
   const key = env.SUPABASE_SECRET_KEY;
@@ -46,42 +48,58 @@ function localNow(tz, now = new Date()){
     hour: +new Intl.DateTimeFormat("en-GB", {timeZone: zone, hour: "2-digit", hourCycle: "h23"}).format(now)};
 }
 
-// The powder days at the member's favourites, with at least the snow they asked for, that they have not been told
-// about yet, most snow first
+// The powder days with at least the snow the member asked for, that they have not been told about yet: at the
+// favourites (all of them), and in the chosen areas (the resorts with most snow; the rest are only counted). "all"
+// is everything this mail covers, so the resorts that were only counted do not come back one by one the next day.
 export function news(member, powder, now = new Date()){
-  const sent = new Set(member.sent || []), out = [];
-  for (const id of member.resorts || []){
+  const sent = new Set(member.sent || []);
+  const fresh = id => {
     const r = powder.resorts[id];
-    if (!r) continue;
+    if (!r) return null;
     const today = new Date(now.getTime() + (r.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 10);
     const days = r.days.filter(d => d.d >= today && d.cm >= (member.min_cm || 10) && !sent.has(`${id}|${d.d}`));
-    if (days.length) out.push({id, name: r.name, days});
+    return days.length ? {id, name: r.name, days} : null;
+  };
+  const most = r => Math.max(...r.days.map(d => d.cm)), byMost = (a, b) => most(b) - most(a);
+  const favourites = (member.resorts || []).map(fresh).filter(Boolean).sort(byMost);
+  const taken = new Set(favourites.map(r => r.id)), all = [...favourites], areas = [];
+  for (const area of Object.keys(AREAS).filter(a => (member.areas || []).includes(a))){
+    const list = Object.keys(powder.resorts).filter(id => powder.resorts[id].area === area && !taken.has(id)).map(fresh).filter(Boolean).sort(byMost);
+    if (list.length){ areas.push({area, list: list.slice(0, PER_AREA), more: Math.max(0, list.length - PER_AREA)}); all.push(...list); }
   }
-  return out.sort((a, b) => Math.max(...b.days.map(d => d.cm)) - Math.max(...a.days.map(d => d.cm)));
+  return {favourites, areas, all};
 }
 
-export function mail(member, list, offLink, test = false){
-  const en = member.lang === "en", T = (sv, e) => en ? e : sv;
-  const day = d => new Intl.DateTimeFormat(en ? "en-GB" : "sv-SE", {weekday: "long", day: "numeric", month: "numeric", timeZone: "UTC"}).format(new Date(d + "T12:00:00Z"));
+export function mail(member, found, offLink, test = false){
+  const en = member.lang === "en", T = (sv, e) => en ? e : sv, locale = en ? "en-GB" : "sv-SE";
+  const day = d => new Intl.DateTimeFormat(locale, {weekday: "long", day: "numeric", month: "numeric", timeZone: "UTC"}).format(new Date(d + "T12:00:00Z"));
+  const weekday = d => new Intl.DateTimeFormat(locale, {weekday: "long", timeZone: "UTC"}).format(new Date(d + "T12:00:00Z"));
   const kind = d => (d.kind === "dry" ? T("torrt puder", "dry powder") : d.kind === "powder" ? T("puder", "powder") : T("nysnö", "new snow")) + (d.windy ? T(" i hård vind", " in strong wind") : "");
   const url = id => `${SITE}/${en ? "en" : "sv"}/${id}/`;
-  const best = list[0]?.days.reduce((a, d) => d.cm > a.cm ? d : a);
-  const subject = test && !list.length ? T("Testmejl från puderlarmet", "Test mail from the powder alert")
-    : T("Puder på väg: ", "Powder coming: ") + `${list[0].name} ${new Intl.DateTimeFormat(en ? "en-GB" : "sv-SE", {weekday: "long", timeZone: "UTC"}).format(new Date(best.d + "T12:00:00Z"))} ${best.cm} cm` + (list.length > 1 ? T(` och ${list.length - 1} till`, ` and ${list.length - 1} more`) : "");
-  const intro = list.length ? T("Snart puder vid dina favoriter.", "Powder is on the way at your favourites.")
-    : T("Puderlarmet fungerar. Just nu väntas inget puder vid dina favoriter.", "The powder alert works. No powder is expected at your favourites right now.");
+  // Favourites first, then one part for each chosen area
+  const parts = [...(found.favourites.length ? [{title: T("Dina favoriter", "Your favourites"), list: found.favourites, more: 0}] : []),
+    ...found.areas.map(a => ({title: T(...AREAS[a.area]), list: a.list, more: a.more}))];
+  const listed = parts.flatMap(p => p.list), first = listed[0];
+  const best = first?.days.reduce((a, d) => d.cm > a.cm ? d : a), others = found.all.length - 1;
+  const subject = !first ? T("Testmejl från puderlarmet", "Test mail from the powder alert")
+    : T("Puder på väg: ", "Powder coming: ") + `${first.name} ${weekday(best.d)} ${best.cm} cm` + (others > 0 ? T(` och ${others} till`, ` and ${others} more`) : "");
+  const intro = !first ? T("Puderlarmet fungerar. Just nu väntas inget puder som når din gräns.", "The powder alert works. No powder that reaches your limit is expected right now.")
+    : found.areas.length ? T("Snart puder på väg.", "Powder is on the way.") : T("Snart puder vid dina favoriter.", "Powder is on the way at your favourites.");
   const caution = T("Nysnö och vind kan höja lavinfaran. Kolla lavinläget innan du åker utanför pisten.",
     "New snow and wind can raise the avalanche danger. Check the avalanche bulletin before you ski off-piste.");
   const min = member.min_cm || 10;
   const why = T(`Du får mejlet för att du har slagit på puderlarmet på Yuki Report, med gränsen minst ${min} cm på en dag. Siffrorna är prognoser för toppen och kan ändras.`,
     `You get this because you turned on the powder alert on Yuki Report, set to at least ${min} cm in a day. The figures are forecasts for the top and can change.`);
   const off = T("Stäng av puderlarmet", "Turn off the powder alert");
-  const text = [intro, "", ...list.flatMap(r => [r.name, ...r.days.map(d => `  ${day(d.d)}: ${d.cm} cm ${kind(d)}`), `  ${url(r.id)}`, ""]),
-    ...(list.length ? [caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
+  const moreText = n => T(`och ${n} orter till med puder`, `and ${n} more resorts with powder`);
+  const text = [intro, "", ...parts.flatMap(p => [p.title.toUpperCase(), ...p.list.flatMap(r => [r.name, ...r.days.map(d => `  ${day(d.d)}: ${d.cm} cm ${kind(d)}`), `  ${url(r.id)}`]),
+    ...(p.more ? [moreText(p.more) + `: ${SITE}`] : []), ""]), ...(first ? [caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
   const html = `<div style="font-family:system-ui,sans-serif;color:#14213a;max-width:520px"><h2 style="font-size:19px">${esc(intro)}</h2>
-${list.map(r => `<p style="margin:0 0 14px"><a href="${url(r.id)}" style="color:#2f6fd6;font-weight:700;text-decoration:none">${esc(r.name)}</a><br>
+${parts.map(p => `<h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5b6880;margin:20px 0 8px">${esc(p.title)}</h3>
+${p.list.map(r => `<p style="margin:0 0 14px"><a href="${url(r.id)}" style="color:#2f6fd6;font-weight:700;text-decoration:none">${esc(r.name)}</a><br>
 ${r.days.map(d => `${esc(day(d.d))}: <b>${d.cm} cm</b> ${esc(kind(d))}`).join("<br>")}</p>`).join("")}
-${list.length ? `<p style="background:#fff4e5;padding:10px 12px;border-radius:8px">${esc(caution)}</p>` : ""}
+${p.more ? `<p style="margin:0 0 14px"><a href="${SITE}" style="color:#2f6fd6">${esc(moreText(p.more))}</a></p>` : ""}`).join("")}
+${first ? `<p style="background:#fff4e5;padding:10px 12px;border-radius:8px">${esc(caution)}</p>` : ""}
 <p style="font-size:12px;color:#5b6880">${esc(why)}<br><a href="${esc(offLink)}" style="color:#5b6880">${esc(off)}</a></p></div>`;
   return {from: FROM, to: [member.email], subject, text, html,
     headers: {"List-Unsubscribe": `<${offLink}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}};
@@ -94,15 +112,16 @@ async function run(env){
   if (Date.now() - Date.parse(powder.at) > MAX_AGE_H * 3600e3) throw new Error(`powder.json is from ${powder.at}, too old`);
   const members = await db(env, "rpc/powder_recipients", {method: "POST", body: "{}"});
   const test = (env.TEST_EMAIL || "").trim().toLowerCase();
-  const mails = [], rows = [];
+  const mails = [], rows = [], mailed = [];
   for (const m of members){
     if (test && m.email.toLowerCase() !== test) continue;
     const {date, hour} = localNow(m.tz);
     if (m.last_sent === date || (!test && !HOURS.includes(hour))) continue;
-    const list = news(m, powder);
-    if (!list.length && !test) continue;
-    mails.push(mail(m, list, `${env.WORKER_URL.replace(/\/$/, "")}/av?u=${m.user_id}&s=${await sign(env, m.user_id)}`, !!test));
-    const events = list.flatMap(r => r.days.map(d => ({resort: r.id, day: d.d})));
+    const found = news(m, powder);
+    if (!found.all.length && !test) continue;
+    mails.push(mail(m, found, `${env.WORKER_URL.replace(/\/$/, "")}/av?u=${m.user_id}&s=${await sign(env, m.user_id)}`, !!test));
+    mailed.push(`and(user_id.eq.${m.user_id},sent_on.eq.${date})`);
+    const events = found.all.flatMap(r => r.days.map(d => ({resort: r.id, day: d.d})));
     for (const e of events.length ? events : [{resort: "test", day: date}]) rows.push({user_id: m.user_id, sent_on: date, ...e});
     if (mails.length >= MAX_PER_RUN) break;
   }
@@ -114,7 +133,8 @@ async function run(env){
     headers: {Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json"}, body: JSON.stringify(mails)});
   if (!sent.ok){
     const why = (await sent.text()).slice(0, 300);
-    for (const r of rows) await db(env, `powder_sent?user_id=eq.${r.user_id}&resort=eq.${r.resort}&day=eq.${r.day}`, {method: "DELETE"});
+    // (a member gets one mail a day, so these are exactly the rows just written; one request however many there are)
+    await db(env, `powder_sent?or=(${mailed.join(",")})`, {method: "DELETE"});
     throw new Error(`Resend ${sent.status}: ${why}`);
   }
   // Old rows are of no use: the days they are about have passed

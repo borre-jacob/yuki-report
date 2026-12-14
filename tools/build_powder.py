@@ -6,7 +6,7 @@ light snow, and a snowpack of at least BASE_OK_CM. The files in data/snow are fo
 have neither wind nor snow depth, so they only pick the candidates; those are then asked about at the top.
 A file younger than MAX_AGE_H hours is kept, which holds down the number of calls to Open-Meteo.
 
-Writes {"at": …, "resorts": {id: {"name": …, "utc_offset_seconds": …, "days": [{"d", "cm", "kind", "windy"}]}}}.
+Writes {"at": …, "resorts": {id: {"name", "area", "utc_offset_seconds", "days": [{"d", "cm", "kind", "windy"}]}}}.
 """
 import json, os, re, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
@@ -36,7 +36,7 @@ for row in re.findall(r'^  \{id:"\w+".*\},$', html, re.M):
     f = dict(re.findall(r'(\w+):("[^"]*"|-?[\d.]+)', row))
     resorts[json.loads(f["id"])] = {"name": json.loads(f["name"]), "lat": f["lat"], "lon": f["lon"], "top": f["top"]}
 
-candidates = []
+candidates, area_of = [], {}
 for area in ("japan", "scandinavia", "alps", "namerica"):
     try:
         data = json.load(open(os.path.join(snow_dir, area + ".json"), encoding="utf-8"))["resorts"]
@@ -51,6 +51,7 @@ for area in ("japan", "scandinavia", "alps", "namerica"):
         dates = sorted(d for d in days if d >= today)[:DAYS]
         if any((days[d] or 0) >= CANDIDATE_CM for d in dates):
             candidates.append(rid)
+            area_of[rid] = area
 
 
 def fetch(ids):
@@ -107,7 +108,7 @@ for i in range(0, len(candidates), 100):
     for rid, f in zip(ids, answers):
         days = powder_days(f)
         if days:
-            result[rid] = {"name": resorts[rid]["name"], "utc_offset_seconds": f.get("utc_offset_seconds", 0), "days": days}
+            result[rid] = {"name": resorts[rid]["name"], "area": area_of[rid], "utc_offset_seconds": f.get("utc_offset_seconds", 0), "days": days}
     time.sleep(10)  # Open-Meteo fair use
 
 json.dump({"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "resorts": result}, open(out_file, "w", encoding="utf-8"),
