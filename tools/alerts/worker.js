@@ -57,11 +57,13 @@ export function news(member, powder, now = new Date()){
     const r = powder.resorts[id];
     if (!r) return null;
     const today = new Date(now.getTime() + (r.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 10);
-    const days = r.days.filter(d => d.d >= today && d.cm >= (member.min_cm || 10) && !sent.has(`${id}|${d.d}`));
+    // "powder" is every coming powder day that reaches the limit; "days" those not mailed before
+    const powderDays = r.days.filter(d => d.d >= today && d.cm >= (member.min_cm || 10));
+    const days = powderDays.filter(d => !sent.has(`${id}|${d.d}`));
     if (!days.length) return null;
-    // All new snow from today on, powder or not, and the last day it covers
-    const coming = Object.entries(r.fall || {}).filter(([d]) => d >= today);
-    return {id, name: r.name, days, total: Math.round(coming.reduce((sum, [, cm]) => sum + cm, 0)), until: coming.map(([d]) => d).sort().pop()};
+    // All new snow day by day from today on, powder or not, rounded so the total is the sum of what is shown
+    const coming = Object.entries(r.fall || {}).filter(([d]) => d >= today).sort().map(([d, cm]) => ({d, cm: Math.round(cm)}));
+    return {id, name: r.name, days, powder: powderDays, coming, total: coming.reduce((sum, d) => sum + d.cm, 0)};
   };
   const most = r => Math.max(...r.days.map(d => d.cm)), byMost = (a, b) => most(b) - most(a);
   const favourites = (member.resorts || []).map(fresh).filter(Boolean).sort(byMost);
@@ -79,9 +81,36 @@ export function mail(member, found, offLink, test = false){
   const weekday = d => new Intl.DateTimeFormat(locale, {weekday: "long", timeZone: "UTC"}).format(new Date(d + "T12:00:00Z"));
   const kind = d => (d.kind === "dry" ? T("torrt puder", "dry powder") : d.kind === "powder" ? T("puder", "powder") : T("nysnö", "new snow")) + (d.windy ? T(" i hård vind", " in strong wind") : "");
   const url = id => `${SITE}/${en ? "en" : "sv"}/${id}/`;
-  const until = r => T(`Totalt till och med ${day(r.until)}`, `Total through ${day(r.until)}`);
+  // "i dag" and "i morgon" are the member's own (run() sets member.today); other days by name
+  const after = n => member.today && new Date(Date.parse(member.today) + n * 86400e3).toISOString().slice(0, 10);
+  const near = d => d === member.today ? T("i dag", "today") : d === after(1) ? T("i morgon", "tomorrow") : "";
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const join = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + T(" och ", " and ") + list[list.length - 1];
+  const when = r => T("Puder kommer ", "Powder ") + join(r.powder.map((d, i) => near(d.d) || (!i || near(r.powder[i - 1].d) ? T("på ", "on ") : "") + weekday(d.d)));
+  // Favourites: every coming day, the powder days marked, then the total
+  const rows = r => {
+    const powder = new Map(r.powder.map(d => [d.d, d]));
+    return (r.coming.length ? r.coming : r.powder).map(d => ({label: cap(near(d.d) || day(d.d)), cm: powder.get(d.d)?.cm ?? d.cm, powder: powder.get(d.d)}));
+  };
+  // Other resorts: one line
+  const short = r => cap(join(r.powder.map(d => `${near(d.d) || weekday(d.d)} ${d.cm} cm`))) + (r.coming.length ? T(` · totalt ${r.total} cm`, ` · ${r.total} cm in total`) : "");
+  const textBlock = (r, full) => [r.name, ...(full
+    ? [`  ${when(r)}`, ...rows(r).map(x => `  ${x.powder ? "*" : " "} ${x.label}: ${x.cm} cm${x.powder ? " " + kind(x.powder) : ""}`), ...(r.coming.length ? [`    ${T("Totalt", "Total")}: ${r.total} cm`] : [])]
+    : [`  ${short(r)}`]), `  ${url(r.id)}`];
+  const td = "padding:5px 8px;border-bottom:1px solid #e6ebf3;vertical-align:middle;";
+  const htmlBlock = (r, full) => {
+    const head = `<a href="${url(r.id)}" style="color:#2f6fd6;font-weight:700;font-size:16px;text-decoration:none">${esc(r.name)}</a><br>`;
+    if (!full) return `<p style="margin:0 0 12px">${head}${esc(short(r))}</p>`;
+    return `<div style="margin:0 0 20px">${head}<b>${esc(when(r))}</b>
+<table role="presentation" style="border-collapse:collapse;width:100%;margin-top:6px;font-size:14px">
+${rows(r).map(x => `<tr style="${x.powder ? "background:#e8f1fd;font-weight:700" : "color:#5b6880"}">
+<td style="${td}white-space:nowrap">${esc(x.label)}</td>
+<td style="${td}white-space:nowrap;text-align:right">${x.cm} cm</td>
+<td style="${td}width:100%">${x.cm > 0 ? `<div style="height:9px;border-radius:5px;background:${x.powder ? "#2f6fd6" : "#b9c5da"};width:${Math.max(4, Math.min(100, x.cm * 2.5))}%"></div>` : ""}${x.powder ? `<div style="font-size:12px;font-weight:400">${esc(kind(x.powder))}</div>` : ""}</td></tr>`).join("")}
+${r.coming.length ? `<tr><td style="padding:5px 8px">${T("Totalt", "Total")}</td><td style="padding:5px 8px;text-align:right;white-space:nowrap"><b>${r.total} cm</b></td><td></td></tr>` : ""}</table></div>`;
+  };
   // Favourites first, then one part for each chosen area
-  const parts = [...(found.favourites.length ? [{title: T("Dina favoriter", "Your favourites"), list: found.favourites, more: 0}] : []),
+  const parts = [...(found.favourites.length ? [{title: T("Dina favoriter", "Your favourites"), list: found.favourites, more: 0, full: true}] : []),
     ...found.areas.map(a => ({title: T(...AREAS[a.area]), list: a.list, more: a.more}))];
   const listed = parts.flatMap(p => p.list), first = listed[0];
   const best = first?.days.reduce((a, d) => d.cm > a.cm ? d : a), others = found.all.length - 1;
@@ -96,12 +125,11 @@ export function mail(member, found, offLink, test = false){
     `You get this because you turned on the powder alert on Yuki Report, set to at least ${min} cm in a day. The figures are forecasts for the top and can change, especially for days further ahead.`);
   const off = T("Stäng av puderlarmet", "Turn off the powder alert");
   const moreText = n => T(`och ${n} orter till med puder`, `and ${n} more resorts with powder`);
-  const text = [intro, "", ...parts.flatMap(p => [p.title.toUpperCase(), ...p.list.flatMap(r => [r.name, ...(r.until ? [`  ${until(r)}: ${r.total} cm`] : []), ...r.days.map(d => `  ${day(d.d)}: ${d.cm} cm ${kind(d)}`), `  ${url(r.id)}`]),
+  const text = [intro, "", ...parts.flatMap(p => [p.title.toUpperCase(), ...p.list.flatMap(r => textBlock(r, p.full)),
     ...(p.more ? [moreText(p.more) + `: ${SITE}`] : []), ""]), ...(first ? [caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
   const html = `<div style="font-family:system-ui,sans-serif;color:#14213a;max-width:520px"><h2 style="font-size:19px">${esc(intro)}</h2>
 ${parts.map(p => `<h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5b6880;margin:20px 0 8px">${esc(p.title)}</h3>
-${p.list.map(r => `<p style="margin:0 0 14px"><a href="${url(r.id)}" style="color:#2f6fd6;font-weight:700;text-decoration:none">${esc(r.name)}</a><br>
-${r.until ? `${esc(until(r))}: <b style="font-size:17px">${r.total} cm</b><br>` : ""}${r.days.map(d => `${esc(day(d.d))}: <b>${d.cm} cm</b> ${esc(kind(d))}`).join("<br>")}</p>`).join("")}
+${p.list.map(r => htmlBlock(r, p.full)).join("")}
 ${p.more ? `<p style="margin:0 0 14px"><a href="${SITE}" style="color:#2f6fd6">${esc(moreText(p.more))}</a></p>` : ""}`).join("")}
 ${first ? `<p style="background:#fff4e5;padding:10px 12px;border-radius:8px">${esc(caution)}</p>` : ""}
 <p style="font-size:12px;color:#5b6880">${esc(why)}<br><a href="${esc(offLink)}" style="color:#5b6880">${esc(off)}</a></p></div>`;
@@ -123,7 +151,7 @@ async function run(env){
     if (m.last_sent === date || (!test && !HOURS.includes(hour))) continue;
     const found = news(m, powder);
     if (!found.all.length && !test) continue;
-    mails.push(mail(m, found, `${env.WORKER_URL.replace(/\/$/, "")}/av?u=${m.user_id}&s=${await sign(env, m.user_id)}`, !!test));
+    mails.push(mail({...m, today: date}, found, `${env.WORKER_URL.replace(/\/$/, "")}/av?u=${m.user_id}&s=${await sign(env, m.user_id)}`, !!test));
     mailed.push(`and(user_id.eq.${m.user_id},sent_on.eq.${date})`);
     const events = found.all.flatMap(r => r.days.map(d => ({resort: r.id, day: d.d})));
     for (const e of events.length ? events : [{resort: "test", day: date}]) rows.push({user_id: m.user_id, sent_on: date, ...e});
