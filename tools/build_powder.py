@@ -6,7 +6,8 @@ light snow, and a snowpack of at least BASE_OK_CM. The files in data/snow are fo
 have neither wind nor snow depth, so they only pick the candidates; those are then asked about at the top.
 A file younger than MAX_AGE_H hours is kept, which holds down the number of calls to Open-Meteo.
 
-Writes {"at": …, "resorts": {id: {"name", "area", "utc_offset_seconds", "days": [{"d", "cm", "kind", "windy"}]}}}.
+Writes {"at": …, "resorts": {id: {"name", "area", "utc_offset_seconds", "days": [{"d", "cm", "kind", "windy"}],
+"fall": {date: cm}}}}, where "days" are the powder days and "fall" is all new snow in each of the coming days.
 """
 import json, os, re, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
@@ -74,6 +75,13 @@ def fetch(ids):
     sys.exit("Open-Meteo did not answer, keeping the old file")
 
 
+def all_snow(f):
+    """New snow per day from today through AHEAD days on, powder or not, for the total in the mail."""
+    today = (now + timedelta(seconds=f.get("utc_offset_seconds", 0))).strftime("%Y-%m-%d")
+    days = sorted((d, cm) for d, cm in zip(f["daily"]["time"], f["daily"]["snowfall_sum"]) if d >= today)
+    return {d: round(cm or 0, 1) for d, cm in days[:AHEAD + 1]}
+
+
 def powder_days(f):
     """The app's powderOn(), snowDays() and snowKind() for the coming days."""
     h, offset = f["hourly"], f.get("utc_offset_seconds", 0)
@@ -108,7 +116,7 @@ for i in range(0, len(candidates), 100):
     for rid, f in zip(ids, answers):
         days = powder_days(f)
         if days:
-            result[rid] = {"name": resorts[rid]["name"], "area": area_of[rid], "utc_offset_seconds": f.get("utc_offset_seconds", 0), "days": days}
+            result[rid] = {"name": resorts[rid]["name"], "area": area_of[rid], "utc_offset_seconds": f.get("utc_offset_seconds", 0), "days": days, "fall": all_snow(f)}
     time.sleep(10)  # Open-Meteo fair use
 
 json.dump({"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "resorts": result}, open(out_file, "w", encoding="utf-8"),

@@ -58,7 +58,10 @@ export function news(member, powder, now = new Date()){
     if (!r) return null;
     const today = new Date(now.getTime() + (r.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 10);
     const days = r.days.filter(d => d.d >= today && d.cm >= (member.min_cm || 10) && !sent.has(`${id}|${d.d}`));
-    return days.length ? {id, name: r.name, days} : null;
+    if (!days.length) return null;
+    // All new snow from today on, powder or not, and the last day it covers
+    const coming = Object.entries(r.fall || {}).filter(([d]) => d >= today);
+    return {id, name: r.name, days, total: Math.round(coming.reduce((sum, [, cm]) => sum + cm, 0)), until: coming.map(([d]) => d).sort().pop()};
   };
   const most = r => Math.max(...r.days.map(d => d.cm)), byMost = (a, b) => most(b) - most(a);
   const favourites = (member.resorts || []).map(fresh).filter(Boolean).sort(byMost);
@@ -76,6 +79,7 @@ export function mail(member, found, offLink, test = false){
   const weekday = d => new Intl.DateTimeFormat(locale, {weekday: "long", timeZone: "UTC"}).format(new Date(d + "T12:00:00Z"));
   const kind = d => (d.kind === "dry" ? T("torrt puder", "dry powder") : d.kind === "powder" ? T("puder", "powder") : T("nysnö", "new snow")) + (d.windy ? T(" i hård vind", " in strong wind") : "");
   const url = id => `${SITE}/${en ? "en" : "sv"}/${id}/`;
+  const until = r => T(`Totalt till och med ${day(r.until)}`, `Total through ${day(r.until)}`);
   // Favourites first, then one part for each chosen area
   const parts = [...(found.favourites.length ? [{title: T("Dina favoriter", "Your favourites"), list: found.favourites, more: 0}] : []),
     ...found.areas.map(a => ({title: T(...AREAS[a.area]), list: a.list, more: a.more}))];
@@ -92,12 +96,12 @@ export function mail(member, found, offLink, test = false){
     `You get this because you turned on the powder alert on Yuki Report, set to at least ${min} cm in a day. The figures are forecasts for the top and can change, especially for days further ahead.`);
   const off = T("Stäng av puderlarmet", "Turn off the powder alert");
   const moreText = n => T(`och ${n} orter till med puder`, `and ${n} more resorts with powder`);
-  const text = [intro, "", ...parts.flatMap(p => [p.title.toUpperCase(), ...p.list.flatMap(r => [r.name, ...r.days.map(d => `  ${day(d.d)}: ${d.cm} cm ${kind(d)}`), `  ${url(r.id)}`]),
+  const text = [intro, "", ...parts.flatMap(p => [p.title.toUpperCase(), ...p.list.flatMap(r => [r.name, ...(r.until ? [`  ${until(r)}: ${r.total} cm`] : []), ...r.days.map(d => `  ${day(d.d)}: ${d.cm} cm ${kind(d)}`), `  ${url(r.id)}`]),
     ...(p.more ? [moreText(p.more) + `: ${SITE}`] : []), ""]), ...(first ? [caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
   const html = `<div style="font-family:system-ui,sans-serif;color:#14213a;max-width:520px"><h2 style="font-size:19px">${esc(intro)}</h2>
 ${parts.map(p => `<h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5b6880;margin:20px 0 8px">${esc(p.title)}</h3>
 ${p.list.map(r => `<p style="margin:0 0 14px"><a href="${url(r.id)}" style="color:#2f6fd6;font-weight:700;text-decoration:none">${esc(r.name)}</a><br>
-${r.days.map(d => `${esc(day(d.d))}: <b>${d.cm} cm</b> ${esc(kind(d))}`).join("<br>")}</p>`).join("")}
+${r.until ? `${esc(until(r))}: <b style="font-size:17px">${r.total} cm</b><br>` : ""}${r.days.map(d => `${esc(day(d.d))}: <b>${d.cm} cm</b> ${esc(kind(d))}`).join("<br>")}</p>`).join("")}
 ${p.more ? `<p style="margin:0 0 14px"><a href="${SITE}" style="color:#2f6fd6">${esc(moreText(p.more))}</a></p>` : ""}`).join("")}
 ${first ? `<p style="background:#fff4e5;padding:10px 12px;border-radius:8px">${esc(caution)}</p>` : ""}
 <p style="font-size:12px;color:#5b6880">${esc(why)}<br><a href="${esc(offLink)}" style="color:#5b6880">${esc(off)}</a></p></div>`;
