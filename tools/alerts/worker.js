@@ -109,9 +109,9 @@ ${r.coming.length ? `<tr><td style="padding:5px 8px">${T("Totalt", "Total")}</td
   const parts = [...(found.favourites.length ? [{title: T("Dina favoriter", "Your favourites"), list: found.favourites, more: 0}] : []),
     ...found.areas.map(a => ({title: T(...AREAS[a.area]), list: a.list, more: a.more}))];
   const listed = parts.flatMap(p => p.list), first = listed[0];
-  const best = first?.days.reduce((a, d) => d.cm > a.cm ? d : a), others = found.all.length - 1;
+  const best = first?.days.reduce((a, d) => d.cm > a.cm ? d : a);
   const subject = !first ? T("Testmejl från puderlarmet", "Test mail from the powder alert")
-    : T("Puder på väg: ", "Powder coming: ") + `${first.name} ${weekday(best.d)} ${best.cm} cm` + (others > 0 ? T(` och ${others} till`, ` and ${others} more`) : "");
+    : T("Puder på väg: ", "Powder coming: ") + `${best.cm} cm ${T("i", "in")} ${first.name} ${near(best.d) || T("på ", "on ") + weekday(best.d)}`;
   const intro = !first ? T("Puderlarmet fungerar. Just nu väntas inget puder som når din gräns.", "The powder alert works. No powder that reaches your limit is expected right now.")
     : found.areas.length ? T("Snart puder på väg.", "Powder is on the way.") : T("Snart puder vid dina favoriter.", "Powder is on the way at your favourites.");
   const caution = T("Nysnö och vind kan höja lavinfaran. Kolla lavinläget innan du åker utanför pisten.",
