@@ -3,6 +3,7 @@
 data/dl/
 __pycache__/
 data/snow/
+data/powder.json
 data/avalanche/
 data/obs/
 data/cams/

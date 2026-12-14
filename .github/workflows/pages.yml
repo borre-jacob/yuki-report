@@ -59,6 +59,11 @@ jobs:
             curl -sSf "${{ steps.pages.outputs.base_url }}/data/snow/$area.json" -o "data/snow/$area.json" || rm -f "data/snow/$area.json"
           done
           python3 tools/fetch_snow.py index.html data/snow
+      - name: Lista orterna med puder på väg (för mejllarmet)
+        run: |
+          # Start from the published file: it is kept for a few hours, and if the new one fails
+          curl -sSf "${{ steps.pages.outputs.base_url }}/data/powder.json" -o data/powder.json || rm -f data/powder.json
+          python3 tools/build_powder.py index.html data/snow data/powder.json || echo "Puderlistan misslyckades, behåller den senast publicerade."
       - name: Hämta lavinprognoser för alla orter
         run: |
           mkdir -p data/avalanche
