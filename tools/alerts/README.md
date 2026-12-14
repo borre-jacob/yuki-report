@@ -1,7 +1,7 @@
 # Puderlarmet
 
 Medlemmar som kryssar i *Mejla mig när puder väntas vid mina favoritorter* får högst ett mejl om dagen, på morgonen.
-Puder betyder samma sak som i appen. Delarna:
+De väljer själva hur mycket snö som krävs, från 10 cm på en dag. Puder betyder i övrigt samma sak som i appen. Delarna:
 
 - `tools/build_powder.py` listar orterna med puder på väg i `data/powder.json` (körs av GitHub tillsammans med prognoserna).
 - `supabase/alerts.sql` skapar tabellerna i databasen.

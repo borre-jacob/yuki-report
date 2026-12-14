@@ -1,7 +1,7 @@
 -- Yuki Report: the powder alert (tools/alerts/). Run once in the Supabase dashboard: SQL Editor → New query →
 -- paste → Run. Safe to run again. Needs supabase/schema.sql (the favourites).
 --
--- What is stored: that a member wants the alert, in which language and time zone, and which powder days at which
+-- What is stored: that a member wants the alert, how much snow it takes, in which language and time zone, and which powder days at which
 -- resorts they have been told about (kept 30 days). All of it goes when the account is deleted.
 
 create table if not exists public.powder_alerts (
@@ -16,6 +16,8 @@ create table if not exists public.powder_sent (
   sent_on date not null,
   primary key (user_id, resort, day)
 );
+-- How many cm of new snow in a day it takes for this member (10 is the app's own limit for powder)
+alter table public.powder_alerts add column if not exists min_cm smallint not null default 10 check (min_cm between 10 and 100);
 alter table public.powder_alerts enable row level security;
 alter table public.powder_sent enable row level security;
 
@@ -30,10 +32,11 @@ grant select, insert, delete on public.powder_sent to service_role;
 
 -- Who to mail, with their favourites and what they have already been told. It gives out e-mail addresses, so only
 -- the secret key may call it.
-create or replace function public.powder_recipients()
-  returns table (user_id uuid, email text, lang text, tz text, resorts text[], sent text[], last_sent date)
+drop function if exists public.powder_recipients();
+create function public.powder_recipients()
+  returns table (user_id uuid, email text, lang text, tz text, min_cm smallint, resorts text[], sent text[], last_sent date)
   language sql stable security definer set search_path = public, auth as $$
-  select a.user_id, u.email::text, a.lang, a.tz,
+  select a.user_id, u.email::text, a.lang, a.tz, a.min_cm,
     array(select f.resort from public.favourites f where f.user_id = a.user_id),
     array(select s.resort || '|' || s.day from public.powder_sent s where s.user_id = a.user_id and s.day >= current_date - 2),
     (select max(s.sent_on) from public.powder_sent s where s.user_id = a.user_id)

@@ -46,14 +46,15 @@ function localNow(tz, now = new Date()){
     hour: +new Intl.DateTimeFormat("en-GB", {timeZone: zone, hour: "2-digit", hourCycle: "h23"}).format(now)};
 }
 
-// The powder days at the member's favourites that they have not been told about yet, most snow first
+// The powder days at the member's favourites, with at least the snow they asked for, that they have not been told
+// about yet, most snow first
 export function news(member, powder, now = new Date()){
   const sent = new Set(member.sent || []), out = [];
   for (const id of member.resorts || []){
     const r = powder.resorts[id];
     if (!r) continue;
     const today = new Date(now.getTime() + (r.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 10);
-    const days = r.days.filter(d => d.d >= today && !sent.has(`${id}|${d.d}`));
+    const days = r.days.filter(d => d.d >= today && d.cm >= (member.min_cm || 10) && !sent.has(`${id}|${d.d}`));
     if (days.length) out.push({id, name: r.name, days});
   }
   return out.sort((a, b) => Math.max(...b.days.map(d => d.cm)) - Math.max(...a.days.map(d => d.cm)));
@@ -71,8 +72,9 @@ export function mail(member, list, offLink, test = false){
     : T("Puderlarmet fungerar. Just nu väntas inget puder vid dina favoriter.", "The powder alert works. No powder is expected at your favourites right now.");
   const caution = T("Nysnö och vind kan höja lavinfaran. Kolla lavinläget innan du åker utanför pisten.",
     "New snow and wind can raise the avalanche danger. Check the avalanche bulletin before you ski off-piste.");
-  const why = T("Du får mejlet för att du har slagit på puderlarmet på Yuki Report. Siffrorna är prognoser för toppen och kan ändras.",
-    "You get this because you turned on the powder alert on Yuki Report. The figures are forecasts for the top and can change.");
+  const min = member.min_cm || 10;
+  const why = T(`Du får mejlet för att du har slagit på puderlarmet på Yuki Report, med gränsen minst ${min} cm på en dag. Siffrorna är prognoser för toppen och kan ändras.`,
+    `You get this because you turned on the powder alert on Yuki Report, set to at least ${min} cm in a day. The figures are forecasts for the top and can change.`);
   const off = T("Stäng av puderlarmet", "Turn off the powder alert");
   const text = [intro, "", ...list.flatMap(r => [r.name, ...r.days.map(d => `  ${day(d.d)}: ${d.cm} cm ${kind(d)}`), `  ${url(r.id)}`, ""]),
     ...(list.length ? [caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
