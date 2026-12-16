@@ -30,6 +30,8 @@ alter table public.favourites enable row level security;
 revoke all on public.pins, public.favourites from anon, authenticated;
 grant select, insert, delete on public.pins to authenticated;
 grant select, insert, delete on public.favourites to authenticated;
+-- The app saves favourites with an upsert (on conflict do update), which Postgres refuses without update rights
+grant update on public.favourites to authenticated;
 
 drop policy if exists "members see all pins" on public.pins;
 create policy "members see all pins" on public.pins for select to authenticated using (true);
