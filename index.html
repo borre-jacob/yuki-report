@@ -2241,9 +2241,12 @@ function englishNames(layer){
   return layer;
 }
 
-// Favourite resorts, starred in the list or on the resort page: for members, saved on the account so they follow
-// them between devices. "yr-favs" keeps a copy on the phone (no empty list while the account loads); favourites saved
-// there before accounts existed move to the account at the first login. Not logged in, the star asks to log in.
+// Favourite resorts, starred in the list or on the resort page: for members, saved on the account, which is the truth,
+// so one removed on the computer is gone on the phone too. "yr-favs" keeps a copy on the phone (no empty list while the
+// account loads, and offline). "yr-favq" holds what was tapped here and the account has not confirmed yet ({id: true
+// saved, false removed}), so a tap without coverage is not lost. "yr-favs-user" is the member whose account this phone's
+// list has joined: until then (also favourites saved before accounts existed) the list is added to the account.
+// Not logged in, the star asks to log in.
 const SB_SESSION = "sb-whdxwcmwslqhuzvjxbth-auth-token";
 let sbHadSession = false;
 try { sbHadSession = !!localStorage.getItem(SB_SESSION); } catch {}
@@ -2254,9 +2257,45 @@ function toggleFav(id){
   if (!sbUser){ askLogin("fav"); return false; }
   if (favs.has(id)) favs.delete(id); else favs.add(id);
   store.set("yr-favs", [...favs]);
-  sb().then(c => favs.has(id) ? c.from("favourites").upsert({resort: id}) : c.from("favourites").delete().eq("resort", id)).catch(() => {});
+  store.set("yr-favq", {...store.get("yr-favq"), [id]: favs.has(id)});
+  favRun(async () => favSend(await sb()));
   return favs.has(id);
 }
+// One thing at a time with the account, in the order asked, so a quick second tap cannot overtake the first
+let favJob = Promise.resolve();
+const favRun = job => favJob = favJob.then(job).catch(() => {});
+async function favSend(c){
+  for (const [id, on] of Object.entries(store.get("yr-favq") || {})){
+    const {error} = on ? await c.from("favourites").upsert({resort: id}) : await c.from("favourites").delete().eq("resort", id);
+    if (error) continue;   // stays in the queue for the next tap or start
+    const q = store.get("yr-favq") || {};
+    if (q[id] === on){ delete q[id]; store.set("yr-favq", q); }
+  }
+}
+// At every start and login: send what is waiting, then take the account's list
+const favSync = () => favRun(async () => {
+  const c = await sb(), uid = sbUser?.id;
+  if (!uid) return;
+  const joined = store.get("yr-favs-user");
+  if (joined && joined !== uid) store.set("yr-favq", {});   // another member's taps on a shared phone
+  await favSend(c);
+  const {data, error} = await c.from("favourites").select("resort");
+  if (error || sbUser?.id !== uid) return;   // no connection (keep the phone's copy), or logged out meanwhile
+  const account = new Set(data.map(x => x.resort));
+  if (!joined){
+    const up = [...new Set([...(store.get("yr-favs") || []), ...favs])].filter(id => RESORT_IDS.has(id) && !account.has(id));
+    if (up.length){
+      const {error} = await c.from("favourites").upsert(up.map(resort => ({resort})));
+      if (error || sbUser?.id !== uid) return;
+      up.forEach(id => account.add(id));
+    }
+  }
+  for (const [id, on] of Object.entries(store.get("yr-favq") || {})) on ? account.add(id) : account.delete(id);
+  favs.clear();
+  account.forEach(id => RESORT_IDS.has(id) && favs.add(id));
+  store.set("yr-favs", [...favs]);
+  store.set("yr-favs-user", uid);
+});
 const starBtn = r => `<button type="button" class="star" data-fav="${r.id}" aria-pressed="${favs.has(r.id)}" aria-label="${T(`Favorit: ${esc(r.name)}`, `Favourite: ${esc(r.name)}`)}" title="${favs.has(r.id) ? T("Ta bort från favoriter", "Remove from favourites") : T("Lägg till som favorit", "Add to favourites")}">${favs.has(r.id) ? "★" : "☆"}</button>`;
 
 // ---------- State ----------
@@ -4775,18 +4814,7 @@ async function onAuthChange(){
   renderAcct();
   renderAcctBtn();
   if (sbUser){
-    // Favourites: what is on this phone (also from before accounts existed) and what is on the account become one
-    // list, in both places
-    try {
-      const c = await sb(), {data} = await c.from("favourites").select("resort");
-      const server = new Set((data || []).map(x => x.resort));
-      const local = new Set([...(store.get("yr-favs") || []), ...favs].filter(id => RESORT_IDS.has(id)));
-      const up = [...local].filter(id => !server.has(id));
-      if (up.length) await c.from("favourites").upsert(up.map(resort => ({resort})));
-      favs.clear();
-      [...local, ...server].forEach(id => RESORT_IDS.has(id) && favs.add(id));
-      store.set("yr-favs", [...favs]);
-    } catch {}
+    await favSync();
     // Pins put on the phone before accounts existed are shared now
     try {
       const c = await sb();
@@ -4803,6 +4831,8 @@ async function onAuthChange(){
     // Logged out: the favourites stay on the account, not on this phone
     favs.clear();
     store.set("yr-favs", []);
+    store.set("yr-favq", {});
+    store.set("yr-favs-user", null);
   }
   if (!curId()) fillOverview(true);
   recBar();
