@@ -1,0 +1,54 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Sommarskidåkare",
+    "Skidåkning på vår, sommar och höst, när de flesta backar är gröna."
+   ],
+   [
+    "Träningsgrupper",
+    "Upplägg för skidklubbar på träningsläger."
+   ],
+   [
+    "Fjällvandrare",
+    "Närliggande Juvasshytta har övernattning och guidning till Galdhøpiggen."
+   ]
+  ],
+  "text": [
+   "Galdhøpiggen Sommerskisenter, ofta kallat Juvass, ligger högt i Jotunheimen nära Norges högsta berg. Det är en sommarskidort, inte en vinterort.",
+   "Anläggningen har varit familjeföretag sedan 1986 och har satsat på snöproduktion för att klara varma somrar. Här finns uthyrning och stor cafeteria."
+  ],
+  "sasong": "Öppnar enligt orten 6 maj 2027.",
+  "bra": [
+   "Vintertid är vägen upp stängd, så räkna inte med vinteråkning.",
+   "Det kan vara kallt och blåsigt högt upp även mitt i sommaren.",
+   "Håll dig inom de öppna områdena. Glaciärer har sprickor."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Summer skiers",
+    "Skiing in spring, summer and autumn, when most hills are green."
+   ],
+   [
+    "Training groups",
+    "Set-ups for ski clubs on training camps."
+   ],
+   [
+    "Mountain hikers",
+    "Nearby Juvasshytta offers lodging and guided trips to Galdhøpiggen."
+   ]
+  ],
+  "text": [
+   "Galdhøpiggen Sommerskisenter, often called Juvass, sits high in Jotunheimen near Norway's highest mountain. It is a summer ski centre, not a winter resort.",
+   "It has been a family business since 1986 and has invested in snowmaking to cope with warm summers. There is rental and a large cafeteria."
+  ],
+  "sasong": "According to the resort it opens on 6 May 2027.",
+  "bra": [
+   "In winter the road up is closed, so do not plan on winter skiing.",
+   "It can be cold and windy up there even in midsummer.",
+   "Stay inside the open areas. Glaciers have crevasses."
+  ]
+ }
+}

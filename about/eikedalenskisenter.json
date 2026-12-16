@@ -1,0 +1,54 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Familjevänligt område med eget barnområde och elljus i barnbacken."
+   ],
+   [
+    "Dagsåkare från Bergen",
+    "Bara 45 minuter från stan, så en skiddag går att få till utan övernattning."
+   ],
+   [
+    "Kvällsåkare",
+    "Elljusbackar gör att du kan åka efter jobbet eller skolan."
+   ]
+  ],
+  "text": [
+   "Eikedalen Skisenter ligger 45 minuter från Bergen och är en familjevänlig anläggning med, som de själva säger, äkta västnorsk vinter.",
+   "Här finns barnområde, belysta nedfarter för kvällsåkning och uthyrning i huvudbyggnaden."
+  ],
+  "bra": [
+   "Uthyrningen har dagspris kl. 10–16 och kvällspris kl. 17–21.",
+   "Utrustning går inte att förboka. Kom förbi uthyrningen när du är framme.",
+   "Här hyr du för alpint och snowboard, inte för topptur eller längd.",
+   "Vädret i väst skiftar snabbt. Kolla dagens status innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "A family-friendly area with its own children's zone and floodlights on the children's slope."
+   ],
+   [
+    "Day skiers from Bergen",
+    "Only 45 minutes from the city, so a ski day needs no overnight stay."
+   ],
+   [
+    "Evening skiers",
+    "Floodlit slopes let you ski after work or school."
+   ]
+  ],
+  "text": [
+   "Eikedalen Skisenter is 45 minutes from Bergen and is a family-friendly hill with, as they put it, a real western Norwegian winter.",
+   "There is a children's area, floodlit runs for evening skiing and rental in the main building."
+  ],
+  "bra": [
+   "Rental has a day rate 10:00–16:00 and an evening rate 17:00–21:00.",
+   "Equipment cannot be booked in advance. Just drop by the rental when you arrive.",
+   "Rental covers alpine skiing and snowboarding, not touring or cross-country.",
+   "Weather in the west changes fast. Check the day's status before you go."
+  ]
+ }
+}

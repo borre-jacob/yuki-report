@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Friåkare",
+    "Orten räknar sig till de bästa i Norge för offpist."
+   ],
+   [
+    "Snöjägare",
+    "Känt för mycket snö och långa säsonger."
+   ],
+   [
+    "Kvällsåkare",
+    "Kvällsåkning i en del av anläggningen."
+   ],
+   [
+    "Sällskap från Haugalandet",
+    "Skidbuss på lördagar gör att bilen kan stå kvar."
+   ]
+  ],
+  "text": [
+   "Røldal Skisenter är känt för stora snömängder, långa säsonger och bra friåkning.",
+   "Nästan hela området ligger ovanför trädgränsen, så du är inte bunden till smala skogsnedfarter. Hur många nedfarter som är öppna varierar med snön."
+  ],
+  "sasong": "Planerad öppning 2026/27 är 26 december, om snön räcker.",
+  "bra": [
+   "Till och med 25 april går skidbuss från Haugesund på lördagar.",
+   "Gratis buss går lokalt i Røldal och Seljestad.",
+   "I dålig sikt kan det vara svårt att orientera sig ovanför trädgränsen.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Freeriders",
+    "The resort counts itself among the best in Norway for off-piste."
+   ],
+   [
+    "Snow hunters",
+    "Known for deep snow and long seasons."
+   ],
+   [
+    "Evening skiers",
+    "Night skiing in part of the area."
+   ],
+   [
+    "Groups from Haugalandet",
+    "A Saturday ski bus means the car can stay at home."
+   ]
+  ],
+  "text": [
+   "Røldal Skisenter is known for lots of snow, long seasons and good freeriding.",
+   "Almost the whole area is above the treeline, so you are not tied to narrow forest runs. The number of open runs varies with the snow."
+  ],
+  "sasong": "The planned opening for 2026/27 is 26 December, snow permitting.",
+  "bra": [
+   "Until 25 April a ski bus runs from Haugesund on Saturdays.",
+   "A free local bus serves Røldal and Seljestad.",
+   "In poor visibility it can be hard to find your way above the treeline.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

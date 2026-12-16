@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Preparerade backar, en puckelbana för barn och en värmestuga att tina upp i."
+   ],
+   [
+    "Lössnöåkare",
+    "Fina lössnöförhållanden vid sidan av pisten, på egen risk."
+   ],
+   [
+    "Toppturare",
+    "Skorgedalen är känd för sina skidturer."
+   ],
+   [
+    "Längdåkare",
+    "Preparerade spår i dalen."
+   ]
+  ],
+  "text": [
+   "Rauma Skisenter i Skorgedalen, ungefär en halvtimme från Åndalsnes, är en liten anläggning som drivs ideellt med stöd av lokala sponsorer.",
+   "Runt backen finns både längdspår och toppturer, så dalen passar även den som vill mer än att åka lift."
+  ],
+  "bra": [
+   "Värmestugan säljer enkel förtäring under säsongen.",
+   "Gå inte i alpinbacken när den är stängd. Pistmaskiner kan arbeta även kväll och natt.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "Groomed slopes, a bump run for children and a warming hut."
+   ],
+   [
+    "Powder skiers",
+    "Good powder beside the pistes, at your own risk."
+   ],
+   [
+    "Ski tourers",
+    "Skorgedalen is known for its ski tours."
+   ],
+   [
+    "Cross-country skiers",
+    "Groomed trails in the valley."
+   ]
+  ],
+  "text": [
+   "Rauma Skisenter in Skorgedalen, about half an hour from Åndalsnes, is a small hill run by volunteers with support from local sponsors.",
+   "Around the slope there are cross-country trails and ski tours, so the valley also suits those who want more than lift skiing."
+  ],
+  "bra": [
+   "The warming hut sells simple food during the season.",
+   "Do not walk or ski on the slope when it is closed. Snow groomers may work evenings and nights.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

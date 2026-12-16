@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Barn upp till 7 år får gratis liftkort om de har hjälm."
+   ],
+   [
+    "Den som vill slippa köer",
+    "Orten lyfter fram skidåkning utan trängsel."
+   ],
+   [
+    "Längdåkare",
+    "Längdspår och turleder utanför dörren."
+   ],
+   [
+    "Den som gillar anor",
+    "Ett högfjällshotell med historia sedan 1939."
+   ]
+  ],
+  "text": [
+   "Trillevallen ligger i södra Årefjällen, ungefär två och en halv mil från Åre. Högfjällshotellet öppnade redan 1939, och området har lockat skidåkare sedan början av 1900-talet.",
+   "Här blandas utförsåkning, längdspår och fjällturer i ett lugnare tempo än inne i Åre."
+  ],
+  "bra": [
+   "Högfjällshotellet har paket med boende, mat och lift- eller spårkort.",
+   "Det går att resa hit med flyg, tåg, buss eller bil.",
+   "Första liften kom i slutet av 1950-talet. Innan dess drog en snövessla upp åkarna."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "Children up to 7 get a free lift pass if they wear a helmet."
+   ],
+   [
+    "Queue avoiders",
+    "The resort highlights skiing without crowds."
+   ],
+   [
+    "Cross-country skiers",
+    "Trails and touring routes on the doorstep."
+   ],
+   [
+    "History lovers",
+    "A mountain hotel with roots going back to 1939."
+   ]
+  ],
+  "text": [
+   "Trillevallen is in the southern Åre mountains, about 25 km from Åre. The mountain hotel opened in 1939, and the area has drawn skiers since the early 1900s.",
+   "Downhill skiing, cross-country trails and mountain tours mix at a calmer pace than in Åre itself."
+  ],
+  "bra": [
+   "The mountain hotel offers packages with lodging, meals and lift or trail passes.",
+   "You can travel here by air, train, bus or car.",
+   "The first lift arrived in the late 1950s. Before that a snowcat took skiers up."
+  ]
+ }
+}
