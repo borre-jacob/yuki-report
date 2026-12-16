@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Tre barnområden med knapp- och rullbandsliftar, lätta backar och maskoten Valle."
+   ],
+   [
+    "Nybörjare",
+    "Høyfjellssenteret har många gröna pister, skidskola och ett lugnare tempo."
+   ],
+   [
+    "Vana åkare",
+    "Høgegga har Trysils brantaste åkning, med svarta pister."
+   ],
+   [
+    "Park- och snowboardåkare",
+    "SkiStar Snow Park, ungefär en kilometer lång, har linjer för både nybörjare och vana, egen lift och belysning."
+   ]
+  ],
+  "text": [
+   "Trysil i Innlandet, nära gränsen mot Sverige, är Norges största skidort och drivs av SkiStar. Åkningen på Trysilfjellet är fördelad på fyra sammanbundna områden med ett gemensamt liftkort: Turistsenteret, Høyfjellssenteret, Høgegga och Skihytta.",
+   "Turistsenteret på södra sidan är mest centralt, med gondol, butiker och restauranger. Høyfjellssenteret på norra sidan är lugnare och har mer känsla av högfjäll, Høgegga är brantast och Skihytta har långa soliga dagar på blå och röda pister."
+  ],
+  "sasong": "Säsongen 2026/27 har kvällsåkning måndagar, onsdagar och fredagar till kl. 19, från 21 december till 2 april (dock inte 26 mars).",
+  "bra": [
+   "Skidbussen är gratis med giltigt liftkort.",
+   "Det går buss direkt från Oslos flygplats. Från Scandinavian Mountains Airport är det cirka 40 minuter.",
+   "Nytt för vintern 2026/27: Snälltåget från Köpenhamn genom södra och västra Sverige till Oslo, med buss vidare till Trysil som ingår.",
+   "Det finns preparerade längdspår både på fjället och i skogen."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "Three children's areas with button lifts and magic carpets, easy slopes and the mascot Valle."
+   ],
+   [
+    "Beginners",
+    "Høyfjellssenteret has many green slopes, a ski school and a calmer pace."
+   ],
+   [
+    "Experienced skiers",
+    "Høgegga has the steepest skiing in Trysil, with black slopes."
+   ],
+   [
+    "Park riders and snowboarders",
+    "SkiStar Snow Park, about a kilometre long, has lines for both beginners and experienced riders, its own lift and floodlights."
+   ]
+  ],
+  "text": [
+   "Trysil in Innlandet, close to the Swedish border, is Norway's largest ski resort and is run by SkiStar. The skiing on Trysilfjellet is spread over four connected areas with one lift pass: Turistsenteret, Høyfjellssenteret, Høgegga and Skihytta.",
+   "Turistsenteret on the south side is the most central, with a gondola, shops and restaurants. Høyfjellssenteret on the north side is calmer with more of a high-mountain feel, Høgegga is the steepest and Skihytta offers long sunny days on blue and red slopes."
+  ],
+  "sasong": "In the 2026/27 season there is evening skiing on Mondays, Wednesdays and Fridays until 7 pm, from 21 December to 2 April (not on 26 March).",
+  "bra": [
+   "The ski bus is free with a valid lift pass.",
+   "There is a direct coach from Oslo Airport. From Scandinavian Mountains Airport it is about 40 minutes.",
+   "New for winter 2026/27: Snälltåget trains from Copenhagen through southern and western Sweden to Oslo, with an included coach on to Trysil.",
+   "There are groomed cross-country trails both on the mountain and in the forest."
+  ]
+ }
+}
