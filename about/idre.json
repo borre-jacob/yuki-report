@@ -1,0 +1,66 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Barnområden med flacka backar, lätta liftar och rullband. Askes skidområde är en bra start för den allra första dagen, och det finns skidskola."
+   ],
+   [
+    "Den som vill slippa bilen",
+    "Enligt orten har alla boenden ski-in, ski-out, med butik och restauranger nära."
+   ],
+   [
+    "Parkåkare",
+    "Snowparken ligger lite avskilt nedanför Askebyn och har egna liftar."
+   ],
+   [
+    "Längdåkare",
+    "Spåren utgår från skidstadion, det finns elljusspår och du kan ofta starta direkt från stugan."
+   ]
+  ],
+  "text": [
+   "Idre Fjäll ligger i nordvästra Dalarna och kallar sig Sveriges sydligaste fjäll. Backarna går i alla väderstreck, så du kan välja den sida där väder och snö är bäst för dagen.",
+   "Allt ligger samlat: boende, backar, spår, butik och restauranger. Här finns både preparerade pister och puderåk, och den som vill prova topptur kan följa med på guidade turer när liftarna har stängt."
+  ],
+  "sasong": "Orten har snögaranti 19 december 2026 – 4 april 2027. Villkoren finns hos Idre Fjäll.",
+  "bra": [
+   "Med bil är det cirka 46 mil från Stockholm och 63 mil från Göteborg.",
+   "Vintertid kör Masexpressen buss från Stockholm via Mora, och Fjällexpressen från bland annat Göteborg och Malmö.",
+   "Med tåg åker du till Mora och tar anslutningsbussen därifrån.",
+   "Liftkort kan köpas på nätet och hämtas i automat.",
+   "Den guidade toppturen har 16-årsgräns."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "Children's areas with gentle slopes, easy lifts and magic carpets. Aske's ski area is a good place for the very first day, and there is a ski school."
+   ],
+   [
+    "Car-free holidays",
+    "According to the resort all its accommodation is ski-in, ski-out, with a shop and restaurants close by."
+   ],
+   [
+    "Park riders",
+    "The snow park sits a little apart below Askebyn and has lifts of its own."
+   ],
+   [
+    "Cross-country skiers",
+    "The trails start at the ski stadium, some are floodlit, and you can often set off straight from your cabin."
+   ]
+  ],
+  "text": [
+   "Idre Fjäll is in north-western Dalarna and calls itself Sweden's southernmost mountain resort. The slopes face all directions, so you can pick the side with the best weather and snow that day.",
+   "Everything is close together: lodging, slopes, trails, shop and restaurants. There are both groomed pistes and powder runs, and anyone curious about ski touring can join guided tours after the lifts close."
+  ],
+  "sasong": "The resort offers a snow guarantee from 19 December 2026 to 4 April 2027. See Idre Fjäll for the terms.",
+  "bra": [
+   "By car it is about 460 km from Stockholm and 630 km from Gothenburg.",
+   "In winter the Masexpressen bus runs from Stockholm via Mora, and Fjällexpressen from Gothenburg and Malmö among other places.",
+   "By train, travel to Mora and take the connecting bus from there.",
+   "Lift passes can be bought online and collected from a machine.",
+   "You must be at least 16 to join the guided ski tour."
+  ]
+ }
+}

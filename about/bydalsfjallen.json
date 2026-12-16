@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Offpiståkare",
+    "Offpist nära inpå knuten: tuffare vid Drommen och mer lättillgänglig i lågterrängen mellan Bydalen och Hovde."
+   ],
+   [
+    "Barnfamiljer",
+    "Barnområden i Bydalen, Drommen och Gräftåvallen, och skidskola."
+   ],
+   [
+    "Parkåkare",
+    "Park ovanför värmestugan i Bydalen och skicrossbana i Drombacken."
+   ],
+   [
+    "Den som vill ha gott om plats",
+    "Stora åkytor och ett liftsystem som enligt orten gör att det aldrig blir trångt."
+   ]
+  ],
+  "text": [
+   "Bydalsfjällen ligger i Åre kommun i Jämtlandsfjällen, men är ett eget område med egna byar och liftar. Backarna finns i både hög- och lågzon, med natursnö som grund och ett väl utbyggt snökanonsystem.",
+   "Från toppen av Hovdeshögen har du en vid utsikt över Västjämtlands fjällvärld. Här kan du växla mellan preparerade pister och offpist under samma dag."
+  ],
+  "sasong": "Säsongen 2026/27 öppnar enligt orten 19 december. I Drommen är det dessutom kvällsåkning kl. 18–20 flera kvällar i veckan.",
+  "bra": [
+   "Boende finns i flera byar, bland annat Bydalen, Höglekardalen, Fjällhalsen och Gräftåvallen.",
+   "Skiduthyrning finns på plats.",
+   "Liftarnas stängningstid varierar med dagsljuset, så kolla dagens tider.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Off-piste skiers",
+    "Off-piste close at hand: tougher around Drommen and easier to reach in the lower terrain between Bydalen and Hovde."
+   ],
+   [
+    "Families with children",
+    "Children's areas in Bydalen, Drommen and Gräftåvallen, plus a ski school."
+   ],
+   [
+    "Park riders",
+    "A park above the warming hut in Bydalen and a skicross course on Drombacken."
+   ],
+   [
+    "Those who like space",
+    "Wide ski areas and a lift system that according to the resort means it never gets crowded."
+   ]
+  ],
+  "text": [
+   "Bydalsfjällen is in Åre municipality in the Jämtland mountains, but it is an area of its own with its own villages and lifts. There are slopes both high and low, with natural snow as the base and an extensive snowmaking system.",
+   "From the top of Hovdeshögen there is a wide view across the mountains of western Jämtland. You can switch between groomed pistes and off-piste on the same day."
+  ],
+  "sasong": "According to the resort the 2026/27 season opens on 19 December. There is also evening skiing in Drommen from 18:00 to 20:00 several nights a week.",
+  "bra": [
+   "Lodging is spread over several villages, including Bydalen, Höglekardalen, Fjällhalsen and Gräftåvallen.",
+   "Ski rental is available on site.",
+   "Lift closing times vary with daylight, so check the hours for the day.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

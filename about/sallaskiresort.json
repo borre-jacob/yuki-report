@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Barnvärld med rullband, maskoten Slalom-Sasu och juniorparker."
+   ],
+   [
+    "Parkåkare",
+    "Snowparker på både framsidan och östsidan. Parken i öster är enligt orten nästan en kilometer lång."
+   ],
+   [
+    "Skogsåkare",
+    "Ett opistat skogsområde mellan glesa träd, som öppnar när det finns tillräckligt med natursnö."
+   ],
+   [
+    "Den som vill slippa köer",
+    "Orten lyfter fram lugnet: ingen trängsel och inga långa liftköer."
+   ]
+  ],
+  "text": [
+   "Salla ligger i finska Lappland och marknadsför sig med orden ”In the Middle of Snowhere”. Det är lugnet och vildmarkskänslan som är grejen här.",
+   "Backarna finns både på en solig framsida och en mer skyddad baksida, och där finns även en FIS-klassad tävlingsbacke. Längdspår, vinterleder och en nationalpark ligger intill."
+  ],
+  "sasong": "Vintertid är det normalt öppet alla dagar kl. 9–17, med andra tider i början av säsongen.",
+  "bra": [
+   "Närmaste flygplatser är Kuusamo (cirka 10 mil) och Rovaniemi (cirka 16 mil).",
+   "Från Kuusamo går bussar till Salla i anslutning till nästan alla Finnairs flyg.",
+   "Det går att åka tåg till Kemijärvi och fortsätta med buss, dock inte på helgdagar.",
+   "Skidskola och uthyrning finns på plats."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "A children's world with magic carpets, the mascot Slalom-Sasu and junior parks."
+   ],
+   [
+    "Park riders",
+    "Snow parks on both the front and east sides. According to the resort the eastern park is almost a kilometre long."
+   ],
+   [
+    "Tree skiers",
+    "An ungroomed forest area between sparse trees, which opens once there is enough natural snow."
+   ],
+   [
+    "Queue avoiders",
+    "The resort highlights the calm: no crowds and no long lift queues."
+   ]
+  ],
+  "text": [
+   "Salla is in Finnish Lapland and markets itself as being “In the Middle of Snowhere”. The quiet and the sense of wilderness are the point here.",
+   "There are slopes on both a sunny front side and a more sheltered back side, including a FIS-rated race slope. Cross-country trails, winter paths and a national park are close by."
+  ],
+  "sasong": "In winter it is normally open every day 9:00–17:00, with other hours early in the season.",
+  "bra": [
+   "The nearest airports are Kuusamo (about 100 km) and Rovaniemi (about 160 km).",
+   "From Kuusamo, buses to Salla connect with almost all Finnair flights.",
+   "You can take the train to Kemijärvi and continue by bus, though not on public holidays.",
+   "Ski school and rental are available on site."
+  ]
+ }
+}

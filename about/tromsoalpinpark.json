@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Skidlekområde och rullband för de minsta, och en kälkbacke där hela familjen kan vara med."
+   ],
+   [
+    "Nybörjare",
+    "Skid- och snowboardskola med undervisning på norska eller engelska."
+   ],
+   [
+    "Vana åkare",
+    "Svarta nedfarter som Utforløypa och Lunheimløypa."
+   ],
+   [
+    "Besökare i Tromsø",
+    "En skiddag strax utanför centrum, med utsikt över staden och fjorden."
+   ]
+  ],
+  "text": [
+   "Tromsø Alpinpark ligger i Kroken, strax utanför centrum, med staden och fjorden nedanför. Det är en riktig vardagsbacke där idrottsklubbar, barnfamiljer och turister samsas.",
+   "Nedfarterna går från gröna till svarta. Vid backen finns skidbutik, uthyrning, verkstad och lokalerna Parken Lodge och Parken Lavvo."
+  ],
+  "sasong": "Säsongen 2026/27 går 20 december – 12 april. Vardagar är det öppet kl. 12–20 och helger kl. 10–17, med egna tider över jul och nyår.",
+  "bra": [
+   "Dagskort och säsongskort köper du på nätet.",
+   "Under mörkertiden går solen inte upp i Tromsø, så räkna med blått skymningsljus och lampor i backen.",
+   "Stark vind eller lite snö kan stänga enskilda liftar. Kolla status före besöket.",
+   "Det går buss till Kroken från centrum. Kontrollera linje och tider innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A ski play area and magic carpet for the youngest, and a toboggan run where the whole family can join in."
+   ],
+   [
+    "Beginners",
+    "Ski and snowboard school with lessons in Norwegian or English."
+   ],
+   [
+    "Experienced skiers",
+    "Black runs such as Utforløypa and Lunheimløypa."
+   ],
+   [
+    "Visitors to Tromsø",
+    "A ski day just outside the city centre, with views over the city and the fjord."
+   ]
+  ],
+  "text": [
+   "Tromsø Alpinpark is in Kroken, just outside the city centre, with the city and the fjord below. It is a true local hill shared by ski clubs, families and tourists.",
+   "The runs go from green to black. By the slope there is a ski shop, rental, a workshop and the Parken Lodge and Parken Lavvo venues."
+  ],
+  "sasong": "The 2026/27 season runs from 20 December to 12 April. It opens 12:00–20:00 on weekdays and 10:00–17:00 at weekends, with special hours over Christmas and New Year.",
+  "bra": [
+   "Day passes and season passes are bought online.",
+   "During the polar night the sun does not rise in Tromsø, so expect blue twilight and lights on the slope.",
+   "Strong wind or thin snow can close individual lifts. Check the status before you go.",
+   "Buses run to Kroken from the city centre. Check the route and times before you set off."
+  ]
+ }
+}
