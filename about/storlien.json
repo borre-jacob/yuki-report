@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Enligt hotellet bor och äter barn upp till sex år gratis och får liftkort på vintern utan kostnad."
+   ],
+   [
+    "Den som vill slippa köer",
+    "Orten lyfter fram skidåkning utan köer."
+   ],
+   [
+    "Längdåkare",
+    "Mil efter mil av preparerade spår."
+   ],
+   [
+    "Hotellgäster",
+    "Restauranger, pool och gym under samma tak."
+   ]
+  ],
+  "text": [
+   "Storlien ligger i västra Jämtland nära norska gränsen och kallar sig Sveriges äldsta skidanläggning.",
+   "Här finns backar för nybörjare och vana, en stor snowpark och en för barn samt gott om längdspår."
+  ],
+  "bra": [
+   "Skiduthyrning, skidskola och liftkort finns både vid huvudparkeringen och i Högfjällshotellet.",
+   "Kontrollera villkoren för familjeerbjudandet när du bokar.",
+   "Vädret nära fjällkammen kan slå om snabbt."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "According to the hotel, children up to six stay and eat free and get free winter lift passes."
+   ],
+   [
+    "Queue avoiders",
+    "The resort highlights skiing without queues."
+   ],
+   [
+    "Cross-country skiers",
+    "Mile after mile of groomed trails."
+   ],
+   [
+    "Hotel guests",
+    "Restaurants, pool and gym under one roof."
+   ]
+  ],
+  "text": [
+   "Storlien is in western Jämtland near the Norwegian border and calls itself Sweden's oldest ski area.",
+   "There are slopes for beginners and experienced skiers, one large snow park and one for children, plus plenty of cross-country trails."
+  ],
+  "bra": [
+   "Ski rental, ski school and lift passes are available both at the main car park and in the mountain hotel.",
+   "Check the terms of the family offer when you book.",
+   "Weather near the mountain ridge can change quickly."
+  ]
+ }
+}

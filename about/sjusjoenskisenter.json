@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Ett eget barnområde som är gratis för alla."
+   ],
+   [
+    "Längdåkare",
+    "Milvis med spår, Birkebeinerleden i närheten och tidig snö."
+   ],
+   [
+    "Nybörjare",
+    "Skidskola från 5 år i alpint, snowboard och längd."
+   ],
+   [
+    "Stuggäster",
+    "Hyr stuga eller lägenhet bland längdspåren."
+   ]
+  ],
+  "text": [
+   "Sjusjøen Skisenter ligger i Natrudstilen, 20 km öster om Lillehammer och ungefär 5 km före Sjusjøens centrum.",
+   "Vintrarna här är normalt långa och snörika. En stolslift tar dig till toppen med fin utsikt, barnbacke och det lilla kaféet Brannhytta."
+  ],
+  "sasong": "Skidcentret öppnar enligt orten igen 19 december och har sedan öppet varje dag säsongen ut.",
+  "bra": [
+   "Brannhytta har öppet på helger och under jul-, vinter- och påsklov.",
+   "Du kan hyra utrustning för alpint, snowboard och längd, och även pulka.",
+   "Längdspår prepareras enligt orten redan från 1 november."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "A children's area of its own that is free for everyone."
+   ],
+   [
+    "Cross-country skiers",
+    "Miles of trails, the Birkebeiner route nearby and early snow."
+   ],
+   [
+    "Beginners",
+    "Ski school from age 5 in alpine, snowboard and cross-country."
+   ],
+   [
+    "Cabin guests",
+    "Rent a cabin or flat among the cross-country trails."
+   ]
+  ],
+  "text": [
+   "Sjusjøen Skisenter is at Natrudstilen, 20 km east of Lillehammer and about 5 km before the centre of Sjusjøen.",
+   "Winters here are normally long and snowy. A chairlift takes you to the top with fine views, a children's slope and the little Brannhytta café."
+  ],
+  "sasong": "According to the resort, the ski centre reopens on 19 December and is then open every day for the rest of the season.",
+  "bra": [
+   "Brannhytta is open on weekends and during the Christmas, winter and Easter breaks.",
+   "You can rent gear for alpine, snowboard and cross-country, and sleds too.",
+   "According to the resort, cross-country trails are groomed from 1 November."
+  ]
+ }
+}

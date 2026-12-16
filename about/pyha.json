@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Trygga nybörjarområden, skidskola och snälla backar."
+   ],
+   [
+    "Friåkare",
+    "Kända friåkningsområden med natursnö."
+   ],
+   [
+    "Den som vill slippa trängsel",
+    "Lugna backar utan stress."
+   ],
+   [
+    "Naturälskare",
+    "Pyhä-Luosto nationalpark precis intill."
+   ]
+  ],
+  "text": [
+   "Pyhä ligger i finska Lappland, knappt två timmar från Rovaniemi, intill Pyhä-Luosto nationalpark.",
+   "Här finns allt från lätta skogsnedfarter till krävande friåkning, och anläggningen drivs enligt orten helt med förnybar energi."
+  ],
+  "sasong": "Säsongen går enligt orten från slutet av november till början av maj.",
+  "bra": [
+   "Bussar går från Rovaniemi, även från flygplatsen.",
+   "Efter stängning blir nedre delen av en familjebacke en belyst pulkabacke.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "Safe beginner areas, ski school and gentle slopes."
+   ],
+   [
+    "Freeriders",
+    "Well-known freeride areas with natural snow."
+   ],
+   [
+    "Crowd avoiders",
+    "Quiet, stress-free slopes."
+   ],
+   [
+    "Nature lovers",
+    "Pyhä-Luosto National Park right next door."
+   ]
+  ],
+  "text": [
+   "Pyhä is in Finnish Lapland, just under two hours from Rovaniemi, beside Pyhä-Luosto National Park.",
+   "The skiing ranges from easy forest runs to demanding freeride, and according to the resort it runs entirely on renewable energy."
+  ],
+  "sasong": "According to the resort, the season runs from late November to early May.",
+  "bra": [
+   "Buses run from Rovaniemi, including the airport.",
+   "After closing, the lower part of one family slope becomes a floodlit sledding hill.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}
