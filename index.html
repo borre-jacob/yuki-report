@@ -906,6 +906,10 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .dtop .favbtn,.dhead .dirbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.38);color:#fff}
 .dtop .favbtn .s{color:#ffd66b}
 .dtop .favbtn[aria-pressed="true"]{background:rgba(255,214,107,.22);border-color:#ffd66b}
+.dtopr{display:flex;flex-wrap:wrap;gap:8px}
+.maphead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.favbtn .q{display:inline-block;width:15px;height:15px;border:1.5px solid currentColor;border-radius:50%;font:700 10px/12px var(--body);text-align:center;vertical-align:1px}
+#dview:not([data-tab="karta"]) #mapguidebtn{display:none}
 .jumps a{background:var(--pill);border:0;color:var(--muted);border-radius:999px;font-weight:600;padding:9px 18px}
 .jumps a:hover{color:var(--ink)}
 .jumps a[aria-selected="true"]{background:var(--snow);color:#fff}
@@ -2522,7 +2526,7 @@ function renderOverview(){
     fillOverview(true);
   });
   fillOverview();
-  tourAuto("start");
+  tourAuto();
   requestAnimationFrame(fitSky);
 }
 // ---------- Search / region field ----------
@@ -2919,7 +2923,7 @@ async function renderDetail(id){
   const tab0 = tabOfUrl();
   app.innerHTML = `
     <div id="dview" data-tab="${tab0}">
-      <div class="dtop"><button class="back" id="back">${T("← Alla orter", "← All resorts")}</button><button type="button" class="favbtn" id="favbtn" aria-pressed="${favs.has(r.id)}"></button></div>
+      <div class="dtop"><button class="back" id="back">${T("← Alla orter", "← All resorts")}</button><div class="dtopr"><button type="button" class="favbtn" id="favbtn" aria-pressed="${favs.has(r.id)}"></button><button type="button" class="favbtn" id="guidebtn"><span class="q" aria-hidden="true">?</span> ${T("Rundtur", "Tour")}</button></div></div>
       <div class="dhead">
         <span class="label">${esc(r.region)}${r.area !== "japan" ? ", " + esc(cname(r.country)) : ""}${isTour(r) ? ` · ${T("topptur", "ski touring")} · ${T("start", "start")} ${uH(r.base)}` : ""}</span>
         <h2>${esc(r.name)}<span class="jp">${esc(r.jp)}</span></h2>
@@ -2955,7 +2959,7 @@ async function renderDetail(id){
       <div class="panel" id="cams" hidden></div>
       <div class="panel" id="karta">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <h3>${T("Karta", "Map")}</h3>
+          <div class="maphead"><h3>${T("Karta", "Map")}</h3><button type="button" class="favbtn" id="mapguidebtn"><span class="q" aria-hidden="true">?</span> ${T("Så funkar kartan", "How the map works")}</button></div>
           <div class="chips" id="chips">
             <button class="chip" id="chip-lift" aria-pressed="${liftOn}" style="--c:var(--lift)"><i></i>${T("Liftar", "Lifts")} <span class="num" id="cnt-lift"></span></button>
             ${poiTypesFor(r).map(([k,t]) => `<button class="chip" data-k="${k}" aria-pressed="${poiOn[k]}" style="--c:var(${t.c})"><i></i>${t.label} <span class="num" id="cnt-${k}"></span></button>`).join("")}
@@ -2985,7 +2989,8 @@ async function renderDetail(id){
     b.innerHTML = on ? `<span class="s">★</span> ${T("Favorit", "Favourite")}` : `<span class="s">☆</span> ${T("Spara som favorit", "Save as favourite")}`; };
   $("#favbtn").onclick = () => { toggleFav(r.id); showFav(); };
   showFav();
-  tourAuto("resort");
+  $("#guidebtn").onclick = () => tourStart("resort");
+  $("#mapguidebtn").onclick = () => tourStart("map");
   FC_TABS.forEach(([k]) => $("#ft-" + k).onclick = () => { store.set("yr-fctab", k); showFcTab(k); });
   showFcTab(FC_TABS.some(([k]) => k === store.get("yr-fctab")) ? store.get("yr-fctab") : "days");
   $("#chip-lift").onclick = e => {
@@ -6110,7 +6115,6 @@ function setTab(t, push = true){
   const rr = RESORTS.find(x => x.id === curId());
   if (rr) document.title = resortTitle(rr, t);
   if (t === "karta" || t === "ov") mapShow();
-  if (t === "karta" && was !== "karta") tourAutoMap();
   if (was !== t){
     // The page starts under the tab bar, not wherever the last one was scrolled to
     const top = $(".dhead").getBoundingClientRect().bottom + scrollY + 6;
@@ -6652,8 +6656,9 @@ function myPos(on){
 
 // ---------- Tour ----------
 // A short guided tour: on the start page it explains areas, sorting, search, list, map and menu; on a resort page the
-// forecast, avalanche panel, map and the members' tools. New visitors are offered it once per page (yr-tour remembers
-// what was shown); anyone can take it again from the menu. Steps whose element is missing or hidden are skipped.
+// forecast, avalanche panel, map and the members' tools. Only the welcome on the start page comes up by itself, once
+// (yr-tour remembers it); the resort tour and the map guide are behind a button on the resort page and on the Map tab,
+// and all of them are in the menu. Steps whose element is missing or hidden are skipped.
 const TOURS = {
   start: () => [
     {t: T("Välkommen till Yuki Report", "Welcome to Yuki Report"),
@@ -6682,8 +6687,8 @@ const TOURS = {
      p: T("Den officiella lavinprognosen där den finns, och vad vädret säger om snötäcket.", "The official avalanche forecast where there is one, and what the weather says about the snowpack.")},
     {el: "#cams", tab: "cams", t: T("Webbcam", "Webcam"), p: T("Webbkameror vid orten.", "Webcams at the resort.")},
     {el: "#karta", tab: "karta", t: T("Kartan", "The map"),
-     p: T("Liftar, parkering och mer. Slå av och på med knapparna, och tryck på en plats för vägbeskrivning. Första gången du öppnar kartan visas en kartguide, och den finns alltid i menyn.",
-          "Lifts, parking and more. Turn them on and off with the buttons, and tap a place for directions. The first time you open the map a map guide appears, and it is always in the menu.")},
+     p: T("Liftar, parkering och mer. Slå av och på med knapparna, och tryck på en plats för vägbeskrivning. Knappen ”Så funkar kartan” ovanför kartan visar hur vyerna och planeringen fungerar.",
+          "Lifts, parking and more. Turn them on and off with the buttons, and tap a place for directions. The “How the map works” button above the map explains the views and the planning.")},
     {el: "#mypin", tab: "karta", t: T("Toppturer och offpiståk", "Ski tours and off-piste lines"),
      p: T("Som medlem planerar, spelar in eller laddar du upp toppturer (grön streckad) och offpiståk från liftarna (lila), och delar dem med andra.",
           "As a member you plan, record or upload ski tours (dashed green) and off-piste lines from the lifts (purple), and share them with others.")},
@@ -6723,19 +6728,11 @@ const TOURS = {
   ],
 };
 let tour = null;
-function tourAuto(which){
+function tourAuto(){
   const seen = store.get("yr-tour") || {};
-  if (!TOUR_NEW || seen[which] || (which === "resort" && !seen.start)) return;
-  store.set("yr-tour", {...seen, [which]: 1});
-  setTimeout(() => { if ((which === "resort") === !!curId()) tourStart(which); }, which === "resort" ? 1800 : 900);
-}
-// The map guide comes up once, the first time the Map page of a resort is opened (never in the middle of another tour, nor
-// before a new visitor has had the resort tour); after that it is in the menu
-function tourAutoMap(){
-  const seen = store.get("yr-tour") || {};
-  if (seen.map || tour || (TOUR_NEW && !seen.resort)) return;
-  store.set("yr-tour", {...seen, map: 1});
-  setTimeout(() => { if (!tour && !bigBox && curId() && $("#dview")?.dataset.tab === "karta") tourStart("map"); }, 900);
+  if (!TOUR_NEW || seen.start) return;
+  store.set("yr-tour", {...seen, start: 1});
+  setTimeout(() => { if (!curId()) tourStart("start"); }, 900);
 }
 function tourStart(which){
   tourEnd();
