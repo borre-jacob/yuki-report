@@ -581,10 +581,8 @@ details.how .hint{margin-top:6px}
 .snowpin{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font:600 10px var(--mono);border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .snowpin.group{position:relative;outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 .snowpin{position:relative}
-.snowpin .alv{position:absolute;left:-6px;bottom:-6px}
 .alv{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 3px;border-radius:4px;
   font:600 10px var(--mono);vertical-align:2px;margin-left:6px;box-shadow:0 0 0 1.5px var(--surface)}
-.snowpin .alv{margin:0}
 .legend .alv{margin:0 0 0 3px;min-width:14px;height:14px;font-size:9px;box-shadow:none}
 .snowpin.group small{position:absolute;right:-7px;top:-7px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--ink);color:var(--bg);font:600 9px/15px var(--mono);text-align:center}
 .ramp{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:3px;font:11px var(--body);box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -2528,8 +2526,7 @@ function renderOverview(){
     iconCreateFunction: c => {
       const kids = c.getAllChildMarkers(), vals = kids.map(m => m.options.snow).filter(v => v != null);
       const v = vals.length ? Math.max(...vals) : null;
-      const lv = Math.max(0, ...kids.map(m => m.options.aval || 0));
-      return snowIcon(v, maxPinVal, `<small>${kids.length}</small>`, "group", lv);
+      return snowIcon(v, maxPinVal, `<small>${kids.length}</small>`, "group");
     },
   }).addTo(overviewMap);
   selLayer = L.layerGroup().addTo(overviewMap);
@@ -2763,7 +2760,7 @@ function fillOverview(listOnly = false, keepView = false){
   markerLayer.addLayers(rows.map(({r, o}) => {
     const v = o[key];
     const lv = state.avalLv[r.id];
-    return L.marker([r.lat, r.lon], {icon: snowIcon(v, maxPinVal, "", isTour(r) ? "tour" : "", lv), title: r.name, snow: v, aval: lv})
+    return L.marker([r.lat, r.lon], {icon: snowIcon(v, maxPinVal, "", isTour(r) ? "tour" : ""), title: r.name, snow: v})
       .bindTooltip(`<b>${esc(r.name)}</b><br>${uSnow(v)}${lv ? `<br>${T("Lavinfara", "Avalanche danger")} ${lv} – ${DANGER[lv].n.toLowerCase()}` : ""}`, {direction:"top"})
       .on("click", () => go(r.id));
   }));
@@ -2821,12 +2818,12 @@ function avalLevel(r, d){
 const alvBadge = lv => lv ? `<span class="alv" style="background:${DANGER[lv].c};color:${DANGER[lv].ink}" title="${T("Lavinfara idag", "Avalanche danger today")}: ${lv} – ${DANGER[lv].n.toLowerCase()}">${lv}</span>` : "";
 
 let maxPinVal = 1;
-function snowIcon(v, maxVal, extra = "", cls = "", lv = 0){
+function snowIcon(v, maxVal, extra = "", cls = ""){
   // v null = no forecast: small neutral pin with a dash
   const size = v == null ? 18 : 18 + Math.round(Math.sqrt(v / maxVal) * 14);
   const {bg, ink} = v == null ? {bg: "var(--line)", ink: "var(--muted)"} : rampColor(SNOW_RAMP[state.mode], v);
   return L.divIcon({className:"", iconSize:[size,size],
-    html:`<div class="snowpin ${cls}" style="width:${size}px;height:${size}px;background:${bg};color:${ink}">${v == null ? "–" : Math.round(IN ? v / 2.54 : v)}${extra}${lv ? alvBadge(lv) : ""}</div>`});
+    html:`<div class="snowpin ${cls}" style="width:${size}px;height:${size}px;background:${bg};color:${ink}">${v == null ? "–" : Math.round(IN ? v / 2.54 : v)}${extra}</div>`});
 }
 
 // Colour scale for the overview pins: pale for a dusting, deep for a dump.
@@ -2892,7 +2889,7 @@ function drawSelection(){
   if (!r || r.area !== state.area) return;
   const o = state.overview?.[r.id], v = o ? o[state.mode === "past" ? "past72" : "next72"] : null;
   L.circleMarker([r.lat, r.lon], {radius: 27, color: css("--future"), weight: 6, fill: false, interactive: false, className: "selring"}).addTo(selLayer);
-  L.marker([r.lat, r.lon], {icon: snowIcon(v, maxPinVal, "", isTour(r) ? "tour" : "", state.avalLv[r.id]), zIndexOffset: 1000, title: r.name})
+  L.marker([r.lat, r.lon], {icon: snowIcon(v, maxPinVal, "", isTour(r) ? "tour" : ""), zIndexOffset: 1000, title: r.name})
     .bindTooltip(`<b>${esc(r.name)}</b>${v != null ? `<br>${uSnow(v)}` : ""}`, {direction: "top"}).on("click", () => go(r.id)).addTo(selLayer);
 }
 
