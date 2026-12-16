@@ -10,6 +10,7 @@
 //   RESEND_API_KEY       secret, a Resend key that may only send
 //   WORKER_URL           text, this worker's own address (for the link that turns the alert off)
 //   TEST_EMAIL           text, optional: only this address is mailed, at any hour. Remove it to start for real.
+//   REMINDER_TO          text, optional: the owner's address, mailed once on REMIND_ON about the timer's GitHub token
 
 const SITE = "https://yukireport.com";
 const SUPABASE = "https://whdxwcmwslqhuzvjxbth.supabase.co";
@@ -18,6 +19,7 @@ const HOURS = [7, 8];        // the member's local hours in which the mail may g
 const MAX_PER_RUN = 80;      // Resend's free plan: 100 mails a day, shared with the login mails
 const MAX_AGE_H = 30;        // a powder list older than this is not sent
 const PER_AREA = 5;          // resorts listed for each chosen area
+const REMIND_ON = "2027-12-09";   // a week before the GitHub token of tools/timer/ (made 2026-12-16 for a year) goes out
 const AREAS = {japan: ["Japan", "Japan"], scandinavia: ["Skandinavien", "Scandinavia"], alps: ["Alperna", "The Alps"], namerica: ["Nordamerika", "North America"]};
 
 async function db(env, path, options = {}){
@@ -138,6 +140,29 @@ ${first ? `<p style="background:#fff4e5;padding:10px 12px;border-radius:8px">${e
     headers: {"List-Unsubscribe": `<${offLink}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}};
 }
 
+// The one mail to the owner about renewing the timer's GitHub token, or null on every other day and hour
+export function reminder(env, now = new Date()){
+  const to = (env.REMINDER_TO || "").trim(), {date, hour} = localNow("Europe/Stockholm", now);
+  if (!to || date !== REMIND_ON || !HOURS.includes(hour)) return null;
+  const text = ["Hej!", "",
+    "GitHub-nyckeln som timern yuki-timer använder går ut om ungefär en vecka. Förnya den innan dess, annars uppdateras snö- och lavindatan mer sällan.", "",
+    "1. Öppna https://github.com/settings/personal-access-tokens, välj yuki-timer och skapa en ny nyckel (Regenerate token), ett år framåt. Kopiera den.",
+    "2. Öppna https://dash.cloudflare.com, välj Workers & Pages, yuki-timer, Settings, Variables and Secrets. Byt värdet på GITHUB_TOKEN mot den nya nyckeln och tryck Deploy.", "",
+    "Mejlet skickas bara den här gången. Vill du bli påmind nästa år också, ändra datumet REMIND_ON i tools/alerts/worker.js."].join("\n");
+  return {from: FROM, to: [to], subject: "Förnya GitHub-nyckeln för Yuki Reports timer", text};
+}
+
+async function remind(env){
+  const msg = reminder(env);
+  if (!msg) return;
+  // Asked every quarter of an hour of those two hours: Resend sends one mail per idempotency key and day
+  const res = await fetch("https://api.resend.com/emails", {method: "POST",
+    headers: {Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `timer-token-${REMIND_ON}`},
+    body: JSON.stringify(msg)});
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  console.log("token reminder sent");
+}
+
 async function run(env){
   const res = await fetch(`${SITE}/data/powder.json`, {headers: {"Cache-Control": "no-cache"}});
   if (!res.ok) throw new Error(`powder.json ${res.status}`);
@@ -188,7 +213,11 @@ const page = (title, body, status = 200) => new Response(`<!doctype html><meta c
   {status, headers: {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}});
 
 export default {
-  async scheduled(event, env){ await run(env); },
+  async scheduled(event, env){
+    // Neither job may stop the other
+    await remind(env).catch(e => console.log(`token reminder failed: ${e.message}`));
+    await run(env);
+  },
   // The unsubscribe link: a page with a button (mail scanners open links, so opening it changes nothing), and the
   // button, or a mail program's own "unsubscribe", posts to the same address
   async fetch(req, env){

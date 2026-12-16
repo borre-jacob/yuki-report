@@ -35,6 +35,7 @@ Workern → **Settings** → **Variables and Secrets** → **Add**:
 | `RESEND_API_KEY` | Secret | nyckeln från steg 2 |
 | `WORKER_URL` | Text | workerns adress från steg 3 |
 | `TEST_EMAIL` | Text | din egen e-postadress (bara under testet) |
+| `REMINDER_TO` | Text | din e-postadress, för påminnelsen om timerns GitHub-nyckel |
 
 Supabases hemliga nyckel ger full åtkomst till databasen. Lägg den bara här.
 
@@ -56,4 +57,6 @@ Ta bort variabeln `TEST_EMAIL`. Därefter går mejlen till alla som har slagit p
 - Resends gratisnivå är 100 mejl om dagen och 3 000 i månaden, och inloggningsmejlen räknas in.
 - `data/powder.json` finns först efter att GitHub har publicerat sidan med den här ändringen. Håll prognostimern
   igång (`tools/timer/`), annars kan mejlen bygga på gamla prognoser. En lista äldre än 30 timmar skickas inte.
+- Samma worker mejlar `REMINDER_TO` en gång, den 9 december 2027, om att förnya timerns GitHub-nyckel. Datumet står som
+  `REMIND_ON` i `worker.js`.
 - Stänga av allt: ta bort cron-triggern.
