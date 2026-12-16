@@ -1,0 +1,52 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Resenärer utan bil",
+    "Himos skidbuss går från Helsingfors, Vanda och Lahtis."
+   ],
+   [
+    "Den som vill ha variation",
+    "Enligt orten södra och mellersta Finlands största och mest varierade backar."
+   ],
+   [
+    "Nybörjare",
+    "Nybörjarkurser och privatlektioner i skidskolan."
+   ]
+  ],
+  "text": [
+   "Himos ligger i Mellersta Finland, ungefär två timmar eller lite mer från landets största städer.",
+   "Orten lyfter fram att backarna hör till de största och snösäkraste i södra och mellersta Finland."
+  ],
+  "bra": [
+   "Snötillverkningen börjar i västbackarna och går sedan vidare mot nordbackarna, så allt öppnar inte samtidigt.",
+   "Säsongsstarten beror på vädret.",
+   "Kolla backläget innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Car-free visitors",
+    "The Himos ski bus runs from Helsinki, Vantaa and Lahti."
+   ],
+   [
+    "Variety seekers",
+    "According to the resort, the largest and most varied slopes in southern and central Finland."
+   ],
+   [
+    "Beginners",
+    "Beginner courses and private lessons at the ski school."
+   ]
+  ],
+  "text": [
+   "Himos is in Central Finland, about two hours or a little more from the country's largest cities.",
+   "The resort highlights that its slopes are among the biggest and most snow-sure in southern and central Finland."
+  ],
+  "bra": [
+   "Snowmaking starts on the western slopes and moves on to the northern ones, so not everything opens at once.",
+   "The season start depends on the weather.",
+   "Check slope status before you go."
+  ]
+ }
+}
