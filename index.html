@@ -6187,11 +6187,11 @@ document.addEventListener("click", e => {
   if (b) selectPoi(+b.closest(".poi").dataset.n, true);
 });
 
-// ---------- The pages of a resort: Översikt, Väder, Lavin, Webbcam, Karta, Om orten ----------
+// ---------- The pages of a resort: Översikt, Väder, Lavin, Webbcam, Karta, Guide ----------
 // One page at a time in the same address (#vader, #lavin, #kameror, #karta; the overview has no hash), so the back button
 // steps between them. All parts are built at once; the others are hidden with CSS (see #dview[data-tab]).
 const DTABS = [["ov", "", "Översikt", "Overview"], ["vader", "vader", "Väder", "Weather"], ["lavin", "lavin", "Lavin", "Avalanche"],
-  ["karta", "karta", "Karta", "Map"], ["om", "", "Om orten", "About"], ["cams", "kameror", "Webbcam", "Webcam"]];
+  ["karta", "karta", "Karta", "Map"], ["om", "", "Guide", "Guide"], ["cams", "kameror", "Webbcam", "Webcam"]];
 const tabOfHash = () => (DTABS.find(t => t[1] && t[1] === location.hash.slice(1)) || ["ov"])[0];
 // Om orten is a page of its own, /sv/<id>/om/, so search engines can index it; the other pages keep their #hash
 const tabOfUrl = () => curId() && /\/om\/?$/.test(location.pathname) ? "om" : tabOfHash();
