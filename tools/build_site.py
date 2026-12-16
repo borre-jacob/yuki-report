@@ -131,13 +131,8 @@ osm_lifts = load_json("data", "osm", "lifts.json")
 MONTHS = {"sv": "januari februari mars april maj juni juli augusti september oktober november december".split(),
           "en": "January February March April May June July August September October November December".split()}
 WEEKDAYS = {"sv": "mån tis ons tor fre lör sön".split(), "en": "Mon Tue Wed Thu Fri Sat Sun".split()}
-# (OSM aerialway types, Swedish one and many, English one and many) — the same groups as LIFT_GROUPS in index.html
-LIFT_GROUPS = [
-    (("gondola", "cable_car", "mixed_lift"), ("gondol eller kabinbana", "gondoler och kabinbanor"), ("gondola or cable car", "gondolas and cable cars")),
-    (("chair_lift",), ("stollift", "stolliftar"), ("chairlift", "chairlifts")),
-    (("t-bar", "j-bar", "platter", "drag_lift", "rope_tow"), ("släplift", "släpliftar"), ("drag lift", "drag lifts")),
-    (("magic_carpet",), ("rullband", "rullband"), ("magic carpet", "magic carpets")),
-]
+# The OSM aerialway types that count as a lift: the same as LIFT_TYPES in index.html
+LIFT_TYPES = ("gondola", "cable_car", "mixed_lift", "chair_lift", "t-bar", "j-bar", "platter", "drag_lift", "rope_tow", "magic_carpet")
 
 
 def day_text(d, lang, year=False):
@@ -156,37 +151,26 @@ def listed(parts, lang):
 
 
 def lift_facts(r):
-    """How many lifts (and pistes) the resort has. Fnugg's own totals go first in Norway; the split by type is from
-    OpenStreetMap and is left out when its total is more than 20 % off the resort's own."""
+    """How many lifts (and pistes) the resort has: Fnugg's own totals in Norway, else OpenStreetMap's."""
     if r.get("kind") == "tour":
         return None
-    rows = osm_lifts.get(r["id"], [])
-    groups = [sum(1 for x in rows if x[0] in types) for types, _, _ in LIFT_GROUPS]
     d = fnugg.get(r["id"]) or {}
     official, pistes = d.get("count") or 0, (d.get("slopes") or [0, 0])[1]
-    total = official or sum(groups)
+    total = official or sum(1 for x in osm_lifts.get(r["id"], []) if x[0] in LIFT_TYPES)
     if not total:
         return None
-    if official and abs(sum(groups) - official) > 0.2 * official:
-        groups = None
-    return {"total": total, "groups": groups if groups and any(groups) else None, "official": bool(official), "pistes": pistes}
+    return {"total": total, "official": bool(official), "pistes": pistes}
 
 
 def lift_sentences(r, lang):
     lf = lift_facts(r)
     if not lf:
         return []
-    split = ""
-    if lf["groups"]:
-        split = listed([f"{n} {(sv if lang == 'sv' else en)[n > 1]}" for n, (_, sv, en) in zip(lf["groups"], LIFT_GROUPS) if n], lang)
     if lf["official"]:
-        out_ = [T(lang, f"{r['name']} har {lf['total']} liftar" + (f" och {lf['pistes']} nedfarter" if lf["pistes"] else "") + " (enligt fnugg.no).",
+        return [T(lang, f"{r['name']} har {lf['total']} liftar" + (f" och {lf['pistes']} nedfarter" if lf["pistes"] else "") + " (enligt fnugg.no).",
                   f"{r['name']} has {lf['total']} lifts" + (f" and {lf['pistes']} pistes" if lf["pistes"] else "") + " (from fnugg.no).")]
-        if split:
-            out_.append(T(lang, f"Lifttyper enligt OpenStreetMap: {split}.", f"Lift types from OpenStreetMap: {split}."))
-        return out_
-    return [T(lang, f"I området finns {lf['total']} {'liftar' if lf['total'] > 1 else 'lift'} enligt OpenStreetMap: {split}.",
-              f"OpenStreetMap lists {lf['total']} {'lifts' if lf['total'] > 1 else 'lift'} in the area: {split}.")]
+    return [T(lang, f"I området finns {lf['total']} {'liftar' if lf['total'] > 1 else 'lift'} enligt OpenStreetMap.",
+              f"OpenStreetMap lists {lf['total']} {'lifts' if lf['total'] > 1 else 'lift'} in the area.")]
 
 
 def hours_text(hours, lang):
