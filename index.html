@@ -877,6 +877,10 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .seg.area button[aria-pressed="true"]{background:#fff;color:#071d38;border-color:#fff;font-weight:600}
 @media (max-width:520px){ .seg.area{display:grid;grid-template-columns:1fr 1fr;align-self:stretch} }   /* four areas: two and two */
 
+.hero .powderlink{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:4px 0;color:#d6e6f8;font:500 13.5px var(--body);cursor:pointer}
+.hero .powderlink span{text-decoration:underline;text-underline-offset:3px}
+.powderlink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
 /* Lista och karta */
 .seg,.ftabs{background:var(--pill);border:0;border-radius:999px}
 .seg button[aria-pressed="true"],.seg button.past[aria-pressed="true"],.seg button.fut[aria-pressed="true"],.ftabs button[aria-selected="true"]{background:var(--sel-bg);color:var(--sel-ink);box-shadow:0 1px 3px rgba(13,27,46,.16)}
@@ -1019,12 +1023,12 @@ header.top .acctbtn{border-width:1px;font-weight:700}
   .status{flex:1 0 100%;gap:8px;margin-right:-54px}
   header.top.member .status{margin-right:-108px}
   .status .updated{margin-right:auto}
-  .hero{gap:10px;padding:4px 0 34px}
+  .hero{gap:10px;padding:4px 0 14px}
   .hero-h{font-size:clamp(22px,6.6vw,30px);max-width:none}
   .hero .qbox input{padding-top:12px;padding-bottom:12px}
   .seg.area{display:flex;flex-wrap:wrap;gap:6px;align-self:stretch}
   .seg.area button{flex:1 1 auto;padding:7px 4px;font-size:13px}
-  .hero .peak{height:52px}
+  .hero .peak{height:52px}.hero .powderlink{font-size:13px}
   .controls{display:contents}
   .controls .seg{display:flex}
   .controls .seg button{flex:1 1 0;padding:7px 6px;font-size:13px;white-space:nowrap}
@@ -2482,6 +2486,7 @@ function renderOverview(){
       <div class="seg area" role="group" aria-label="${T("Område", "Area")}">
         ${Object.entries(AREAS).map(([k, a]) => `<button data-area="${k}" aria-pressed="${state.area===k}">${a.name}</button>`).join("")}
       </div>
+        <button type="button" class="powderlink" id="powderlink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9M10 20a2 2 0 0 0 4 0"/></svg><span>${T("Få mejl när puder väntas", "E-mail me when powder is expected")}</span></button>
       </div>
       <div class="controls">
         <div class="seg" role="group" aria-label="${T("Sortera på", "Sort by")}">
@@ -2505,6 +2510,7 @@ function renderOverview(){
     </div>`;
   $("#m-past").onclick = () => setMode("past");
   $("#m-fut").onclick = () => setMode("fut");
+  $("#powderlink").onclick = openPowder;
   $(".legmore").onclick = e => e.currentTarget.setAttribute("aria-expanded", e.currentTarget.parentElement.classList.toggle("open"));
   setupSearch();
   document.querySelectorAll("[data-area]").forEach(b => b.onclick = () => setArea(b.dataset.area));
@@ -4843,6 +4849,7 @@ async function powderOpt(){
   if (row?.min_cm) min.value = row.min_cm;
   areas.forEach(a => a.checked = !!row?.areas?.includes(a.value));
   hint();
+  if (wantPowder){ wantPowder = false; box.scrollIntoView({block: "center"}); input.focus({preventScroll: true}); }
   // (the mail follows the language and time zone the member uses now)
   if (row && (row.lang !== mine().lang || row.tz !== mine().tz)) await c.from("powder_alerts").upsert(mine());
   input.onchange = async () => {
@@ -4894,6 +4901,14 @@ function resortOptions(){
   const fav = RESORTS.filter(r => favs.has(r.id)).sort(byName);
   return (fav.length ? `<optgroup label="${T("Favoriter", "Favourites")}">${fav.map(opt).join("")}</optgroup>` : "")
     + `<optgroup label="${T("Alla orter", "All resorts")}">${RESORTS.filter(r => !favs.has(r.id)).sort(byName).map(opt).join("")}</optgroup>`;
+}
+// The start page's way to the powder alert: the settings, at its box (after logging in if need be)
+let wantPowder = false;
+function openPowder(){
+  wantPowder = true;
+  $("#maptourbtn").hidden = !curId();
+  if (!sbUser) return askLogin("powder");
+  buildMenu(); renderAcct(); menu.showModal();
 }
 // Opens the menu at the login form, with a line on what logging in gives for what the visitor just tried
 let acctWhy = "";
@@ -4956,11 +4971,12 @@ function renderAcct(){
   box.classList.remove("slim"); $("#plan").hidden = true; $("#acctfoot").innerHTML = "";
   const why = {fav: T("Logga in för att spara favoriter.", "Log in to save favourites."),
                "3d": T("Logga in för att öppna 3D-vyn.", "Log in to open the 3D view."),
-               map: T("Logga in för att sätta nålar och spela in toppturer och offpiståk.", "Log in to drop pins and record ski tours and off-piste lines.")}[acctWhy] || "";
+               map: T("Logga in för att sätta nålar och spela in toppturer och offpiståk.", "Log in to drop pins and record ski tours and off-piste lines."),
+               powder: T("Logga in för att slå på puderlarmet.", "Log in to turn on the powder alert.")}[acctWhy] || "";
   acctWhy = "";
   box.innerHTML = `<h3 id="acct-t">${T("Logga in", "Log in")}</h3>
-    <p>${why ? `<b>${why}</b> ` : ""}${T("Som medlem sparar du favoriter på alla dina enheter, sätter nålar där du börjar en tur, spelar in dina toppturer och offpiståk med telefonens GPS och ser det andra medlemmar har delat. Gratis, utan lösenord.",
-           "As a member you keep favourites on all your devices, drop pins where you start a tour, record your ski tours and off-piste lines with the phone's GPS and see what other members have shared. Free, no password.")}</p>
+    <p>${why ? `<b>${why}</b> ` : ""}${T("Som medlem får du mejl när puder väntas (puderlarm), sparar favoriter på alla dina enheter, sätter nålar där du börjar en tur, spelar in dina toppturer och offpiståk med telefonens GPS och ser det andra medlemmar har delat. Gratis, utan lösenord.",
+           "As a member you get an e-mail when powder is expected (the powder alert), keep favourites on all your devices, drop pins where you start a tour, record your ski tours and off-piste lines with the phone's GPS and see what other members have shared. Free, no password.")}</p>
     ${otpMail ? `<form class="acctform" id="otpform"><input type="text" id="otpcode" required inputmode="numeric" autocomplete="one-time-code" maxlength="40"
         placeholder="${T("Koden i mejlet", "The code in the e-mail")}" aria-label="${T("Inloggningskod", "Login code")}">
       <button type="submit">${T("Logga in", "Log in")}</button></form>
@@ -6835,6 +6851,7 @@ $("#brand").addEventListener("click", e => {
 });
 $("#menuclose").onclick = () => menu.close();
 menu.addEventListener("click", e => { if (e.target === menu) menu.close(); });   // a tap on the dimmed backdrop
+menu.addEventListener("close", () => { wantPowder = false; });
 
 $("#refresh").onclick = async e => {
   const btn = e.currentTarget;
