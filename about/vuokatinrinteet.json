@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Barnens egen snövärld Lumimaailma, med mycket att upptäcka."
+   ],
+   [
+    "Parkåkare",
+    "Snowpark och freestylepark."
+   ],
+   [
+    "Flygresenärer",
+    "Flyg till Kajaani, 40 km bort, cirka 1 timme och 20 minuter från Helsingfors."
+   ],
+   [
+    "Nybörjare",
+    "Skidskola för alla åldrar."
+   ]
+  ],
+  "text": [
+   "Vuokatinrinteet ligger i Sotkamo i Kajanaland och är en familjeanläggning med vidsträckt utsikt över kullarna runt omkring.",
+   "Biljettförsäljning, uthyrning, skidservice och restauranger ligger alla intill backarna."
+  ],
+  "sasong": "Säsongen 2026/27 startade enligt orten den 12 december.",
+  "bra": [
+   "Lokalbussen SotKatti trafikerar Sotkamo och Vuokatti.",
+   "Snötillverkningen gör att olika backar öppnar vid olika tidpunkter.",
+   "Bussen från Kajaani stannar längs huvudvägarna, inte vid boendet."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "The children's own snow world, Lumimaailma, with plenty to explore."
+   ],
+   [
+    "Park riders",
+    "A snow park and a freestyle park."
+   ],
+   [
+    "Flyers",
+    "Fly to Kajaani, 40 km away, about 1 hour 20 minutes from Helsinki."
+   ],
+   [
+    "Beginners",
+    "Ski school for all ages."
+   ]
+  ],
+  "text": [
+   "Vuokatinrinteet is in Sotkamo, Kainuu, and is a family ski area with wide views over the surrounding hills.",
+   "Tickets, rental, ski service and restaurants are all right by the slopes."
+  ],
+  "sasong": "According to the resort, the 2026/27 season started on 12 December.",
+  "bra": [
+   "The SotKatti local bus serves Sotkamo and Vuokatti.",
+   "Because of snowmaking, different slopes open at different times.",
+   "The bus from Kajaani stops along the main roads, not at the accommodation."
+  ]
+ }
+}

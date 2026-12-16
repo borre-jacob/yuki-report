@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Trygga områden och lek för barn upp till 13 år på helgerna."
+   ],
+   [
+    "Friåkare",
+    "Lössnöexpressen går dagar med mycket lössnö."
+   ],
+   [
+    "Längdåkare",
+    "Belyst slinga på 5 km som går att använda dygnet runt."
+   ],
+   [
+    "Turåkare",
+    "Ett bra utgångsläge för skidturer."
+   ]
+  ],
+  "text": [
+   "Sogndal Skisenter Hodlekve ligger 15 minuter från Sogndals centrum, mitt i västnorsk natur.",
+   "Terrängen spänner från barnvänliga områden till utmaningar för vana åkare, och efteråt väntar kakao i Dalalåven."
+  ],
+  "sasong": "Helglek för barn från 2 januari till påskdagen.",
+  "bra": [
+   "Skidbuss går på söndagar till och med 8 mars.",
+   "Privat instruktör bokas senast tre dagar i förväg.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "Safe areas and play for children up to 13 on weekends."
+   ],
+   [
+    "Freeriders",
+    "The powder express bus runs on days with lots of fresh snow."
+   ],
+   [
+    "Cross-country skiers",
+    "A floodlit 5 km loop that can be used around the clock."
+   ],
+   [
+    "Ski tourers",
+    "A good starting point for tours."
+   ]
+  ],
+  "text": [
+   "Sogndal Skisenter Hodlekve is 15 minutes from Sogndal town centre, in the middle of western Norwegian nature.",
+   "The terrain ranges from child-friendly areas to challenges for experienced skiers, with cocoa at Dalalåven afterwards."
+  ],
+  "sasong": "Weekend children's activities from 2 January to Easter Sunday.",
+  "bra": [
+   "A ski bus runs on Sundays until 8 March.",
+   "Book a private instructor at least three days ahead.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

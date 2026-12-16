@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Gratis barnområden med lift i Hulderheimen och Ålsheia."
+   ],
+   [
+    "Dagsåkare från Stavanger",
+    "Ungefär en och en halv timme bort."
+   ],
+   [
+    "Den som vill ha variation",
+    "Kallar sig Sydvästnorges största skidområde."
+   ],
+   [
+    "Den som saknar utrustning",
+    "Uthyrning av skidor, snowboard, hjälm och barnsele."
+   ]
+  ],
+  "text": [
+   "Sirdal Fjellpark är en helårsdestination i Sirdal med flera skidområden för hela familjen.",
+   "Det finns matställen på flera håll, från hamburgare i Ålsheia till restaurang i Hulderheimen."
+  ],
+  "bra": [
+   "Säsongen brukar gå från mitten av december till slutet av april.",
+   "Räkna med mycket folk under lov och helger.",
+   "Vintervägen upp kan vara svår vid oväder. Kolla väglaget."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "Free children's areas with tows at Hulderheimen and Ålsheia."
+   ],
+   [
+    "Day skiers from Stavanger",
+    "About an hour and a half away."
+   ],
+   [
+    "Variety seekers",
+    "Calls itself southwest Norway's largest ski area."
+   ],
+   [
+    "Those without gear",
+    "Rental of skis, snowboards, helmets and child harnesses."
+   ]
+  ],
+  "text": [
+   "Sirdal Fjellpark is a year-round destination in Sirdal with several ski areas for the whole family.",
+   "There is food in several places, from burgers at Ålsheia to a restaurant at Hulderheimen."
+  ],
+  "bra": [
+   "The season usually runs from mid-December to late April.",
+   "Expect crowds during holidays and weekends.",
+   "The winter road up can be tricky in bad weather. Check road conditions."
+  ]
+ }
+}

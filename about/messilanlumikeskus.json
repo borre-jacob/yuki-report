@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Barnens egen by Pikkukylä och skidskola."
+   ],
+   [
+    "Helsingforsbor utan bil",
+    "Skidbuss på lördagar från huvudstadsregionen."
+   ],
+   [
+    "Längdåkare",
+    "Spår som går att nå direkt från gårdsplanen."
+   ],
+   [
+    "Den som vill ha allt på ett ställe",
+    "Uthyrning, restauranger och boende på samma kulle."
+   ]
+  ],
+  "text": [
+   "Messilän Lumikeskus ligger i Hollola, ungefär tio minuters bilresa från Lahtis.",
+   "Det är en skidanläggning för hela familjen med varierade backar och mycket samlat på samma plats."
+  ],
+  "sasong": "Säsongsstart enligt orten: 17 december kl. 15.",
+  "bra": [
+   "Parkeringen är gratis.",
+   "Längdspåren går på natursnö, så de beror på vintern.",
+   "Snökameror visar läget i flera backar. Titta innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "The children's own village, Pikkukylä, and a ski school."
+   ],
+   [
+    "Car-free Helsinki locals",
+    "A Saturday ski bus from the capital region."
+   ],
+   [
+    "Cross-country skiers",
+    "Trails reachable straight from the yard."
+   ],
+   [
+    "All-in-one seekers",
+    "Rental, restaurants and lodging on the same hill."
+   ]
+  ],
+  "text": [
+   "Messilä Ski Centre is in Hollola, about ten minutes by car from Lahti.",
+   "It is a ski hill for the whole family with varied slopes and much gathered in one place."
+  ],
+  "sasong": "Season start according to the resort: 17 December at 15:00.",
+  "bra": [
+   "Parking is free.",
+   "The cross-country trails use natural snow, so they depend on the winter.",
+   "Slope cameras show conditions on several runs. Look before you go."
+  ]
+ }
+}
