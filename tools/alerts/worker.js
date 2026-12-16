@@ -54,8 +54,9 @@ function localNow(tz, now = new Date()){
 export function news(member, powder, now = new Date()){
   const sent = new Set(member.sent || []);
   const fresh = id => {
+    // Favourite ids come from the members: an id such as "constructor" must not find what every object inherits
+    if (!Object.hasOwn(powder.resorts, id)) return null;
     const r = powder.resorts[id];
-    if (!r) return null;
     const today = new Date(now.getTime() + (r.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 10);
     // "powder" is every coming powder day that reaches the limit; "days" those not mailed before
     const powderDays = r.days.filter(d => d.d >= today && d.cm >= (member.min_cm || 10));
@@ -145,19 +146,28 @@ async function run(env){
   const members = await db(env, "rpc/powder_recipients", {method: "POST", body: "{}"});
   const test = (env.TEST_EMAIL || "").trim().toLowerCase();
   const mails = [], rows = [], mailed = [];
+  let failed = 0;
   for (const m of members){
-    if (test && m.email.toLowerCase() !== test) continue;
-    const {date, hour} = localNow(m.tz);
-    if (m.last_sent === date || (!test && !HOURS.includes(hour))) continue;
-    const found = news(m, powder);
-    if (!found.all.length && !test) continue;
-    mails.push(mail({...m, today: date}, found, `${env.WORKER_URL.replace(/\/$/, "")}/av?u=${m.user_id}&s=${await sign(env, m.user_id)}`, !!test));
-    mailed.push(`and(user_id.eq.${m.user_id},sent_on.eq.${date})`);
-    const events = found.all.flatMap(r => r.days.map(d => ({resort: r.id, day: d.d})));
-    for (const e of events.length ? events : [{resort: "test", day: date}]) rows.push({user_id: m.user_id, sent_on: date, ...e});
+    // One member's mail that cannot be made must not stop everyone else's
+    try {
+      if (test && m.email.toLowerCase() !== test) continue;
+      const {date, hour} = localNow(m.tz);
+      if (m.last_sent === date || (!test && !HOURS.includes(hour))) continue;
+      const found = news(m, powder);
+      if (!found.all.length && !test) continue;
+      const msg = mail({...m, today: date}, found, `${env.WORKER_URL.replace(/\/$/, "")}/av?u=${m.user_id}&s=${await sign(env, m.user_id)}`, !!test);
+      const events = found.all.flatMap(r => r.days.map(d => ({resort: r.id, day: d.d})));
+      // Added only once the mail is made, so a member who fails leaves nothing behind
+      mails.push(msg);
+      mailed.push(`and(user_id.eq.${m.user_id},sent_on.eq.${date})`);
+      for (const e of events.length ? events : [{resort: "test", day: date}]) rows.push({user_id: m.user_id, sent_on: date, ...e});
+    } catch (e) {
+      failed++;
+      console.log(`a member was skipped: ${e.message}`);
+    }
     if (mails.length >= MAX_PER_RUN) break;
   }
-  console.log(`${members.length} members, ${mails.length} mails`);
+  console.log(`${members.length} members, ${mails.length} mails${failed ? `, ${failed} skipped` : ""}`);
   if (!mails.length) return;
   // Written down before sending, so a failure in between can never lead to the same mail every quarter of an hour
   await db(env, "powder_sent?on_conflict=user_id,resort,day", {method: "POST", headers: {Prefer: "resolution=ignore-duplicates"}, body: JSON.stringify(rows)});
