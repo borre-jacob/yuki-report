@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Barnområdet SnowWorld med egna backar och liftar."
+   ],
+   [
+    "Parkåkare",
+    "Flera snowparker för olika nivåer."
+   ],
+   [
+    "Den som vill lära sig",
+    "Skidskola i alpint, snowboard, telemark och längd."
+   ],
+   [
+    "Vinterromantiker",
+    "Rimfrostklädda träd, stjärnhimmel och chans till norrsken."
+   ]
+  ],
+  "text": [
+   "Iso-Syöte i norra Österbotten kallar sig Finlands sydligaste fjäll, på finska tunturi, och har nedfarter för alla nivåer.",
+   "Före midvintern ligger kaamosmörkret över fjället, med särskilda färger på himlen."
+  ],
+  "sasong": "Enligt orten öppnar säsongen 2026/27 lördagen den 21 november.",
+  "bra": [
+   "Skiduthyrning och butik finns vid backen.",
+   "Hotellet KIDE ligger uppe på fjället.",
+   "Dagarna är korta mitt i vintern."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "The SnowWorld children's area with its own slopes and lifts."
+   ],
+   [
+    "Park riders",
+    "Several snow parks for different levels."
+   ],
+   [
+    "Learners",
+    "Ski school for alpine, snowboard, telemark and cross-country."
+   ],
+   [
+    "Winter romantics",
+    "Frost-covered trees, starry skies and a chance of northern lights."
+   ]
+  ],
+  "text": [
+   "Iso-Syöte in Northern Ostrobothnia calls itself Finland's southernmost fell and has runs for all levels.",
+   "Before midwinter the fell is wrapped in kaamos darkness, with special colours in the sky."
+  ],
+  "sasong": "According to the resort, the 2026/27 season opens on Saturday 21 November.",
+  "bra": [
+   "Ski rental and a shop are by the slopes.",
+   "The KIDE hotel is up on the fell.",
+   "Days are short in midwinter."
+  ]
+ }
+}

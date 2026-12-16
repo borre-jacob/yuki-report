@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Barnområden, rullband och skogsbanor."
+   ],
+   [
+    "Park- och skicrossåkare",
+    "Snowparker och skicross för olika åldrar."
+   ],
+   [
+    "Pistnjutare",
+    "Mjukt böljande och välpistade backar."
+   ],
+   [
+    "Längdåkare",
+    "300 km preparerade spår i Funäsfjällen."
+   ]
+  ],
+  "text": [
+   "Tänndalen i Funäsfjällen har två alpina anläggningar, Tänndalen och Tänndalsvallen, med nedfarter både ovanför och nedanför trädgränsen.",
+   "Längdåkaren kan välja tur efter vädret, i dalgången eller uppe på kalfjället."
+  ],
+  "sasong": "Nytt till vintern 2026/27 enligt orten: två nya liftar, nya nedfarter och en större park.",
+  "bra": [
+   "Skiduthyrning, sportbutik och flera restauranger och kaféer finns på plats.",
+   "På kalfjället kan vädret slå om fort.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "Children's areas, magic carpets and forest trails."
+   ],
+   [
+    "Park and skicross riders",
+    "Snow parks and skicross for different ages."
+   ],
+   [
+    "Piste lovers",
+    "Gently rolling, well-groomed slopes."
+   ],
+   [
+    "Cross-country skiers",
+    "300 km of groomed trails in the Funäsfjällen area."
+   ]
+  ],
+  "text": [
+   "Tänndalen in the Funäsfjällen mountains has two alpine areas, Tänndalen and Tänndalsvallen, with runs both above and below the treeline.",
+   "Cross-country skiers can pick a tour to suit the weather, in the valley or up on the open fell."
+  ],
+  "sasong": "New for winter 2026/27 according to the resort: two new lifts, new runs and a bigger park.",
+  "bra": [
+   "Ski rental, a sports shop and several restaurants and cafés are on site.",
+   "Weather on the open fell can change fast.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

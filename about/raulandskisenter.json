@@ -1,0 +1,52 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Enligt turistinformationen åker barn under sex år gratis."
+   ],
+   [
+    "Lovfirare",
+    "Stort barnområde i Vierli på helger och lov."
+   ],
+   [
+    "Den som vill variera",
+    "Flera skidområden att välja mellan."
+   ]
+  ],
+  "text": [
+   "Rauland skisenter i Telemark består av flera skidområden, bland dem Holtardalen och Vierli.",
+   "Holtardalen har stolslift och släpliftar, medan Vierli är det stora barnområdet."
+  ],
+  "bra": [
+   "Barnområdet i Vierli har öppet främst på helger och lov.",
+   "Kontrollera vilka delar som är öppna innan du åker, särskilt på vardagar.",
+   "Räkna med kyla och vind på fjället mitt i vintern."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "According to the tourist office, children under six ski free."
+   ],
+   [
+    "Holiday visitors",
+    "A large children's area at Vierli on weekends and holidays."
+   ],
+   [
+    "Those who like variety",
+    "Several ski areas to choose from."
+   ]
+  ],
+  "text": [
+   "Rauland Skisenter in Telemark is made up of several ski areas, among them Holtardalen and Vierli.",
+   "Holtardalen has a chairlift and drag lifts, while Vierli is the main children's area."
+  ],
+  "bra": [
+   "The children's area at Vierli is open mainly on weekends and holidays.",
+   "Check which parts are open before you go, especially on weekdays.",
+   "Expect cold and wind on the mountain in midwinter."
+  ]
+ }
+}
