@@ -1005,6 +1005,37 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .list .row .big b{font-size:24px}
 .list .row .big .sub{font-size:11px}
 .list .row .meta{font-size:11.5px}
+/* Phones: a lower top block, so the resorts show on the first screen */
+.narrow,.legmore{display:none}
+@media (max-width:640px){
+  .status{flex:1 0 100%;gap:8px;margin-right:-54px}
+  header.top.member .status{margin-right:-108px}
+  .status .updated{margin-right:auto}
+  .hero{gap:10px;padding:4px 0 34px}
+  .hero-h{font-size:clamp(22px,6.6vw,30px);max-width:none}
+  .hero .qbox input{padding-top:12px;padding-bottom:12px}
+  .seg.area{display:flex;flex-wrap:wrap;gap:6px;align-self:stretch}
+  .seg.area button{flex:1 1 auto;padding:7px 4px;font-size:13px}
+  .hero .peak{height:52px}
+  .controls{display:contents}
+  .controls .seg{display:flex}
+  .controls .seg button{flex:1 1 0;padding:7px 6px;font-size:13px;white-space:nowrap}
+  .controls .offbtn{order:1;align-self:center}
+  .wide{display:none}.narrow{display:inline}
+  .legend{gap:12px;align-items:center}
+  .legend .xtra{display:none}.legend.open .xtra{display:inline}
+  .legmore{display:inline;margin-left:auto;border:0;background:none;padding:2px 0;font:600 12px var(--body);color:var(--snow-ink);cursor:pointer}
+  .grid .mapbox{height:190px}
+  .mapbox .ramp{padding:4px 8px;gap:2px}
+  .mapbox .ramp-t{display:none}
+  .mapbox .ramp-bar,.mapbox .ramp-l{width:104px}
+  .mapbox .ramp-l{font-size:10px}
+}
+@media (max-width:374px){
+  .seg.area{display:grid;grid-template-columns:1fr 1fr}
+  .mapbox .leaflet-bottom.leaflet-left{bottom:26px}
+  .status{gap:6px}.status .updated{font-size:11px}
+}
 </style>
 <!-- Cloudflare Web Analytics: anonymous visit counts without cookies or local storage (see integritet.html).
      Loaded only on the real site, so local testing is not counted. "spa" counts page changes inside the app. -->
@@ -2446,7 +2477,7 @@ function renderOverview(){
       </div>
       <div class="controls">
         <div class="seg" role="group" aria-label="${T("Sortera på", "Sort by")}">
-          <button id="m-past" class="past" aria-pressed="${state.mode==="past"}">${T("Ny snö, senaste 3 dygnen", "New snow, last 3 days")}</button>
+          <button id="m-past" class="past" aria-pressed="${state.mode==="past"}"><span class="wide">${T("Ny snö, senaste", "New snow, last")}</span><span class="narrow">${T("Senaste", "Last")}</span> 3 ${T("dygnen", "days")}</button>
           <button id="m-fut" class="fut" aria-pressed="${state.mode==="fut"}">${T("Kommande 3 dygn", "Next 3 days")}</button>
         </div>
         <button type="button" class="offbtn" id="offline" hidden></button>
@@ -2454,8 +2485,9 @@ function renderOverview(){
           <span style="--c:var(--snow)">${T("Fallit", "Fallen")}</span>
           <span style="--c:var(--future)">${T("Prognos", "Forecast")}</span>
           ${areaResorts(state.area).some(isTour) ? `<span class="tourkey">▲ ${T("topptur", "ski touring")}</span>` : ""}
-          <span>${T(`${SNOW_U} vid backens mellanhöjd · staplar: 3 dygn bakåt + 7 framåt`, `${SNOW_U} at the middle of the slopes · bars: 3 days back + 7 ahead`)}</span>
-          <span class="alv-key">${T("Lavinfara idag:", "Avalanche danger today:")} ${[1,2,3,4,5].map(l => `<span class="alv" style="background:${DANGER[l].c};color:${DANGER[l].ink}" title="${l} – ${DANGER[l].n}">${l}</span>`).join("")}</span>
+          <span class="xtra">${T(`${SNOW_U} vid backens mellanhöjd · staplar: 3 dygn bakåt + 7 framåt`, `${SNOW_U} at the middle of the slopes · bars: 3 days back + 7 ahead`)}</span>
+          <span class="alv-key xtra">${T("Lavinfara idag:", "Avalanche danger today:")} ${[1,2,3,4,5].map(l => `<span class="alv" style="background:${DANGER[l].c};color:${DANGER[l].ink}" title="${l} – ${DANGER[l].n}">${l}</span>`).join("")}</span>
+          <button type="button" class="legmore" aria-expanded="false">${T("Förklaring", "Key")}</button>
         </div>
       </div>
       <div class="grid">
@@ -2465,6 +2497,7 @@ function renderOverview(){
     </div>`;
   $("#m-past").onclick = () => setMode("past");
   $("#m-fut").onclick = () => setMode("fut");
+  $(".legmore").onclick = e => e.currentTarget.setAttribute("aria-expanded", e.currentTarget.parentElement.classList.toggle("open"));
   setupSearch();
   document.querySelectorAll("[data-area]").forEach(b => b.onclick = () => setArea(b.dataset.area));
   showOfflineButton(state.area, true);
