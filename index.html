@@ -721,8 +721,14 @@ html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d .v3map{position:absolute;inset:0}
 .view3d .v3switch{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2}
 .view3d .v3close{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.view3d .v3ask{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px var(--body);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.view3d .v3help{position:absolute;top:calc(108px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(330px,calc(100% - 24px));padding:24px 10px 12px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:13px/1.25 var(--body);text-align:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+/* The same buttons as on the flat map, at the same side: my position, back to 2D, and how to steer */
+.view3d .v3tools{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:2;display:flex;flex-direction:column;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.view3d .v3tools button{width:36px;height:36px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 13px var(--body);cursor:pointer}
+.view3d .v3tools button:last-child{border-bottom:0}
+.view3d .v3tools .v3pos{font-size:18px}
+.view3d .v3tools button.on{color:#2f6fd6}
+.medot{width:17px;height:17px;box-sizing:border-box;border-radius:50%;background:#2f6fd6;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.view3d .v3help{position:absolute;top:calc(128px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(330px,calc(100% - 24px));padding:24px 10px 12px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);font:13px/1.25 var(--body);text-align:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 .view3d .v3help[hidden]{display:none}
 .view3d .v3help>i{position:absolute;top:6px;right:12px;font-style:normal;font-size:15px;color:var(--muted)}
 .view3d .v3north{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));z-index:2;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -736,7 +742,7 @@ html.bigmap3d,html.bigmap3d body{overflow:hidden}
 .view3d .v3beta b{margin-right:5px;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--snow-ink)}
 .view3d .v3msg{position:absolute;top:45%;left:16px;right:16px;margin:0;text-align:center;font:600 14px var(--body);color:#14213a;z-index:2}
 .view3d .v3msg[hidden],.view3d .v3key[hidden]{display:none}
-.view3d .v3key{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(54px + env(safe-area-inset-top,0px));z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.view3d .v3key{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(128px + env(safe-area-inset-top,0px));z-index:2;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .view3d .v3key i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
 .view3d .v3plan{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(36px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;gap:8px}
 .view3d .v3plan[hidden]{display:none}
@@ -6247,17 +6253,18 @@ function frame3d(b){
   gl3d?.fitBounds([[b.getWest(), b.getSouth()], [b.getEast(), b.getNorth()]], {bearing: gl3d.getBearing(), pitch: gl3d.getPitch(), maxZoom: 14.5, duration: 600, padding: pad3d()});
 }
 const drawViewLabel = () => { const b = $("#drawview"); if (b) b.textContent = box3d?.contains(b) ? T("Vanlig karta", "Flat map") : T("3D-vy", "3D view"); };
-// From 3D to the flat map in the middle of planning: full screen there too, showing the sketch
+// From 3D back to the flat map, at the same spot: full screen if it was that when 3D opened, and always in the middle of
+// planning, where it shows the sketch
 function toFlat(){
-  const c = gl3d?.getCenter(), z = gl3d?.getZoom();
+  const c = gl3d?.getCenter(), z = gl3d?.getZoom(), full = wasBig || !!drawing;
   close3d();
-  if (!bigBox) $("#mt-big")?.click();
+  if (full && !bigBox) $("#mt-big")?.click();
   setTimeout(() => {
-    if (!poiMap || !drawing) return;
+    if (!poiMap) return;
     poiMap.invalidateSize();
-    const card = $("#mypin")?.offsetHeight || 0;   // (it lies over the bottom of the map)
-    if (drawing.pts.length > 1) poiMap.fitBounds(L.latLngBounds(drawing.pts), {maxZoom: 15, animate: false, paddingTopLeft: [50, 70], paddingBottomRight: [50, card + 60]});
-    else if (c) poiMap.setView(drawing.pts[0] || [c.lat, c.lng], Math.min(15, Math.round(z + 1)), {animate: false});
+    const card = drawing ? $("#mypin")?.offsetHeight || 0 : 0;   // (it lies over the bottom of the map)
+    if (drawing?.pts.length > 1) poiMap.fitBounds(L.latLngBounds(drawing.pts), {maxZoom: 15, animate: false, paddingTopLeft: [50, 70], paddingBottomRight: [50, card + 60]});
+    else if (c) poiMap.setView(drawing?.pts[0] || [c.lat, c.lng], Math.min(15, Math.round(z + 1)), {animate: false});
   }, 90);
 }
 // The route review draws its stretches, badges and suggested line on the flat map; here the same ones are put on the mountain
@@ -6303,9 +6310,11 @@ function close3d(){
   if (!box3d) return;
   removeEventListener("keydown", key3d); removeEventListener("popstate", close3d);
   park3d();
+  pos3d?.remove(); pos3d = null;
   if (gl3d){ gl3d.remove(); gl3d = null; }
   box3d.remove(); box3d = null;
   document.documentElement.classList.remove("bigmap3d");
+  posPaint();
 }
 // The way the mountain faces: lifts are drawn bottom to top, so their mean direction is uphill, and looking that way
 // shows the slopes from the valley
@@ -6332,7 +6341,9 @@ async function members3d(){
 async function open3d(){
   const r = RESORTS.find(x => x.id === curId());
   if (!r || box3d) return;
-  myPos(false); bigMap(false);
+  wasBig = !!bigBox;
+  bigMap(false);
+  posLayer?.remove(); posLayer = null;   // (the position stays on; it is drawn on the mountain instead)
   let mode = store.get("yr-basemap") || "topo";
   // How to move around in three pictures, for fingers or for a mouse depending on the device
   const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="currentColor" stroke="none"/>`;
@@ -6352,7 +6363,11 @@ async function open3d(){
     <div class="mapswitch v3switch" role="group" aria-label="${T("Kartsort", "Map type")}">${[["map", T("Karta", "Map")], ["topo", "Topo"], ["slope", T("Lutning", "Slope")]]
       .map(([k, t]) => `<button type="button" data-m="${k}" aria-pressed="${mode === k}">${t}</button>`).join("")}</div>
     <p class="v3beta"><b>Beta</b> ${T("3D-vyn testas fortfarande", "The 3D view is still being tested")}</p>
-    <button type="button" class="v3ask" aria-label="${T("Så här styr du", "How to move around")}" aria-expanded="true">?</button>
+    <div class="v3tools">
+      <button type="button" class="v3pos" title="${T("Min position", "My position")}" aria-label="${T("Min position", "My position")}" aria-pressed="false">◎</button>
+      <button type="button" class="v3flat" title="${T("Tillbaka till 2D-kartan", "Back to the flat map")}" aria-label="${T("Tillbaka till 2D-kartan", "Back to the flat map")}">2D</button>
+      <button type="button" class="v3ask" aria-label="${T("Så här styr du", "How to move around")}" aria-expanded="true">?</button>
+    </div>
     <button type="button" class="v3help" title="${T("Stäng", "Close")}">${help.map(([icon, what, how]) => `<span><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><b>${what}</b><small>${how}</small></span>`).join("")}<i aria-hidden="true">✕</i></button>
     <button type="button" class="v3north" title="${T("Norr upp", "North up")}" aria-label="${T("Kompass: vrid norr upp", "Compass: turn north up")}"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="n" d="M24 15l6 11H18z"/><path class="s" d="M24 39l6-13H18z"/><text x="24" y="12.5" text-anchor="middle">N</text></svg></button>
     <div class="v3plan" hidden><button type="button" data-k="hike"><i style="background:${HIKE_C}"></i>${T("Planera topptur", "Plan ski tour")}</button><button type="button" data-k="line"><i style="background:${LINE_C}"></i>${T("Planera offpist", "Plan off-piste")}</button></div>
@@ -6362,6 +6377,9 @@ async function open3d(){
   document.documentElement.classList.add("bigmap3d");
   addEventListener("keydown", key3d); addEventListener("popstate", close3d);
   box.querySelector(".v3close").onclick = close3d;
+  box.querySelector(".v3flat").onclick = toFlat;
+  box.querySelector(".v3pos").onclick = () => myPos(posWatch == null);
+  posButtons();
   // The box closes when tapped, or by itself as soon as you take hold of the map; "?" brings it back
   const card = box.querySelector(".v3help"), ask = box.querySelector(".v3ask");
   const showHelp = on => { card.hidden = !on; ask.setAttribute("aria-expanded", on); };
@@ -6436,7 +6454,11 @@ async function open3d(){
       tours3d();
       for (const id of ["tour-hike", "tour-line"]) gl.on("click", id, e => { if (!drawing) new maplibregl.Popup().setLngLat(e.lngLat).setHTML(about3d(mineItems[e.features[0].properties.n])).addTo(gl); });
       // Markers are not moved when the ground under them arrives, so set them again each time the map comes to rest
-      gl.on("idle", () => [...gl._yrPins || [], ...gl._yrBadges || []].forEach(m => m.setLngLat(m.getLngLat())));
+      gl.on("idle", () => [...gl._yrPins || [], ...gl._yrBadges || [], ...pos3d ? [pos3d] : []].forEach(m => m.setLngLat(m.getLngLat())));
+      // How sure the phone is of its position, on the ground
+      gl.addSource("me", {type: "geojson", data: {type: "FeatureCollection", features: []}});
+      gl.addLayer({id: "me-fill", type: "fill", source: "me", paint: {"fill-color": "#2f6fd6", "fill-opacity": 0.12}});
+      gl.addLayer({id: "me-edge", type: "line", source: "me", paint: {"line-color": "#2f6fd6", "line-width": 1}});
 
       // The review's coloured stretches, under the planned line
       gl.addSource("aud", {type: "geojson", data: {type: "FeatureCollection", features: []}});
@@ -6480,6 +6502,7 @@ async function open3d(){
         const bearing = uphill(sel ? [[null, null, [low, high === low ? sel[sel.length >> 1] : high]]] : lifts), cam = gl.cameraForBounds(b, {bearing, padding: drawing ? pad3d() : 30, maxZoom: 14});
         if (cam) gl.jumpTo({center: cam.center, zoom: cam.zoom, bearing, pitch: drawing ? 45 : 60});
       } else gl.jumpTo({bearing: 0, pitch: 60});
+      posPaint();
     });
   } catch {
     if (box3d === box) msg.textContent = T("3D-kartan går inte att visa här. Kontrollera uppkopplingen och försök igen.", "The 3D map cannot be shown here. Check your connection and try again.");
@@ -6490,6 +6513,7 @@ async function open3d(){
 // ⤢ opens the map over the whole screen (a fixed box rather than the Fullscreen API, which iPhones lack for
 // anything but video); ◎ shows where the phone is, following it until pressed again. The position stays on the phone.
 let bigBox = null, bigHome = null, bigAuditHome = null, posWatch = null, posLayer = null, posFirst = false;
+let posLast = null, pos3d = null, wasBig = false;
 function mapTools(map, box){
   const ctl = L.control({position: "topleft"});
   ctl.onAdd = () => {
@@ -6501,7 +6525,7 @@ function mapTools(map, box){
     bar.onclick = e => {
       const a = e.target.closest("a"); if (!a) return;
       e.preventDefault();
-      if (a.id === "mt-big") bigMap(!bigBox, box, map); else if (a.id === "mt-3d") members3d(); else myPos(posWatch == null, map);
+      if (a.id === "mt-big") bigMap(!bigBox, box, map); else if (a.id === "mt-3d") members3d(); else myPos(posWatch == null);
     };
     return bar;
   };
@@ -6537,33 +6561,60 @@ function bigMap(on, box, map){
   setTimeout(() => map.invalidateSize(), 50);
 }
 const bigKey = e => { if (e.key === "Escape") bigMap(false); };
-function myPos(on, map){
-  const b = $("#mt-pos");
+function posButtons(){
+  const on = posWatch != null;
+  [$("#mt-pos"), box3d?.querySelector(".v3pos")].forEach(b => { b?.setAttribute("aria-pressed", on); b?.classList.toggle("on", on); });
+}
+// A circle of so many metres around a point, as the mountain map wants it
+const around = ([lat, lon], m) => ({type: "Feature", properties: {}, geometry: {type: "Polygon", coordinates: [Array.from({length: 49}, (_, i) =>
+  [lon + m * Math.sin(i * Math.PI / 24) / (111320 * Math.cos(lat * Math.PI / 180)), lat + m * Math.cos(i * Math.PI / 24) / 111320])]}});
+// The dot on whichever map is showing: the mountain in 3D, else the flat map. The first fix also moves the map there.
+function posPaint(){
+  if (!posLast) return;
+  const {ll, acc} = posLast;
+  if (box3d){
+    const src = gl3d?.getSource("me");
+    if (!src) return;   // still loading: drawn when it has
+    src.setData(around(ll, acc));
+    if (!pos3d){
+      const el = document.createElement("div");
+      el.className = "medot"; el.title = T("Du är här", "You are here");
+      pos3d = new maplibregl.Marker({element: el}).setLngLat([ll[1], ll[0]]).addTo(gl3d);
+    } else pos3d.setLngLat([ll[1], ll[0]]);
+    if (posFirst){ posFirst = false; gl3d.easeTo({center: [ll[1], ll[0]], zoom: Math.max(gl3d.getZoom(), 13.5)}); }
+    return;
+  }
+  if (!poiMap) return;
+  if (!posLayer){
+    posLayer = L.layerGroup([
+      L.circle(ll, {radius: acc, color: "#2f6fd6", weight: 1, fillColor: "#2f6fd6", fillOpacity: .12, interactive: false}),
+      L.circleMarker(ll, {radius: 7, color: "#fff", weight: 2.5, fillColor: "#2f6fd6", fillOpacity: 1}).bindTooltip(T("Du är här", "You are here"))]).addTo(poiMap);
+  } else {
+    const [c, m] = posLayer.getLayers(); c.setLatLng(ll).setRadius(acc); m.setLatLng(ll);
+  }
+  if (posFirst){ posFirst = false; poiMap.setView(ll, Math.max(poiMap.getZoom(), 14)); }
+}
+function myPos(on){
   if (!on){
     if (posWatch != null) navigator.geolocation.clearWatch(posWatch);
-    posWatch = null; posLayer?.remove(); posLayer = null;
-    b?.setAttribute("aria-pressed", "false"); b?.classList.remove("on");
+    posWatch = null; posLast = null;
+    posLayer?.remove(); posLayer = null;
+    pos3d?.remove(); pos3d = null;
+    gl3d?.getSource("me")?.setData({type: "FeatureCollection", features: []});
+    posButtons();
     return;
   }
   if (!navigator.geolocation){ alert(T("Den här webbläsaren kan inte ge din position.", "This browser cannot give your position.")); return; }
-  b.setAttribute("aria-pressed", "true"); b.classList.add("on");
   posFirst = true;
   posWatch = navigator.geolocation.watchPosition(p => {
-    if (!poiMap) return;
-    const ll = [p.coords.latitude, p.coords.longitude], acc = Math.min(p.coords.accuracy || 0, 2000);
-    if (!posLayer){
-      posLayer = L.layerGroup([
-        L.circle(ll, {radius: acc, color: "#2f6fd6", weight: 1, fillColor: "#2f6fd6", fillOpacity: .12, interactive: false}),
-        L.circleMarker(ll, {radius: 7, color: "#fff", weight: 2.5, fillColor: "#2f6fd6", fillOpacity: 1}).bindTooltip(T("Du är här", "You are here"))]).addTo(poiMap);
-    } else {
-      const [c, m] = posLayer.getLayers(); c.setLatLng(ll).setRadius(acc); m.setLatLng(ll);
-    }
-    if (posFirst){ posFirst = false; poiMap.setView(ll, Math.max(poiMap.getZoom(), 14)); }
+    posLast = {ll: [p.coords.latitude, p.coords.longitude], acc: Math.min(p.coords.accuracy || 0, 2000)};
+    posPaint();
   }, err => {
     myPos(false);
     alert(err.code === 1 ? T("Appen fick inte använda din position. Tillåt platstjänster för sidan i telefonens inställningar.", "The app was not allowed to use your position. Allow location for the site in the phone's settings.")
       : T("Kunde inte hitta din position just nu.", "Could not find your position right now."));
   }, {enableHighAccuracy: true, maximumAge: 10000, timeout: 30000});
+  posButtons();
 }
 
 // ---------- Tour ----------
