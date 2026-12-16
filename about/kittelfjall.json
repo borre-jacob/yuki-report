@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Offpiståkare",
+    "Opistad åkning direkt från liftsystemet, med raviner, gles björkskog och böljande terräng."
+   ],
+   [
+    "Topptursåkare",
+    "Fjällen runt omkring lockar till topptur, och det finns heliski för den som vill längre."
+   ],
+   [
+    "Barnfamiljer",
+    "Barnområdena Borkaskogen och Vitterbacken, med egna små liftar, vindskydd och grillplatser."
+   ],
+   [
+    "Parkåkare",
+    "Central Park, med en blandning av hopp, rails och boxar."
+   ]
+  ],
+  "text": [
+   "Kittelfjäll i Västerbottens fjäll är känt för offpist och heliski. Backarna följer naturliga raviner, och orten menar att ingen annanstans i Sverige når du så mycket offpist direkt från liftsystemet.",
+   "Det finns också pistade nedfarter från grönt till svart, med Nationella, Granen och Åsen bland klassikerna. Orange markering betyder opistad led med naturliga hinder."
+  ],
+  "bra": [
+   "Med bil är det cirka 34 mil från Umeå, 38 mil från Östersund och 83 mil från Stockholm.",
+   "Närmaste flygplats är Vilhelmina, cirka 12,5 mil bort, med flyg från Arlanda. Därifrån är hyrbil smidigast.",
+   "Med tåg åker du till Östersund och fortsätter med inlandsbuss.",
+   "Längdspår startar mitt i byn.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Off-piste skiers",
+    "Ungroomed skiing straight from the lifts, with gullies, sparse birch forest and rolling terrain."
+   ],
+   [
+    "Ski tourers",
+    "The surrounding peaks invite ski touring, and there is heliskiing if you want to go further."
+   ],
+   [
+    "Families with children",
+    "The Borkaskogen and Vitterbacken children's areas, with their own small lifts, wind shelters and barbecue spots."
+   ],
+   [
+    "Park riders",
+    "Central Park, with a mix of jumps, rails and boxes."
+   ]
+  ],
+  "text": [
+   "Kittelfjäll in the mountains of Västerbotten is known for off-piste and heliskiing. The runs follow natural gullies, and the resort says nowhere else in Sweden can you reach so much off-piste directly from the lift system.",
+   "There are also groomed runs from green to black, with Nationella, Granen and Åsen among the classics. Orange markings mean an ungroomed route with natural obstacles."
+  ],
+  "bra": [
+   "By car it is about 340 km from Umeå, 380 km from Östersund and 830 km from Stockholm.",
+   "The nearest airport is Vilhelmina, about 125 km away, with flights from Stockholm Arlanda. A rental car is the easiest way from there.",
+   "By train, travel to Östersund and continue by the inland bus.",
+   "Cross-country tracks start in the middle of the village.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}
