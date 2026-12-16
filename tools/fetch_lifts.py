@@ -8,7 +8,8 @@ shown (the app does that) and forbid copying fnugg.no itself. One request lists 
 nearest Fnugg resort within MAX_KM. Without an answer the file already in <dir> is kept (the workflow puts the published one there).
 """
 import json, math, os, re, subprocess, sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 UA = "YukiReport/1.0 (ski trip app; github.com/borre-jacob/yuki-report)"
 MAX_KM = 4
@@ -38,7 +39,8 @@ except Exception as e:
     sys.exit(0)
 
 day = lambda s: (s or "")[:10] or None
-today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+oslo = datetime.now(ZoneInfo("Europe/Oslo"))
+today, week_ago = oslo.strftime("%Y-%m-%d"), (oslo - timedelta(days=7)).strftime("%Y-%m-%d")
 res = {}
 for r in ours:
     best = min(((km(r["lat"], r["lon"], h["location"]["lat"], h["location"]["lon"]), h) for h in hits if h.get("location")), key=lambda x: x[0], default=None)
@@ -60,7 +62,13 @@ for r in ours:
         s = z.get("snow") or {}
         if z.get("last_updated") and ((s.get("depth_slope") or 0) > 0 or (s.get("depth_terrain") or 0) > 0):
             snow[zone] = [s.get("depth_slope") or 0, s.get("depth_terrain") or 0, z["last_updated"]]
-    res[r["id"]] = {"fnugg": h.get("name"), "path": h.get("site_path"), "hours": hours, "ex": ex, "open": lifts.get("open", 0), "count": lifts.get("count", 0), "slopes": [slopes.get("open") or 0, slopes.get("count") or 0], "isOpen": bool(h.get("resort_open")),
+    # Fnugg's open flag is sometimes off while its own lift and piste counts are right (Hafjell 2026-12-16: flag off, 10 lifts and
+    # 22 pistes open, as on the resort's own page). So a resort also counts as open when lifts run, it has opening hours today and
+    # its staff have reported the snow within the last week. The last two keep old counts from a closed resort out.
+    now_h = ex.get(today) or hours.get(str(oslo.weekday()))
+    reported = any(z[2][:10] >= week_ago for z in snow.values())
+    is_open = bool(h.get("resort_open")) or bool((lifts.get("open") or 0) > 0 and reported and now_h and now_h[0] and not now_h[2])
+    res[r["id"]] = {"fnugg": h.get("name"), "path": h.get("site_path"), "hours": hours, "ex": ex, "open": lifts.get("open", 0), "count": lifts.get("count", 0), "slopes": [slopes.get("open") or 0, slopes.get("count") or 0], "isOpen": is_open,
                     "opens": day(h.get("resort_opening_date")), "closes": day(h.get("resort_closing_date")), "upd": h.get("last_updated"), "snow": snow}
 at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 json.dump({"at": at, "source": "fnugg.no", "resorts": res}, open(os.path.join(out_dir, "norway.json"), "w"), separators=(",", ":"), ensure_ascii=False)
