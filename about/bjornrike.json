@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Barnområdet Björnvallen med Valles skogsbana, rullband, pulkabacke och enkla backar. Skidskolan samlas också här."
+   ],
+   [
+    "Nybörjare",
+    "Gröna pister går ända från toppen, så att även den ovana får se hela berget."
+   ],
+   [
+    "Solälskare",
+    "Skidområdet ligger i söderläge, med långa soliga dagar."
+   ],
+   [
+    "Parkåkare",
+    "SkiStar Snow Park högst upp, med gröna, röda och svarta hopp, och en minipark i Björnvallen."
+   ]
+  ],
+  "text": [
+   "Björnrike ligger ungefär tio minuter från Vemdalens by och är ett familjevänligt område med många boenden precis vid backen.",
+   "Grizzly Express tar hela familjen till toppen och är enligt SkiStar Sveriges längsta expresslift. Från varje liftavstigning går det att välja en lätt eller en svårare väg ner, och de flesta backarna är blå eller röda."
+  ],
+  "bra": [
+   "SkiStar Bus mellan Vemdalens skidområden är gratis med giltigt liftkort.",
+   "Onsdagar vecka 2–9 ordnar Valles barnpassning disco för barn 4–10 år.",
+   "Med bil är det cirka 49 mil från Stockholm och 91 mil från Malmö.",
+   "Det går att åka Snälltågets nattåg till Röjan och fortsätta med transfer.",
+   "Med flyg kommer du via Åre Östersund Airport eller Härjedalen Sveg Airport."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "The Björnvallen children's area with Valle's forest trail, magic carpets, a sledding hill and easy slopes. The ski school also meets here."
+   ],
+   [
+    "Beginners",
+    "Green pistes run all the way from the top, so less experienced skiers get to see the whole mountain."
+   ],
+   [
+    "Sun lovers",
+    "The ski area faces south, with long sunny days."
+   ],
+   [
+    "Park riders",
+    "SkiStar Snow Park at the top, with green, red and black jumps, and a mini park in Björnvallen."
+   ]
+  ],
+  "text": [
+   "Björnrike is about ten minutes from Vemdalen village and is a family-friendly area with plenty of lodging right by the slopes.",
+   "Grizzly Express takes the whole family to the top and is according to SkiStar the longest detachable chairlift in Sweden. From every lift top station you can choose an easy or a harder way down, and most runs are blue or red."
+  ],
+  "bra": [
+   "SkiStar Bus between the ski areas in Vemdalen is free with a valid lift pass.",
+   "On Wednesdays in weeks 2–9, Valle's childcare holds a disco for children aged 4–10.",
+   "By car it is about 490 km from Stockholm and 910 km from Malmö.",
+   "You can take the Snälltåget night train to Röjan and continue by transfer.",
+   "By air, travel via Åre Östersund Airport or Härjedalen Sveg Airport."
+  ]
+ }
+}

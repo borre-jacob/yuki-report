@@ -1,0 +1,66 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Tågresenärer",
+    "Två direkttåg om dagen från Stockholm och Uppsala, cirka 3 timmar, och tåget stannar mitt i byn."
+   ],
+   [
+    "Barnfamiljer",
+    "Två stora barnområden på var sin sida av berget, med rullband, knappliftar och maskoten Loa."
+   ],
+   [
+    "Parkåkare",
+    "Ny Järvsö Snowpark i vinter med ett tjugotal nya rails, plus skicross, puckelpist och barn- och juniorpark."
+   ],
+   [
+    "Kvällsåkare",
+    "Tisdagar och torsdagar till kl. 19.30 från 29 december, dock inte nyårsafton."
+   ]
+  ],
+  "text": [
+   "Järvsö ligger i Hälsingland, ungefär halvvägs mellan Stockholm och Åre. Järvsöbacken kallar sig en familjefavorit där det mesta ligger nära.",
+   "Berget har två sidor, Skidcenter Norr och Bergshotellet på sydsidan. På båda finns parkering, skiduthyrning och barnområde, och eldarna vid grillplatserna tänds varje dag vid elvatiden."
+  ],
+  "sasong": "Säsongen 2026/27 har liftar och nedfarter enligt orten öppet dagligen 18 december–4 april kl. 9–16 (julafton 9–14).",
+  "bra": [
+   "En gratis skidbuss möter utvalda tågavgångar.",
+   "Härjedalingen kör direktbussar från Stockholm, Uppsala och Gävle.",
+   "Med bil från Mälardalen tar du E4 till Tönnebro och sedan väg 83, cirka 3–3,5 timmar.",
+   "För egen matsäck finns en stor värmestuga med mikrovågsugnar vid Skidcenter Norr.",
+   "Under kvällsåkningen går det inte att åka lift från norra till södra sidan."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Train travellers",
+    "Two direct trains a day from Stockholm and Uppsala, about 3 hours, and the train stops in the middle of the village."
+   ],
+   [
+    "Families with children",
+    "Two large children's areas, one on each side of the mountain, with magic carpets, button lifts and the mascot Loa."
+   ],
+   [
+    "Park riders",
+    "A new Järvsö Snowpark this winter with some twenty new rails, plus ski cross, moguls and a children's and junior park."
+   ],
+   [
+    "Night skiers",
+    "Tuesdays and Thursdays until 7.30 pm from 29 December, except New Year's Eve."
+   ]
+  ],
+  "text": [
+   "Järvsö is in Hälsingland, roughly halfway between Stockholm and Åre. Järvsöbacken calls itself a family favourite where most things are close at hand.",
+   "The mountain has two sides, Skidcenter Norr and Bergshotellet on the south side. Both have parking, ski rental and a children's area, and the barbecue fires are lit every day around 11 am."
+  ],
+  "sasong": "According to the resort, lifts and slopes are open daily from 18 December to 4 April 2026/27, 9 am to 4 pm (Christmas Eve 9 am to 2 pm).",
+  "bra": [
+   "A free ski bus meets selected train departures.",
+   "Härjedalingen runs direct buses from Stockholm, Uppsala and Gävle.",
+   "By car from the Stockholm region, take the E4 to Tönnebro and then road 83, about 3–3.5 hours.",
+   "If you bring your own lunch there is a large warming hut with microwaves at Skidcenter Norr.",
+   "During night skiing you cannot take a lift from the north side to the south side."
+  ]
+ }
+}

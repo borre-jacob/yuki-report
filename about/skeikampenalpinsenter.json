@@ -1,0 +1,64 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Backar från grönt till svart, rullband och kälkåkning."
+   ],
+   [
+    "Längdåkare",
+    "Normalt skidföre från oktober till långt in i maj, i spår där högfjället möter skogen."
+   ],
+   [
+    "Parkåkare",
+    "En belyst park med två linjer, röd och blå, vid stolliften (lift E)."
+   ],
+   [
+    "Nybörjare",
+    "Skeikampen Snowsports Academy har undervisning för barn, unga och vuxna."
+   ]
+  ],
+  "text": [
+   "Skeikampen ligger i Gausdal i Innlandet, inte långt från Lillehammer, och är en destination för hela året.",
+   "Förutom utförsåkningen är längdspåren en stor del av vintern här. Skiduthyrningen ligger centralt längst ner i alpinbacken."
+  ],
+  "sasong": "Säsongen 2026/27 har anläggningen enligt orten öppet helger före jul och varje dag från 19 december.",
+  "bra": [
+   "Buss 140/511 går mellan Lillehammer skysstation och Skeikampen.",
+   "Med bil söderifrån tar du E6 förbi Lillehammer och sedan väg 255 in i Gausdal.",
+   "Det går skibuss till backen. Tider finns hos Entur.",
+   "Taxi till och från Skeikampen går att boka hela året hos Gausdal Drosjesentral."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "Slopes from green to black, magic carpets and tobogganing."
+   ],
+   [
+    "Cross-country skiers",
+    "Usually skiable from October well into May, on tracks where the high fells meet the forest."
+   ],
+   [
+    "Park riders",
+    "A floodlit park with two lines, red and blue, by the chairlift (lift E)."
+   ],
+   [
+    "Beginners",
+    "Skeikampen Snowsports Academy teaches children, young people and adults."
+   ]
+  ],
+  "text": [
+   "Skeikampen is in Gausdal in Innlandet, not far from Lillehammer, and is a year-round destination.",
+   "Besides downhill skiing, the cross-country tracks are a big part of winter here. The ski rental is centrally located at the bottom of the alpine slope."
+  ],
+  "sasong": "According to the resort, in the 2026/27 season it is open at weekends before Christmas and every day from 19 December.",
+  "bra": [
+   "Bus 140/511 runs between Lillehammer bus and train terminal and Skeikampen.",
+   "Driving from the south, take the E6 past Lillehammer and then road 255 into Gausdal.",
+   "A ski bus runs to the slopes. See Entur for times.",
+   "Taxis to and from Skeikampen can be booked all year with Gausdal Drosjesentral."
+  ]
+ }
+}
