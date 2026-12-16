@@ -964,6 +964,10 @@ header.top .acctbtn{border-width:1px;font-weight:700}
 .aboutbody .aboutnote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
 .aboutwho{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .aboutwho>div{background:var(--pill);border-radius:10px;padding:10px 12px}.aboutwho b{font-size:14px}.aboutwho p{font-size:13.5px;margin-top:2px}
+.aboutnear{display:flex;flex-wrap:wrap;gap:6px}
+.aboutnear a{background:var(--pill);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none}
+.aboutnear a span{font-weight:500;color:var(--muted)}
+.aboutbody .aboutnote a{color:var(--snow-ink)}
 .aboutlist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.55;color:var(--muted-2)}
 .aboutchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.aboutchips span{color:var(--muted);font-weight:600;margin-right:2px}
 .aboutchips i{font-style:normal;background:var(--snow-soft);color:var(--snow-ink);border-radius:999px;padding:3px 11px;font-weight:600}
@@ -1132,7 +1136,7 @@ if (location.hostname === "yukireport.com"){
       Kartstil: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Topografisk karta: <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>, <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">GSI</a>, <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> och <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a>.
       Lavinprognoser: Japan Avalanche Network, Varsom (NVE), Naturvårdsverket och de europeiska lavinvarningstjänsterna i
       <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>, i USA <a href="https://avalanche.org/" target="_blank" rel="noopener">avalanche.org</a> och i Kanada <a href="https://avalanche.ca/" target="_blank" rel="noopener">Avalanche Canada</a>.
-      Liftstatus och öppningsdatum för norska orter: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
+      Öppna liftar och nedfarter, snödjup i pisten och öppningsdatum för norska orter: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
       Snittet nysnö per säsong är modellerat av Open-Meteo (ERA5) på ortens mellanhöjd, snitt för tio säsonger.
       Snödjupet per månad för orter i Norge och delar av Sverige är modellerat av <a href="https://www.senorge.no/" target="_blank" rel="noopener">NVE (seNorge)</a>, licens NLOD.
       Koordinater för orterna är ungefärliga.</p>
@@ -1150,7 +1154,7 @@ if (location.hostname === "yukireport.com"){
       Map style: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Topographic map: <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a>, <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">GSI</a>, <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> and <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a>.
       Avalanche bulletins: Japan Avalanche Network, Varsom (NVE), the Swedish Environmental Protection Agency and the European avalanche warning services in
       <a href="https://www.avalanches.org/" target="_blank" rel="noopener">EAWS</a>, in the USA <a href="https://avalanche.org/" target="_blank" rel="noopener">avalanche.org</a> and in Canada <a href="https://avalanche.ca/" target="_blank" rel="noopener">Avalanche Canada</a>.
-      Lift status and opening dates for Norwegian resorts: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
+      Open lifts and pistes, piste snow depth and opening dates for Norwegian resorts: <a href="https://fnugg.no/" target="_blank" rel="noopener">fnugg.no</a>.
       The average new snow per season is modelled by Open-Meteo (ERA5) at the resort's mid height, averaged over ten seasons.
       Monthly snow depth for resorts in Norway and parts of Sweden is modelled by <a href="https://www.senorge.no/" target="_blank" rel="noopener">NVE (seNorge)</a>, licence NLOD.
       Resort coordinates are approximate.</p>
@@ -3204,6 +3208,7 @@ async function loadLifts(r){
   const d = (await liftsData())?.resorts?.[r.id];
   const el = $("#liftstat");
   if (!d || !el || curId() !== r.id) return;
+  document.title = resortTitle(r, $("#dview")?.dataset.tab);
   if (fcData?.r.id === r.id && pisteReport(r)) drawForecast();    // the summary also tells the snow depth in the piste
   const now = osloNow(), opens = d.opens && d.opens < "2049" ? d.opens : null;
   const hrs = iso => d.ex?.[iso] || d.hours?.[dowOf(iso)] || null;                // [from, to, closed]
@@ -3316,27 +3321,111 @@ function snowDepthChart(r, c, cl){
          `Modelled average ${cl.seasons}. New snow at mid height (${midH(r)}). Snow depth is natural snow at about ${uH(c.dh)}, not on the pistes, and can be off by around 30%. The curve is smoothed between the monthly averages.`)
         : T(`Modellerad nysnö på ortens mellanhöjd (${midH(r)}), snitt ${cl.seasons}. Inte snödjup.`, `Modelled new snow at the resort's mid height (${midH(r)}), average ${cl.seasons}. Not snow depth.`)}</p></div>`;
 }
+// (OSM aerialway types, Swedish one and many, English one and many): the same groups as LIFT_GROUPS in tools/build_site.py
+const LIFT_GROUPS = [
+  [["gondola", "cable_car", "mixed_lift"], ["gondol eller kabinbana", "gondoler och kabinbanor"], ["gondola or cable car", "gondolas and cable cars"]],
+  [["chair_lift"], ["stollift", "stolliftar"], ["chairlift", "chairlifts"]],
+  [["t-bar", "j-bar", "platter", "drag_lift", "rope_tow"], ["släplift", "släpliftar"], ["drag lift", "drag lifts"]],
+  [["magic_carpet"], ["rullband", "rullband"], ["magic carpet", "magic carpets"]],
+];
+const listed = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + T(" och ", " and ") + a[a.length - 1];
+// How many lifts and pistes: fnugg.no's totals first (Norway), else OpenStreetMap's (lift_facts in tools/build_site.py)
+function liftFacts(r, lifts){
+  if (isTour(r)) return null;
+  const groups = LIFT_GROUPS.map(([types]) => lifts.filter(l => types.includes(l[0])).length), sum = groups.reduce((a, b) => a + b, 0);
+  const d = liftsDone?.resorts?.[r.id], official = d?.count || 0, total = official || sum;
+  if (!total) return null;
+  const split = sum && (!official || Math.abs(sum - official) <= .2 * official)
+    ? listed(groups.map((n, i) => n && `${n} ${T(LIFT_GROUPS[i][1][+(n > 1)], LIFT_GROUPS[i][2][+(n > 1)])}`).filter(Boolean)) : "";
+  return {total, split, official: !!official, pistes: d?.slopes?.[1] || 0};
+}
+// "mån–fre 9:00–15:30, lör–sön 9:30–16:00" from fnugg.no's hours per weekday, or "" when they are not all known
+function hoursText(hours){
+  const names = T("mån tis ons tor fre lör sön", "Mon Tue Wed Thu Fri Sat Sun").split(" "), days = [];
+  for (let i = 0; i < 7; i++){
+    const h = hours?.[i];
+    if (!h || (!h[2] && !(h[0] && h[1]))) return "";
+    days.push(h[2] ? T("stängt", "closed") : `${h[0].replace(/^0/, "")}–${h[1].replace(/^0/, "")}`);
+  }
+  const runs = [];
+  for (let i = 1, start = 0; i <= 7; i++) if (i === 7 || days[i] !== days[start]){
+    runs.push(`${names[start]}${i - 1 > start ? "–" + names[i - 1] : ""} ${days[start]}`);
+    start = i;
+  }
+  return runs.join(", ");
+}
+// What is true right now (now_status in tools/build_site.py): the snow depth the resort reports or the nearest station's,
+// and in Norway what is open and the season. Counts of what is open only while the resort says it is open.
+function nowBlock(r){
+  const d = isTour(r) ? null : liftsDone?.resorts?.[r.id], m = measuredDepth(r), tiles = [], notes = [];
+  const today = new Date().toISOString().slice(0, 10);
+  const age = t => Math.round((Date.parse(today) - Date.parse(String(t).slice(0, 10))) / 864e5);
+  const day = (t, o) => new Date(String(t).slice(0, 10) + "T12:00:00Z").toLocaleDateString(LOCALE, {day: "numeric", month: "long", timeZone: "UTC", ...o});
+  const tile = (k, v) => tiles.push(`<div><span>${k}</span><b>${v}</b></div>`);
+  const fresh = Object.values(d?.snow || {}).filter(z => age(z[2]) <= 7);
+  let reported = "";
+  [T("I pisten", "On piste"), T("I terrängen", "Off piste")].forEach((k, i) => {
+    const zones = fresh.filter(z => z[i] > 0);
+    if (!zones.length) return;
+    const v = zones.map(z => z[i]), lo = Math.min(...v), hi = Math.max(...v);
+    tile(k, lo === hi ? uSnow(lo, 0) : `${uSnowN(lo, 0)}–${uSnow(hi, 0)}`);
+    reported = zones.map(z => z[2]).concat(reported).sort().pop();
+  });
+  if (reported) notes.push(T(`Snödjup rapporterat av anläggningen ${day(reported)}.`, `Snow depth reported by the resort on ${day(reported)}.`));
+  if (m && !fresh.some(z => z[0] > 0)){   // a station beside the resort's own piste figure would only look like a contradiction
+    tile(T("Snödjup", "Snow depth"), uSnow(m.cm, 0));
+    notes.push(T(`Uppmätt${m.alt ? ` på ${uH(m.alt)}` : ""} vid ${esc(m.name)} ${day(new Date(m.t).toISOString())} (${m.src}).`,
+      `Measured${m.alt ? ` at ${uH(m.alt)}` : ""} at ${esc(m.name)} on ${day(new Date(m.t).toISOString())} (${m.src}).`));
+  }
+  if (d?.isOpen && d.upd && age(d.upd) <= 2){
+    if (d.slopes?.[1]) tile(T("Nedfarter öppna", "Pistes open"), `${d.slopes[0]} / ${d.slopes[1]}`);
+    if (d.count) tile(T("Liftar öppna", "Lifts open"), `${d.open} / ${d.count}`);
+    const h = hoursText(d.hours);
+    if (h) notes.push(T(`Liftarnas öppettider: ${h}.`, `Lift opening hours: ${h}.`));
+  } else if (d && !d.isOpen)
+    notes.push(T(`Öppna backar: fnugg.no har inte markerat ${esc(r.name)} som öppet just nu.`, `Open slopes: fnugg.no does not list ${esc(r.name)} as open right now.`));
+  if (d?.opens && d.closes && d.opens < "2049" && d.closes.slice(0, 10) >= today){
+    const y = {day: "numeric", month: "long", year: "numeric"};
+    notes.push(T(`Säsongen: ${day(d.opens, y)} – ${day(d.closes, y)}.`, `The season: ${day(d.opens, y)} – ${day(d.closes, y)}.`));
+  }
+  if (!tiles.length && !notes.length) return "";
+  return `<div><h4>${T("Snörapport just nu", "Snow report right now")}</h4>${tiles.length ? `<div class="aboutfacts">${tiles.join("")}</div>` : ""}
+    <p class="aboutnote">${notes.join(" ")}${d ? ` ${T("Källa", "Source")}: <a href="https://fnugg.no${esc(d.path || "/")}" target="_blank" rel="noopener">fnugg.no</a>` : ""}</p></div>`;
+}
 async function loadAbout(r){
-  const [d, cl] = await Promise.all([aboutData(r.id), climateData()]);
+  const [d, cl, , , pl] = await Promise.all([aboutData(r.id), climateData(), liftsData(), obsData(r.area), loadPlaces(r).catch(() => null)]);
   if (curId() !== r.id || !$("#about")) return;
+  const lf = liftFacts(r, pl?.lifts || []);
+  const near = RESORTS.filter(x => x.id !== r.id && !isTour(x)).map(x => [x, distKm(r.lat, r.lon, x.lat, x.lon)])
+    .sort((a, b) => a[1] - b[1]).slice(0, 4).filter(p => p[1] <= 100);
   const c = r.area === "japan" ? null : cl?.resorts?.[r.id], tour = isTour(r), vert = r.top - r.base;   // no snow figures for Japan: the reanalysis gives far too little there
   const who = d?.passar || [], pts = d?.bra || [], text = d?.text || [];
   const tile = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
   const tiles = [
     ...(tour ? [tile(T("Start", "Start"), uH(r.base)), tile(T("Topp", "Top"), uH(r.top)), tile(T("Höjdmeter upp", "Climb"), uH(vert))]
-             : [tile(T("Topp", "Top"), uH(r.top)), tile(T("Dalnivå", "Base"), uH(r.base)), tile(T("Höjdskillnad", "Vertical"), uH(vert))]),
+             : [tile(T("Topp", "Top"), uH(r.top)), tile(T("Dalnivå", "Base"), uH(r.base)), tile(T("Fallhöjd", "Vertical drop"), uH(vert))]),
+    ...(lf ? [tile(T("Liftar", "Lifts"), lf.total)] : []),
+    ...(lf?.pistes ? [tile(T("Nedfarter", "Pistes"), lf.pistes)] : []),
     ...(c ? [tile(T("Snö per säsong", "Snow per season"), "≈ " + snowCm(c.s))] : []),
   ];
+  const liftNote = lf?.split ? `<p class="aboutnote">${T("Lifttyper", "Lift types")}: ${lf.split} (${T("enligt OpenStreetMap", "from OpenStreetMap")}).</p>` : "";
   const chart = !c ? "" : snowDepthChart(r, c, cl);
   $("#about").innerHTML = `<h3>${T("Om", "About")} ${esc(r.name)}</h3>
     <div class="aboutbody">
-      <div class="aboutfacts">${tiles.join("")}</div>
+      ${nowBlock(r)}
+      <div><div class="aboutfacts">${tiles.join("")}</div>${liftNote}</div>
       ${chart}
       ${who.length ? `<div><h4>${T("Passar för", "Suits")}</h4><div class="aboutwho">${who.map(([k, v]) => `<div><b>${esc(k)}</b><p>${esc(v)}</p></div>`).join("")}</div></div>` : ""}
       ${text.length ? `<div><h4>${T("Om orten", "The resort")}</h4>${text.map(t => `<p>${esc(t)}</p>`).join("")}</div>` : ""}
       ${d?.sasong ? `<div><h4>${T("Säsong", "Season")}</h4><p>${esc(d.sasong)}</p></div>` : ""}
       ${pts.length ? `<div><h4>${T("Bra att veta", "Good to know")}</h4><ul class="aboutlist">${pts.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+      ${near.length ? `<div><h4>${T("Skidorter nära", "Ski resorts near")} ${esc(r.name)}</h4><div class="aboutnear">${near.map(([x, km]) =>
+          `<a href="${pathOf(x.id)}" data-near="${x.id}">${esc(x.name)} <span>${Math.max(1, Math.round(km))} km</span></a>`).join("")}</div></div>` : ""}
     </div>`;
+  $("#about").querySelectorAll("[data-near]").forEach(a => a.onclick = e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // a new tab or window, as any link
+    e.preventDefault(); go(a.dataset.near); scrollTo(0, 0);
+  });
   // The short version on the overview, with a way to the whole page
   const ov = $("#ov-about");
   if (ov) ov.innerHTML = `<h3>${T("Om", "About")} ${esc(r.name)}</h3>${text[0] ? `<p>${esc(text[0])}</p>` : ""}
@@ -4745,9 +4834,12 @@ let poiLayer = null, liftLayer = null, liftOn = true;
 // Facility rows: [type, name, japaneseName, lat, lon, description, openingHours, kmFromResort, website, phone]
 const PLACES_DIR = "data/osm/places/";
 const placeCache = {};
-const POI_MAX_KM = 10;
-async function loadPlaces(r){
-  if (placeCache[r.id]) return placeCache[r.id];
+const POI_MAX_KM = 10, placeWait = {};
+function loadPlaces(r){
+  if (placeCache[r.id]) return Promise.resolve(placeCache[r.id]);
+  return placeWait[r.id] ||= fetchPlaces(r).finally(() => delete placeWait[r.id]);
+}
+async function fetchPlaces(r){
   const res = await fetch(PLACES_DIR + r.id + ".json");
   if (!res.ok) throw new Error(res.status === 404 ? T("ingen sparad data för orten", "no saved data for the resort") : T("kunde inte hämta platserna", "could not fetch the places"));
   const {pois = [], lifts = []} = await res.json();
@@ -6118,9 +6210,19 @@ const tabOfHash = () => (DTABS.find(t => t[1] && t[1] === location.hash.slice(1)
 // Om orten is a page of its own, /sv/<id>/om/, so search engines can index it; the other pages keep their #hash
 const tabOfUrl = () => curId() && /\/om\/?$/.test(location.pathname) ? "om" : tabOfHash();
 const tabHref = (id, t) => pathOf(id) + (t === "om" ? "om/" : DTABS.find(x => x[0] === t)?.[1] ? "#" + DTABS.find(x => x[0] === t)[1] : "");
-const resortTitle = (rr, t) => t === "om"
-  ? T(`Om ${rr.name}: passar för, säsong och snö per år | Yuki Report`, `About ${rr.name}: who it suits, season and snowfall | Yuki Report`)
-  : T(`${rr.name}: snöprognos, puder och lavinläge | Yuki Report`, `${rr.name} snow forecast, powder and avalanche conditions | Yuki Report`);
+// The words are the ones people search for, and the same as in tools/build_site.py
+const resortTitle = (rr, t) => {
+  const tour = isTour(rr), n = rr.name;
+  if (t === "om") return tour
+    ? T(`Om ${n}: höjdmeter, säsong och snö | Yuki Report`, `About ${n}: climb, season and snowfall | Yuki Report`)
+    : rr.area === "scandinavia" || rr.area === "alps"
+      ? T(`Om ${n}: fallhöjd, liftar och snö per säsong | Yuki Report`, `About ${n}: vertical drop, lifts and snowfall | Yuki Report`)
+      : T(`Om ${n}: fallhöjd, liftar och fakta | Yuki Report`, `About ${n}: vertical drop, lifts and facts | Yuki Report`);
+  if (tour) return T(`${n} topptur: snödjup, snöprognos och lavinläge | Yuki Report`, `${n} ski tour: snow depth, forecast and avalanche conditions | Yuki Report`);
+  return liftsDone?.resorts?.[rr.id]   // open slopes are only known where fnugg.no has the resort (Norway)
+    ? T(`${n}: snödjup, öppna backar och snöprognos | Yuki Report`, `${n} snow report: snow depth, open slopes and forecast | Yuki Report`)
+    : T(`${n}: snödjup, snörapport och snöprognos | Yuki Report`, `${n} snow report: snow depth and forecast | Yuki Report`);
+};
 let shownId = "", mapShow = () => {};
 function setTab(t, push = true){
   const view = $("#dview");
