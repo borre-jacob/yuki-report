@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Barnbacke med skibånd för de minsta."
+   ],
+   [
+    "Kvällsåkare",
+    "T-lift med flomlys och kvällsåkning flera gånger i veckan enligt orten."
+   ],
+   [
+    "Nybörjare",
+    "Backar med varierande svårighet enligt orten."
+   ],
+   [
+    "Toppturare",
+    "Snedalsknuten ovanför liften är ett mål för en topptur enligt orten."
+   ]
+  ],
+  "text": [
+   "Bjørnestad Skisenter är en liten familjeanläggning i Agder. Orten beskriver en vänlig stämning och backar som passar olika nivåer.",
+   "Orten har snötillverkning, och inför säsongen 2026/27 förlängs barnbacken med ett längre skibånd."
+  ],
+  "bra": [
+   "Enligt orten finns det även bra terräng för längdåkning strax ovanför liften.",
+   "Säsongskort säljs med rabatt under hösten enligt orten. Kolla orten för öppettider.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A children's slope with a conveyor belt for the youngest."
+   ],
+   [
+    "Evening skiers",
+    "A T-bar with floodlights and evening skiing several times a week, according to the resort."
+   ],
+   [
+    "Beginners",
+    "Slopes of varying difficulty, according to the resort."
+   ],
+   [
+    "Ski tourers",
+    "Snedalsknuten above the lift is a goal for a ski tour, according to the resort."
+   ]
+  ],
+  "text": [
+   "Bjørnestad Skisenter is a small family area in Agder. The resort describes a friendly feel and slopes that suit different levels.",
+   "The resort has snowmaking, and for the 2026/27 season the children's slope is being extended with a longer conveyor belt."
+  ],
+  "bra": [
+   "According to the resort there is also good terrain for cross-country skiing just above the lift.",
+   "Season passes are sold at a discount in the autumn, according to the resort. Check with the resort for opening hours.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

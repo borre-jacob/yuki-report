@@ -1,0 +1,52 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Nybörjare",
+    "En mycket liten backe med bygellift enligt skidportaler."
+   ],
+   [
+    "Familjer",
+    "Lugn skiddag nära byn Tisleidalen."
+   ],
+   [
+    "Besökare i Valdres",
+    "Ett enkelt komplement till de större anläggningarna."
+   ]
+  ],
+  "text": [
+   "Brattstølen Skisenter är en mycket liten anläggning i Tisleidalen i Valdres. Enligt skidportaler har den en lift och cirka en kilometer nedfart.",
+   "Det är svårt att hitta aktuella uppgifter om driften. Kolla med orten eller kommunen om liften är i drift innan du åker."
+  ],
+  "bra": [
+   "Större alternativ i närheten är Valdres Alpinsenter i Aurdal.",
+   "Uppgifterna kommer från skidportaler och kan vara inaktuella.",
+   "Öppettiderna varierar med väder och snö enligt skidportalerna."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Beginners",
+    "A very small slope with a J-bar lift, according to ski portals."
+   ],
+   [
+    "Families",
+    "A calm ski day near the village of Tisleidalen."
+   ],
+   [
+    "Visitors to Valdres",
+    "A simple complement to the larger areas."
+   ]
+  ],
+  "text": [
+   "Brattstølen Skisenter is a very small area in Tisleidalen in Valdres. According to ski portals it has one lift and about one kilometre of run.",
+   "It is hard to find current information about operations. Check with the resort or the municipality whether the lift is running before you go."
+  ],
+  "bra": [
+   "A larger option nearby is Valdres Alpinsenter in Aurdal.",
+   "The information comes from ski portals and may be out of date.",
+   "Opening hours vary with weather and snow, according to the ski portals."
+  ]
+ }
+}
