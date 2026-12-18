@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Besökare i Kiruna",
+    "En skidtur alldeles vid staden."
+   ],
+   [
+    "Kvällsåkare",
+    "Enligt turistsidan Kiruna Lapland är backen öppen kvällstid vissa vardagar."
+   ],
+   [
+    "Familjer",
+    "En enkel backe där biljetter köps på plats i automat."
+   ],
+   [
+    "Nybörjare",
+    "Liten backe för att prova skidåkning under norrskensvintern."
+   ]
+  ],
+  "text": [
+   "Luossavaarabacken ligger på berget Luossavaara, alldeles vid Kiruna. Liften drivs av Tekniska Verken.",
+   "Öppettiderna skiljer sig mellan källor och ändras vid helger. Kolla operatörens Facebook-sida eller ring innan du åker."
+  ],
+  "bra": [
+   "Enligt Kiruna Lapland stänger backen vid mer än 20 minusgrader eller vid kraftig vind.",
+   "Biljetter köps i en kortautomat på plats enligt Kiruna Lapland.",
+   "Klä dig varmt. Det kan vara mycket kallt i Kiruna under vintern."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Visitors to Kiruna",
+    "A ski outing right by the town."
+   ],
+   [
+    "Evening skiers",
+    "According to Kiruna Lapland the slope is open in the evening on some weekdays."
+   ],
+   [
+    "Families",
+    "A simple slope where you buy tickets on site at a machine."
+   ],
+   [
+    "Beginners",
+    "A small slope for trying skiing during the Arctic winter."
+   ]
+  ],
+  "text": [
+   "Luossavaarabacken is on Luossavaara mountain, right by Kiruna. The lift is run by Tekniska Verken.",
+   "Opening hours differ between sources and change around holidays. Check the operator's Facebook page or call before you go."
+  ],
+  "bra": [
+   "According to Kiruna Lapland the slope closes when it is colder than -20 °C or in strong wind.",
+   "According to Kiruna Lapland, tickets are bought at a card machine on site.",
+   "Dress warmly. It can be very cold in Kiruna in winter."
+  ]
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Liten lokal backe med barnområde."
+   ],
+   [
+    "Nybörjare",
+    "Enkel barnlift för de första åken."
+   ],
+   [
+    "Längdåkare",
+    "Backen ligger intill Vasaloppsspåret."
+   ],
+   [
+    "Mora-besökare",
+    "En kort skidtur nära Mora."
+   ]
+  ],
+  "text": [
+   "Gopshusbacken ligger i byn Gopshus i Mora kommun, Dalarna. Backen drivs av en lokal klubb, IFK Mora Alpina klubb.",
+   "Säsongen beror på naturlig snö. Enligt skidportaler är den normalt från mitten av december till mitten av april."
+  ],
+  "bra": [
+   "Backen har enligt skidportaler en T-lift och en liten barnlift.",
+   "Kolla öppettider och snöläge innan du åker. Små lokala backar öppnar när snön och klubben tillåter.",
+   "Backen ligger i byn Gopshus, en bit utanför Mora."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A small local slope with a children's area."
+   ],
+   [
+    "Beginners",
+    "A simple children's lift for the first runs."
+   ],
+   [
+    "Cross-country skiers",
+    "The slope is right next to the Vasaloppet trail."
+   ],
+   [
+    "Visitors to Mora",
+    "A short ski outing near Mora."
+   ]
+  ],
+  "text": [
+   "Gopshusbacken is in the village of Gopshus in Mora municipality, Dalarna. The slope is run by a local club, IFK Mora Alpina klubb.",
+   "The season depends on natural snow. According to ski portals it normally runs from mid-December to mid-April."
+  ],
+  "bra": [
+   "According to ski portals, the slope has a T-bar and a small children's lift.",
+   "Check opening hours and snow conditions before you go. Small local slopes open when the snow and the club allow.",
+   "The slope is in the village of Gopshus, a short way outside Mora."
+  ]
+ }
+}

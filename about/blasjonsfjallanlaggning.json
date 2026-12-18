@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Nybörjare",
+    "Backarna är mest lättåkta enligt skidportaler."
+   ],
+   [
+    "Familjer",
+    "Liten anläggning med stugor i närheten."
+   ],
+   [
+    "Carvingåkare",
+    "Breda, preparerade backar på södra sidan av Mesklumpen."
+   ],
+   [
+    "Friåkare",
+    "Orten har möjligheter för åkning utanför pisterna."
+   ]
+  ],
+  "text": [
+   "Blåsjöns Fjällanläggning ligger i norra Jämtland, nära gränsen till Norge. Det är en liten anläggning med lugn stämning.",
+   "Siffror för backar, liftar och säsong skiljer sig mellan skidportalerna. Kolla orten för aktuella uppgifter."
+  ],
+  "bra": [
+   "Boendet består mest av stugor. Det finns också camping i närbyn Jormvattnet enligt skidportaler.",
+   "Restaurangen Fjällripan finns i närheten enligt skidportaler.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Beginners",
+    "The slopes are mostly easy, according to ski portals."
+   ],
+   [
+    "Families",
+    "A small area with cabins nearby."
+   ],
+   [
+    "Carvers",
+    "Wide, groomed slopes on the south side of Mesklumpen."
+   ],
+   [
+    "Freeriders",
+    "The area offers options for skiing off the pistes."
+   ]
+  ],
+  "text": [
+   "Blåsjöns Fjällanläggning is in northern Jämtland, close to the Norwegian border. It is a small area with a calm feel.",
+   "Figures for slopes, lifts and season differ between ski portals. Check with the resort for current information."
+  ],
+  "bra": [
+   "Accommodation is mostly cabins. According to ski portals there is also camping in the nearby village of Jormvattnet.",
+   "According to ski portals, the Fjällripan restaurant is nearby.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

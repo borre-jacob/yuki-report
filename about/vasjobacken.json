@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Stockholmare",
+    "En skidbacke i Sollentuna, norr om Stockholm."
+   ],
+   [
+    "Barn och nybörjare",
+    "Barnskidskola från 4 år i Väsjöbacken enligt Ski Stockholm."
+   ],
+   [
+    "Hemmaåkare",
+    "Säsongskortet SkiPass gäller i tre backar."
+   ],
+   [
+    "Efter jobbet",
+    "Backen har dag- och timkort enligt Ski Stockholm."
+   ]
+  ],
+  "text": [
+   "Väsjöbacken ligger i Sollentuna. Den drivs under varumärket Ski Stockholm, tillsammans med Ekebyhovsbacken på Ekerö och Ekholmsnäsbacken på Lidingö.",
+   "Liftkortet heter SkiPass och gäller i alla tre backarna."
+  ],
+  "bra": [
+   "Alla som åker behöver ett giltigt SkiPass, även små barn.",
+   "Dag- och timkort börjar säljas när backen har öppnat för säsongen.",
+   "Säsongskortet går att betala med friskvårdsbidrag via Epassi eller Benify."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Stockholmers",
+    "A ski slope in Sollentuna, north of Stockholm."
+   ],
+   [
+    "Children and beginners",
+    "Children's ski school from age 4 at Väsjöbacken, according to Ski Stockholm."
+   ],
+   [
+    "Regulars",
+    "The SkiPass season pass is valid at three slopes."
+   ],
+   [
+    "After work",
+    "The slope sells day and hourly passes, according to Ski Stockholm."
+   ]
+  ],
+  "text": [
+   "Väsjöbacken is in Sollentuna. It is run under the Ski Stockholm brand, together with Ekebyhovsbacken on Ekerö and Ekholmsnäsbacken on Lidingö.",
+   "The lift pass is called SkiPass and is valid at all three slopes."
+  ],
+  "bra": [
+   "Everyone who skis needs a valid SkiPass, including small children.",
+   "Day and hourly passes go on sale once the slope has opened for the season.",
+   "The season pass can be paid with a wellness allowance through Epassi or Benify."
+  ]
+ }
+}

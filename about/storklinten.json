@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Enligt orten åker barn under 8 år gratis. De behöver ett Keycard med gratis skipass."
+   ],
+   [
+    "Nybörjare",
+    "Skidskola utan förkunskapskrav, och utrustning går att hyra."
+   ],
+   [
+    "Dagsåkare från Boden och Luleå",
+    "Cirka 30 minuter från Boden och 50 minuter från Luleå enligt orten."
+   ],
+   [
+    "Efterskidare",
+    "Restaurang med afterski."
+   ]
+  ],
+  "text": [
+   "Storklinten ligger i Edeforsbygden, norr om Boden. Orten har både alpint och aktiviteter som fiske, längdskidor och skoter.",
+   "Aktuella öppettider för liftar och backar finns i ortens säsongsguide."
+  ],
+  "bra": [
+   "All åkning i åkbandet i barnområdet är gratis enligt orten.",
+   "Skidpass köps enklast online, eller i skidshopen vid den stora parkeringen.",
+   "Skiduthyrning finns på plats."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "According to the resort, children under 8 ski for free. They need a Keycard with a free ski pass."
+   ],
+   [
+    "Beginners",
+    "A ski school with no prior experience required, and equipment can be rented."
+   ],
+   [
+    "Day trippers from Boden and Luleå",
+    "About 30 minutes from Boden and 50 minutes from Luleå, according to the resort."
+   ],
+   [
+    "Après-ski",
+    "A restaurant with après-ski."
+   ]
+  ],
+  "text": [
+   "Storklinten is in Edeforsbygden, north of Boden. The resort offers both alpine skiing and activities such as fishing, cross-country skiing and snowmobiling.",
+   "Current opening hours for lifts and slopes are in the resort's season guide."
+  ],
+  "bra": [
+   "According to the resort, all use of the conveyor belt in the children's area is free.",
+   "Ski passes are easiest to buy online, or at the ski shop by the large car park.",
+   "Ski rental is available on site."
+  ]
+ }
+}

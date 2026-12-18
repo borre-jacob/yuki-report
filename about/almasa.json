@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Liten anläggning med lugn stämning."
+   ],
+   [
+    "Nybörjare",
+    "Backarna är mest lätta enligt skidportaler."
+   ],
+   [
+    "Skogsåkare",
+    "Besökare nämner bra skogsåkning när det är mycket snö."
+   ],
+   [
+    "Besökare i Åre-trakten",
+    "Ett lugnare alternativ utanför de stora orterna."
+   ]
+  ],
+  "text": [
+   "Almåsa Alpin ligger i Offerdals fjäll i Jämtland, en bit från Åre och Östersund. Närmaste byar är Offerdal och Änge.",
+   "Uppgifter om liftar och backar kommer från skidportaler och kan vara inaktuella."
+  ],
+  "bra": [
+   "Besökare beskriver en liten funpark.",
+   "Kolla öppettider och priser innan du åker. Uppgifterna skiljer sig mellan sajter.",
+   "Närmaste byar är Offerdal och Änge, båda ungefär 6 km från backen enligt skidportaler."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A small area with a calm feel."
+   ],
+   [
+    "Beginners",
+    "The slopes are mostly easy, according to ski portals."
+   ],
+   [
+    "Tree skiers",
+    "Visitors mention good tree skiing when there is plenty of snow."
+   ],
+   [
+    "Visitors to the Åre area",
+    "A quieter option away from the big resorts."
+   ]
+  ],
+  "text": [
+   "Almåsa Alpin is in the Offerdal mountains in Jämtland, a bit from Åre and Östersund. The nearest villages are Offerdal and Änge.",
+   "Details on lifts and slopes come from ski portals and may be out of date."
+  ],
+  "bra": [
+   "Visitors describe a small fun park.",
+   "Check opening hours and prices before you go. Details differ between sites.",
+   "The nearest villages are Offerdal and Änge, both about 6 km from the slope according to ski portals."
+  ]
+ }
+}

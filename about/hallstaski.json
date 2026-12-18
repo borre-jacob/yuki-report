@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Flera backar och belysta kvällar enligt Naturkartan."
+   ],
+   [
+    "Kvällsåkare",
+    "Fyra av backarna är belysta enligt Naturkartan."
+   ],
+   [
+    "Längdåkare",
+    "Belysta spår och längre turer när snön tillåter."
+   ],
+   [
+    "Nybörjare",
+    "Backar med olika svårighetsgrad."
+   ]
+  ],
+  "text": [
+   "Hallsta Ski är namnet på aktiviteterna vid Hallstaberget i Sollefteå. Backen byggdes på 1940-talet och är en av Sveriges äldsta enligt Naturkartan.",
+   "Både alpint och längdskidåkning finns på samma ställe."
+  ],
+  "bra": [
+   "Enligt Naturkartan har området snötillverkning, så det kan öppna tidigt och hålla öppet till långt in i april.",
+   "Antalet liftar skiljer sig mellan källorna. Kolla orten för aktuell information.",
+   "Öppettiderna varierar med väder och helger."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "Several slopes and lit evenings, according to Naturkartan."
+   ],
+   [
+    "Evening skiers",
+    "Four of the slopes are lit, according to Naturkartan."
+   ],
+   [
+    "Cross-country skiers",
+    "Lit tracks and longer tours when the snow allows."
+   ],
+   [
+    "Beginners",
+    "Slopes of different difficulty levels."
+   ]
+  ],
+  "text": [
+   "Hallsta Ski is the name for the activities at Hallstaberget in Sollefteå. The slope was built in the 1940s and is one of the oldest in Sweden, according to Naturkartan.",
+   "Both alpine and cross-country skiing are available in the same place."
+  ],
+  "bra": [
+   "According to Naturkartan the area has snowmaking, so it can open early and stay open well into April.",
+   "The number of lifts differs between sources. Check with the resort for current information.",
+   "Opening hours vary with weather and holidays."
+  ]
+ }
+}
