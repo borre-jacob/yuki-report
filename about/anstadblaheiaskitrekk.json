@@ -1,0 +1,58 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Liten anläggning med T-lift, belysning och snötillverkning enligt skidportaler."
+   ],
+   [
+    "Kvällsåkare",
+    "Skidportaler anger att kvällsåkning finns."
+   ],
+   [
+    "Nybörjare och medelgoda",
+    "Enligt skidportaler är nedfarterna lätta till medelsvåra."
+   ],
+   [
+    "Besökare i Vesterålen",
+    "Enligt Finn.no den enda alpinanläggningen i Vesterålen."
+   ]
+  ],
+  "text": [
+   "Ånstadblåheia ligger cirka 6 km från Sortland centrum, på sydsidan av berget Ånstadblåheia. Enligt skidportaler går en T-lift från 1979 upp i backen.",
+   "Anläggningen har snötillverkning och en dalnedfart enligt skidportaler."
+  ],
+  "bra": [
+   "Uppgifterna om höjd och antal backar skiljer sig mellan källor.",
+   "Kolla orten för aktuell status, eftersom live-uppgifter om liften saknas på flera sajter."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A small area with a T-bar, lighting and snowmaking, according to ski portals."
+   ],
+   [
+    "Evening skiers",
+    "Ski portals say evening skiing is available."
+   ],
+   [
+    "Beginners and intermediates",
+    "According to ski portals the runs are easy to intermediate."
+   ],
+   [
+    "Visitors to Vesterålen",
+    "According to Finn.no the only alpine area in Vesterålen."
+   ]
+  ],
+  "text": [
+   "Ånstadblåheia is about 6 km from Sortland town centre, on the south side of the mountain Ånstadblåheia. According to ski portals a T-bar from 1979 goes up the slope.",
+   "The area has snowmaking and a valley run, according to ski portals."
+  ],
+  "bra": [
+   "Figures for height and number of slopes differ between sources.",
+   "Check with the resort for current status, since live information about the lift is missing on several sites."
+  ]
+ }
+}

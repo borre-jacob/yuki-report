@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Egen barnlift och anpassade nedfarter med hopp och lekar enligt orten."
+   ],
+   [
+    "Aktiva alpinister",
+    "Flera tekniskt krävande nedfarter enligt orten."
+   ],
+   [
+    "Toppturare",
+    "Orten nämner toppturentusiaster som en av sina målgrupper."
+   ],
+   [
+    "Husbilsfolk",
+    "Uppställningsplats med el för cirka 20 husbilar enligt orten."
+   ]
+  ],
+  "text": [
+   "Sollifjellet alpinsenter ligger bara 8 kilometer från Harstad och beskrivs av orten som ett stadsnära skidområde. Enligt orten finns fem nedfarter, en skidlift, akebacke och café.",
+   "Säsongen är normalt från mitten av december till mitten av maj enligt orten."
+  ],
+  "bra": [
+   "Två nedfarter är flombelysta från toppen till foten enligt orten.",
+   "Parkeringen har plats för cirka 350 bilar enligt orten.",
+   "Privatlektioner och gruppskidskola finns i samarbete med skidinstruktörer.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "A children's lift of its own and adapted runs with jumps and play elements, according to the resort."
+   ],
+   [
+    "Active alpine skiers",
+    "Several technically demanding runs, according to the resort."
+   ],
+   [
+    "Ski tourers",
+    "The resort lists ski touring enthusiasts among its target groups."
+   ],
+   [
+    "Motorhome travellers",
+    "A pitch with power for about 20 motorhomes, according to the resort."
+   ]
+  ],
+  "text": [
+   "Sollifjellet alpinsenter is only 8 kilometres from Harstad and is described by the resort as an urban ski area. According to the resort there are five runs, one ski lift, a sledding run and a café.",
+   "The season is normally from mid-December to mid-May, according to the resort."
+  ],
+  "bra": [
+   "Two runs are floodlit from top to bottom, according to the resort.",
+   "The car park has room for about 350 cars, according to the resort.",
+   "Private lessons and group ski school are available in cooperation with ski instructors.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

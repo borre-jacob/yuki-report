@@ -1,0 +1,58 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Lokalbor",
+    "Liten ideellt driven anläggning vid Misvær."
+   ],
+   [
+    "Familjer",
+    "Enkel backe med en lift."
+   ],
+   [
+    "Nybörjare",
+    "Lugnt tempo i en liten backe."
+   ],
+   [
+    "Besökare i Bodø-trakten",
+    "En skiddag utanför staden."
+   ]
+  ],
+  "text": [
+   "Vestvatn alpinanlegg, även kallat Vestvatnlia, ligger vid Misvær i Nordland. Anläggningen drivs ideellt av Misvær Idrettslag och har varit i drift sedan oktober 2020 enligt Skiperformance.",
+   "Huvudsäsongen anges som november till april."
+  ],
+  "bra": [
+   "Uppgifterna om höjd och längd skiljer sig mellan källor.",
+   "Eftersom anläggningen drivs av frivilliga kan öppettiderna vara begränsade. Kolla klubben innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Locals",
+    "A small, volunteer-run area by Misvær."
+   ],
+   [
+    "Families",
+    "A simple slope with one lift."
+   ],
+   [
+    "Beginners",
+    "A calm pace on a small slope."
+   ],
+   [
+    "Visitors to the Bodø area",
+    "A ski day outside the town."
+   ]
+  ],
+  "text": [
+   "Vestvatn alpinanlegg, also called Vestvatnlia, is by Misvær in Nordland. The area is run on a voluntary basis by Misvær Idrettslag and has been in operation since October 2020, according to Skiperformance.",
+   "The main season is given as November to April."
+  ],
+  "bra": [
+   "Figures for height and length differ between sources.",
+   "Because the area is run by volunteers, opening hours can be limited. Check with the club before you go."
+  ]
+ }
+}

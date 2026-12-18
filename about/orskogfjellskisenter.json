@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Gratis bandlift för nybörjare enligt Fjord Norway."
+   ],
+   [
+    "Nybörjare",
+    "Familjeinriktad anläggning med enkla nedfarter."
+   ],
+   [
+    "Parkåkare",
+    "Terrängpark och servering enligt skidportaler."
+   ],
+   [
+    "Alpepass-resenärer",
+    "Området ingår i liftkortet Alpepass enligt Fjord Norway."
+   ]
+  ],
+  "text": [
+   "Ørskogfjell skisenter ligger i Møre og Romsdal, mellan Ålesund, Molde och Åndalsnes. Det är en familjeinriktad alpinanläggning.",
+   "Delar av området är belysta för kvällsåkning, och det finns snötillverkning enligt Fjord Norway."
+  ],
+  "bra": [
+   "Parkering kostar 60 kronor per dag enligt skidportaler.",
+   "Antalet liftar och nedfarter skiljer sig mellan källor.",
+   "Kolla orten för aktuella öppettider och status."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A free conveyor lift for beginners, according to Fjord Norway."
+   ],
+   [
+    "Beginners",
+    "A family-oriented area with easy runs."
+   ],
+   [
+    "Park riders",
+    "A terrain park and a café, according to ski portals."
+   ],
+   [
+    "Alpepass travellers",
+    "The area is part of the Alpepass lift pass, according to Fjord Norway."
+   ]
+  ],
+  "text": [
+   "Ørskogfjell skisenter is in Møre og Romsdal, between Ålesund, Molde and Åndalsnes. It is a family-oriented alpine area.",
+   "Parts of the area are lit for evening skiing, and there is snowmaking, according to Fjord Norway."
+  ],
+  "bra": [
+   "Parking costs NOK 60 a day, according to ski portals.",
+   "The number of lifts and runs differs between sources.",
+   "Check with the resort for current opening hours and status."
+  ]
+ }
+}
