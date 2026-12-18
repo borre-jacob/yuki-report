@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Sommarskidåkare",
+    "Skidåkning på glaciär under sommarmånaderna."
+   ],
+   [
+    "Familjer",
+    "Alpint, snowboard och guidade snöskovandringar enligt Visit Norway-listor."
+   ],
+   [
+    "Snowboardåkare",
+    "Freestyle- och snowboardpark enligt skidportaler."
+   ],
+   [
+    "Längdåkare",
+    "Längdspår tidigt på säsongen när snön ligger tjock på platån enligt en resesajt."
+   ]
+  ],
+  "text": [
+   "Fonna Glacier Ski Resort ligger på glaciären Folgefonna ovanför Jondal i Hardanger. Det är framför allt ett sommarskidcenter.",
+   "Du kör Glaciärvägen på 19 kilometer från Hardangerfjorden upp till skidcentret. Bergen ligger ungefär två timmar bort med bil."
+  ],
+  "sasong": "Sommarsäsongen går normalt från maj till september enligt Finn.no, men längden beror på snön.",
+  "bra": [
+   "Skidor och snöskor går att hyra på plats.",
+   "På en glaciär finns sprickor. Håll dig till markerade områden och följ personalens anvisningar.",
+   "Sommarsäsongen och öppettiderna beror på snön. Kolla orten innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Summer skiers",
+    "Skiing on a glacier during the summer months."
+   ],
+   [
+    "Families",
+    "Alpine skiing, snowboarding and guided snowshoe hikes, according to Visit Norway listings."
+   ],
+   [
+    "Snowboarders",
+    "A freestyle and snowboard park, according to ski portals."
+   ],
+   [
+    "Cross-country skiers",
+    "Cross-country tracks early in the season when the snow lies thick on the plateau, according to a travel site."
+   ]
+  ],
+  "text": [
+   "Fonna Glacier Ski Resort is on the Folgefonna glacier above Jondal in Hardanger. It is above all a summer ski centre.",
+   "You drive the 19-kilometre Glacier Road from the Hardangerfjord up to the ski centre. Bergen is about two hours away by car."
+  ],
+  "sasong": "The summer season normally runs from May to September according to Finn.no, but its length depends on the snow.",
+  "bra": [
+   "Skis and snowshoes can be rented on site.",
+   "A glacier has crevasses. Stay within marked areas and follow the staff's instructions.",
+   "The summer season and opening hours depend on the snow. Check with the resort before you go."
+  ]
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Familjebacke med enkel lift och många hjälpare enligt orten."
+   ],
+   [
+    "Nybörjare",
+    "Skidskola för barn och damkurs för nybörjare enligt orten."
+   ],
+   [
+    "Kvällsåkare",
+    "Belysta backar och kvällsåkning enligt Freeride.com."
+   ],
+   [
+    "Lokalbor i Førde",
+    "En ideell lokal anläggning nära staden."
+   ]
+  ],
+  "text": [
+   "Sunnfjord skisenter ligger i Blomlia vid Førde och drivs helt ideellt. Førde Idrettslag är ägare.",
+   "Enligt orten finns en Poma-lift från 1985 med teleskop och tallrik, plus en familjebacke med enkel lift."
+  ],
+  "bra": [
+   "Førde IL Alpin ordnar varje år skidskola för barn och unga med start i januari. Damkursen Kjerringslepp hålls i februari.",
+   "Öppettider beror på snö och frivilliga. Kolla orten innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A family slope with a simple lift and many helpers, according to the resort."
+   ],
+   [
+    "Beginners",
+    "A ski school for children and a ladies' course for beginners, according to the resort."
+   ],
+   [
+    "Evening skiers",
+    "Lit slopes and evening skiing, according to Freeride.com."
+   ],
+   [
+    "Locals in Førde",
+    "A volunteer-run local area close to town."
+   ]
+  ],
+  "text": [
+   "Sunnfjord skisenter is at Blomlia near Førde and is run entirely by volunteers. Førde Idrettslag is the owner.",
+   "According to the resort there is a Poma lift from 1985 with a telescopic pole and platter, plus a family slope with a simple lift."
+  ],
+  "bra": [
+   "Førde IL Alpin runs a ski school for children and young people every year, starting in January. The ladies' course Kjerringslepp is held in February.",
+   "Opening hours depend on snow and volunteers. Check with the resort before you go."
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Nybörjare",
+    "Breda, jämna östra backar som orten beskriver som lätta att öva i."
+   ],
+   [
+    "Familjer",
+    "Backar för alla nivåer och skiuthyrning vid backen."
+   ],
+   [
+    "Parkåkare",
+    "En stor snowpark i den östra backe 2 enligt orten."
+   ],
+   [
+    "Kvällsåkare",
+    "Vardagskvällar 16–20 enligt orten."
+   ]
+  ],
+  "text": [
+   "Riihivuori Resort ligger i Muurame vid Jyväskylä i Mellersta Finland. Orten beskriver långa och mjuka östbackar som passar lugnare åkning.",
+   "Orten tillverkar snö när kylan tillåter."
+  ],
+  "sasong": "Enligt orten har backarna öppettider från den 5 december 2026.",
+  "bra": [
+   "Utrustning kan hyras i uthyrningen vid backen, och personalen hjälper till med inställningar.",
+   "Orten har egna backregler. Läs dem innan du åker.",
+   "Öppettiderna ändras över julen. Kolla orten för aktuella tider."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Beginners",
+    "Wide, even eastern slopes that the resort describes as easy to practise on."
+   ],
+   [
+    "Families",
+    "Slopes for all levels and ski rental by the slope."
+   ],
+   [
+    "Park riders",
+    "A large snow park on eastern slope 2, according to the resort."
+   ],
+   [
+    "Evening skiers",
+    "Weekday evenings 16-20, according to the resort."
+   ]
+  ],
+  "text": [
+   "Riihivuori Resort is in Muurame by Jyväskylä in Central Finland. The resort describes long, gentle eastern slopes that suit relaxed skiing.",
+   "The resort makes snow when the cold allows it."
+  ],
+  "sasong": "According to the resort, the slopes have opening hours from 5 December 2026.",
+  "bra": [
+   "Equipment can be rented at the rental shop by the slope, and staff help with adjustments.",
+   "The resort has its own slope rules. Read them before you go.",
+   "Opening hours change over Christmas. Check with the resort for current times."
+  ]
+ }
+}

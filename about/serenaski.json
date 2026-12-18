@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Helsingforsbor",
+    "Cirka 20 km från Helsingfors centrum enligt orten."
+   ],
+   [
+    "Barn och skolgrupper",
+    "Skidskola, hobbyverksamhet och erbjudanden för skolgrupper enligt orten."
+   ],
+   [
+    "Familjer",
+    "Säsongskortet ger gratis tillträde till vattenparken från oktober till slutet av skidsäsongen."
+   ],
+   [
+    "Kvällsåkare",
+    "Öppningsdagen 18 december är det öppet kl. 16–20.30 enligt orten."
+   ]
+  ],
+  "text": [
+   "Serena ligger i Lahnus i norra Esbo, längs väg 120 mot Vihti. Du tar dig dit med egen bil, buss, tåg eller taxi.",
+   "Skidcentret hör ihop med en vattenpark. Orten säljer också ett Super Season Pass för vattenparkens sommarsäsong och skidcentrets vintersäsong."
+  ],
+  "sasong": "Enligt orten startar skidsäsongen 2026/27 den 18 december.",
+  "bra": [
+   "Vattenparken är öppen på helger enligt orten.",
+   "Läs öppettiderna innan du köper säsongskort. Utbudet av kort varierar med säsongen."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Helsinki residents",
+    "About 20 km from central Helsinki, according to the resort."
+   ],
+   [
+    "Children and school groups",
+    "Ski school, hobby activities and offers for school groups, according to the resort."
+   ],
+   [
+    "Families",
+    "The season pass gives free access to the water park from October to the end of the ski season."
+   ],
+   [
+    "Evening skiers",
+    "On the opening day, 18 December, it is open 16:00-20:30, according to the resort."
+   ]
+  ],
+  "text": [
+   "Serena is in Lahnus in northern Espoo, along road 120 towards Vihti. You can get there by your own car, bus, train or taxi.",
+   "The ski centre is linked to a water park. The resort also sells a Super Season Pass for the water park's summer season and the ski centre's winter season."
+  ],
+  "sasong": "According to the resort, the 2026/27 ski season starts on 18 December.",
+  "bra": [
+   "The water park is open on weekends, according to the resort.",
+   "Read the opening hours before you buy a season pass. The range of passes varies with the season."
+  ]
+ }
+}

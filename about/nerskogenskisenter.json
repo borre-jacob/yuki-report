@@ -1,0 +1,58 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Familjevänligt skidcenter med tre liftar enligt orten."
+   ],
+   [
+    "Nybörjare",
+    "Varierade nedfarter och skiuthyrning på plats."
+   ],
+   [
+    "Längdåkare",
+    "Längdspår börjar vid foten av anläggningen enligt orten."
+   ],
+   [
+    "Miljömedvetna",
+    "Orten kör på 100 % naturlig snö och återanvänder utrustning och maskiner."
+   ]
+  ],
+  "text": [
+   "Nerskogen skisenter ligger i fjällbyn Nerskogen i Trøndelag. Enligt orten finns tre skidliftar, ungefär 7,5 kilometer nedfarter, kafeteria och boende, och en egen campingplats vid foten av backen.",
+   "Eftersom orten inte tillverkar snö beror säsongen på naturlig snö."
+  ],
+  "bra": [
+   "Enligt orten har alla tre liftarna giltigt drifttillstånd. Pomaliften fick nytt stållina 2023 och barnliften 2024, och fundamenten kontrollerades hösten 2026.",
+   "Kolla orten för öppettider och aktuellt snöläge."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A family-friendly ski centre with three lifts, according to the resort."
+   ],
+   [
+    "Beginners",
+    "Varied runs and ski rental on site."
+   ],
+   [
+    "Cross-country skiers",
+    "Cross-country trails start at the foot of the area, according to the resort."
+   ],
+   [
+    "Environmentally minded",
+    "The resort runs on 100% natural snow and reuses equipment and machinery."
+   ]
+  ],
+  "text": [
+   "Nerskogen skisenter is in the mountain village of Nerskogen in Trøndelag. According to the resort there are three ski lifts, about 7.5 kilometres of runs, a cafeteria and accommodation, and a campsite of its own at the foot of the slope.",
+   "Since the resort does not make snow, the season depends on natural snow."
+  ],
+  "bra": [
+   "According to the resort all three lifts have a valid operating permit. The Poma lift got a new steel cable in 2023 and the children's lift in 2024, and the foundations were inspected in autumn 2026.",
+   "Check with the resort for opening hours and current snow conditions."
+  ]
+ }
+}

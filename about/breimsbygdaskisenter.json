@@ -1,0 +1,58 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Familjevänlig anläggning med alpint och längdspår enligt Nordfjord turistsida."
+   ],
+   [
+    "Nybörjare",
+    "Liten anläggning med flera nivåer."
+   ],
+   [
+    "Friåkare",
+    "Både preparerade och naturliga nedfarter enligt skidportaler."
+   ],
+   [
+    "Längdåkare",
+    "Preparerade längdspår och vandringsleder i området."
+   ]
+  ],
+  "text": [
+   "Breimsbygda skisenter ligger på Utvikfjellet nära Byrkjelo i Breim, Nordfjord. Det är en familjeanläggning med både alpint och längdskidåkning.",
+   "Antalet backar, liftar och höjdmått skiljer sig mellan skidportalerna, så kolla orten för aktuell information."
+  ],
+  "bra": [
+   "Öppettiderna varierar med väder och snöförhållanden enligt skidportaler.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "A family-friendly area with alpine and cross-country trails, according to the Nordfjord tourist site."
+   ],
+   [
+    "Beginners",
+    "A small area with several levels."
+   ],
+   [
+    "Freeriders",
+    "Both groomed and natural runs, according to ski portals."
+   ],
+   [
+    "Cross-country skiers",
+    "Groomed cross-country trails and hiking routes in the area."
+   ]
+  ],
+  "text": [
+   "Breimsbygda skisenter is on Utvikfjellet near Byrkjelo in Breim, Nordfjord. It is a family area with both alpine and cross-country skiing.",
+   "The number of slopes, lifts and height figures differ between ski portals, so check with the resort for current information."
+  ],
+  "bra": [
+   "Opening hours vary with weather and snow conditions, according to ski portals.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

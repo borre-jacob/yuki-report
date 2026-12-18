@@ -1,0 +1,58 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Boende och restaurang finns på plats enligt skidportaler."
+   ],
+   [
+    "Nybörjare",
+    "Mest lätta backar enligt skidportaler."
+   ],
+   [
+    "Kvällsåkare",
+    "Cirka 2 km belysta backar enligt skidportaler."
+   ],
+   [
+    "Besökare i Røros-trakten",
+    "Cirka 30 km från Røros enligt skidportaler."
+   ]
+  ],
+  "text": [
+   "Ålen skisenter ligger i Holtålen i Trøndelag, ungefär 90 minuter från Trondheim. Enligt skidportaler har anläggningen en av Norges längsta släpliftar, på cirka 1 700 meter.",
+   "Enligt skidportaler finns också snötillverkning och en dalnedfart."
+  ],
+  "bra": [
+   "En andra lift är en bygellift för de minsta enligt skidportaler.",
+   "Antalet liftar och exakta mått skiljer sig mellan källor. Kolla orten för aktuell information."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "Accommodation and a restaurant on site, according to ski portals."
+   ],
+   [
+    "Beginners",
+    "Mostly easy slopes, according to ski portals."
+   ],
+   [
+    "Evening skiers",
+    "About 2 km of floodlit slopes, according to ski portals."
+   ],
+   [
+    "Visitors to the Røros area",
+    "About 30 km from Røros, according to ski portals."
+   ]
+  ],
+  "text": [
+   "Ålen skisenter is in Holtålen in Trøndelag, about 90 minutes from Trondheim. According to ski portals the area has one of Norway's longest drag lifts, at about 1,700 metres.",
+   "According to ski portals there is also snowmaking and a valley run."
+  ],
+  "bra": [
+   "A second lift is a J-bar for the youngest, according to ski portals.",
+   "The number of lifts and exact measurements differ between sources. Check with the resort for current information."
+  ]
+ }
+}
