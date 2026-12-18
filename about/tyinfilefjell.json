@@ -1,0 +1,62 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Stort barnområde med lift och bandlift enligt orten."
+   ],
+   [
+    "Snösäkerhetssökare",
+    "Orten beskriver området som ett av de mest snösäkra i Sydnorge."
+   ],
+   [
+    "Ski-in/ski-out",
+    "Filefjellstuene ligger vid backen enligt orten."
+   ],
+   [
+    "Fjällåkare",
+    "Utsikt mot 35 toppar över 2 000 meter från toppen enligt orten."
+   ]
+  ],
+  "text": [
+   "Tyin Filefjell ligger i Valdres vid porten till Jotunheimen. Enligt orten har skidcentret fem liftar, 17 kilometer nedfarter och ett eget barnområde.",
+   "Orten säger att säsongen ofta varar till maj."
+  ],
+  "bra": [
+   "Skikafeen vid Børrenøsheisen serverar hemlagad mat under vintersäsongen enligt orten.",
+   "Barn och unga i Vang, Årdal och Lærdal får gratis eller rabatterat säsongskort enligt orten.",
+   "Information om vintersäsongen 2026/27 kommer. Kolla orten för öppettider.",
+   "Offpist och topptur kräver lavinkunskap och rätt utrustning. Kolla lavinläget innan du går ut."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "A large children's area with a lift and a conveyor lift, according to the resort."
+   ],
+   [
+    "Snow-security seekers",
+    "The resort describes the area as one of the most snow-sure in southern Norway."
+   ],
+   [
+    "Ski-in/ski-out",
+    "Filefjellstuene is by the slope, according to the resort."
+   ],
+   [
+    "Mountain skiers",
+    "From the top there are views of 35 peaks over 2,000 metres, according to the resort."
+   ]
+  ],
+  "text": [
+   "Tyin Filefjell is in Valdres at the gateway to Jotunheimen. According to the resort the ski centre has five lifts, 17 kilometres of runs and a children's area of its own.",
+   "The resort says the season often lasts until May."
+  ],
+  "bra": [
+   "According to the resort, the ski café at the Børrenøsheisen lift serves home-made food during the winter season.",
+   "According to the resort, children and young people in Vang, Årdal and Lærdal get a free or discounted season pass.",
+   "Information about the 2026/27 winter season is coming. Check with the resort for opening hours.",
+   "Off-piste and ski touring call for avalanche knowledge and the right gear. Check the avalanche forecast before heading out."
+  ]
+ }
+}

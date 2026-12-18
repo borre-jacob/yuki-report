@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Barnfamiljer",
+    "Orten beskriver ett överskådligt, tryggt och lugnt alpinområde för hela familjen."
+   ],
+   [
+    "Nybörjare",
+    "Låg tröskel och skiuthyrning med kompletta paket vid backen."
+   ],
+   [
+    "Längdåkare",
+    "Milsvida spår med nyspårade skidspår enligt orten."
+   ],
+   [
+    "Naturälskare",
+    "Två nationalparker som grannar: Forollhogna och Femundsmarka."
+   ]
+  ],
+  "text": [
+   "Hummelfjell ligger bara 15 minuter från Røros. Orten beskriver ett överskådligt alpinområde där barn kan ta sina första svängar i sin egen takt.",
+   "Orten har snösäkra backar och en avslappnad stämning utan stress."
+  ],
+  "bra": [
+   "Enligt Visit Norway startar snökanonerna när temperaturen tillåter.",
+   "Från TOS Arena och spårnätet i Os kan du åka långt, till exempel till Høsenfjellhytta som är öppen på söndagar under säsongen enligt orten.",
+   "Skiuthyrning finns med kompletta skidpaket, snowboard och hjälmar."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families with children",
+    "The resort describes a simple, safe and calm alpine area for the whole family."
+   ],
+   [
+    "Beginners",
+    "A low threshold, and complete ski packages for rent by the slope."
+   ],
+   [
+    "Cross-country skiers",
+    "Miles of freshly set ski tracks, according to the resort."
+   ],
+   [
+    "Nature lovers",
+    "Two national parks as neighbours: Forollhogna and Femundsmarka."
+   ]
+  ],
+  "text": [
+   "Hummelfjell is just 15 minutes from Røros. The resort describes an easy-to-grasp alpine area where children can take their first turns at their own pace.",
+   "The resort has snow-sure slopes and a relaxed feel without stress."
+  ],
+  "bra": [
+   "According to Visit Norway the snow cannons start when the temperature allows.",
+   "From TOS Arena and the trail network in Os you can ski far, for example to Høsenfjellhytta, which is open on Sundays in season according to the resort.",
+   "Ski rental offers complete ski packages, snowboards and helmets."
+  ]
+ }
+}
