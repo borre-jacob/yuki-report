@@ -1,5 +1,6 @@
 // Cloudflare Worker "yuki-puderlarm": e-mails members who have turned it on when powder is expected at one of their
-// favourite resorts or in the areas they have chosen. Set-up in tools/alerts/README.md; the database part is supabase/alerts.sql.
+// favourite resorts, in the areas (Japan, Scandinavia, the Alps, North America) they have chosen. Only favourites:
+// a chosen area never adds resorts the member has not saved. Set-up in tools/alerts/README.md; the database part is supabase/alerts.sql.
 //
 // It runs every 15 minutes. A member is mailed at most once a day, from seven in the morning where they are, and the
 // same resort and powder day is never mailed twice. The powder days come from data/powder.json on the site
@@ -18,9 +19,8 @@ const FROM = "Yuki Report <noreply@yukireport.com>";
 const HOURS = [7, 8];        // the member's local hours in which the mail may go
 const MAX_PER_RUN = 80;      // Resend's free plan: 100 mails a day, shared with the login mails
 const MAX_AGE_H = 30;        // a powder list older than this is not sent
-const PER_AREA = 5;          // resorts listed for each chosen area
 const REMIND_ON = "2027-12-09";   // a week before the GitHub token of tools/timer/ (made 2026-12-16 for a year) goes out
-const AREAS = {japan: ["Japan", "Japan"], scandinavia: ["Skandinavien", "Scandinavia"], alps: ["Alperna", "The Alps"], namerica: ["Nordamerika", "North America"]};
+const AREAS = ["japan", "scandinavia", "alps", "namerica"];
 
 async function db(env, path, options = {}){
   const key = env.SUPABASE_SECRET_KEY;
@@ -50,15 +50,17 @@ function localNow(tz, now = new Date()){
     hour: +new Intl.DateTimeFormat("en-GB", {timeZone: zone, hour: "2-digit", hourCycle: "h23"}).format(now)};
 }
 
-// The powder days with at least the snow the member asked for, that they have not been told about yet: at the
-// favourites (all of them), and in the chosen areas (the resorts with most snow; the rest are only counted). "all"
-// is everything this mail covers, so the resorts that were only counted do not come back one by one the next day.
+// The powder days with at least the snow the member asked for, that they have not been told about yet, at their
+// favourite resorts. Only favourites, and only those in the areas the member chose (none chosen: every area, which is
+// how the members from before the choice were covered).
 export function news(member, powder, now = new Date()){
   const sent = new Set(member.sent || []);
+  const chosen = (member.areas || []).filter(a => AREAS.includes(a));
   const fresh = id => {
     // Favourite ids come from the members: an id such as "constructor" must not find what every object inherits
     if (!Object.hasOwn(powder.resorts, id)) return null;
     const r = powder.resorts[id];
+    if (chosen.length && !chosen.includes(r.area)) return null;
     const today = new Date(now.getTime() + (r.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 10);
     // "powder" is every coming powder day that reaches the limit; "days" those not mailed before
     const powderDays = r.days.filter(d => d.d >= today && d.cm >= (member.min_cm || 10));
@@ -69,13 +71,8 @@ export function news(member, powder, now = new Date()){
     return {id, name: r.name, days, powder: powderDays, coming, total: coming.reduce((sum, d) => sum + d.cm, 0)};
   };
   const most = r => Math.max(...r.days.map(d => d.cm)), byMost = (a, b) => most(b) - most(a);
-  const favourites = (member.resorts || []).map(fresh).filter(Boolean).sort(byMost);
-  const taken = new Set(favourites.map(r => r.id)), all = [...favourites], areas = [];
-  for (const area of Object.keys(AREAS).filter(a => (member.areas || []).includes(a))){
-    const list = Object.keys(powder.resorts).filter(id => powder.resorts[id].area === area && !taken.has(id)).map(fresh).filter(Boolean).sort(byMost);
-    if (list.length){ areas.push({area, list: list.slice(0, PER_AREA), more: Math.max(0, list.length - PER_AREA)}); all.push(...list); }
-  }
-  return {favourites, areas, all};
+  const favourites = [...new Set(member.resorts || [])].map(fresh).filter(Boolean).sort(byMost);
+  return {favourites, all: favourites};
 }
 
 export function mail(member, found, offLink, test = false){
@@ -108,10 +105,7 @@ ${rows(r).map(x => `<tr style="${x.powder ? "background:#e8f1fd;font-weight:700"
 <td style="${td}width:100%">${x.cm > 0 ? `<div style="height:9px;border-radius:5px;background:${x.powder ? "#2f6fd6" : "#b9c5da"};width:${Math.max(4, Math.min(100, x.cm * 2.5))}%"></div>` : ""}${x.powder ? `<div style="font-size:12px;font-weight:400">${esc(kind(x.powder))}</div>` : ""}</td></tr>`).join("")}
 ${r.coming.length ? `<tr><td style="padding:5px 8px">${T("Totalt", "Total")}</td><td style="padding:5px 8px;text-align:right;white-space:nowrap"><b>${r.total} cm</b></td><td></td></tr>` : ""}</table></div>`;
   };
-  // Favourites first, then one part for each chosen area
-  const parts = [...(found.favourites.length ? [{title: T("Dina favoriter", "Your favourites"), list: found.favourites, more: 0}] : []),
-    ...found.areas.map(a => ({title: T(...AREAS[a.area]), list: a.list, more: a.more}))];
-  const listed = parts.flatMap(p => p.list), first = listed[0];
+  const first = found.favourites[0], title = T("Dina favoriter", "Your favourites");
   const best = first?.days.reduce((a, d) => d.cm > a.cm ? d : a);
   // One resort: how much, where and when. Several: how many, and from when.
   const from = found.all.flatMap(r => r.powder.map(d => d.d)).sort()[0];
@@ -124,16 +118,13 @@ ${r.coming.length ? `<tr><td style="padding:5px 8px">${T("Totalt", "Total")}</td
   const caution = T("Nysnö och vind kan höja lavinfaran. Kolla lavinläget innan du åker utanför pisten.",
     "New snow and wind can raise the avalanche danger. Check the avalanche bulletin before you ski off-piste.");
   const min = member.min_cm || 10;
-  const why = T(`Du får mejlet för att du har slagit på puderlarmet på Yuki Report, med gränsen minst ${min} cm på en dag. Siffrorna är prognoser för toppen och kan ändras, särskilt för dagar längre fram.`,
-    `You get this because you turned on the powder alert on Yuki Report, set to at least ${min} cm in a day. The figures are forecasts for the top and can change, especially for days further ahead.`);
+  const why = T(`Du får mejlet för att du har slagit på puderlarmet på Yuki Report för dina favoritorter, med gränsen minst ${min} cm på en dag. Siffrorna är prognoser för toppen och kan ändras, särskilt för dagar längre fram.`,
+    `You get this because you turned on the powder alert on Yuki Report for your favourite resorts, set to at least ${min} cm in a day. The figures are forecasts for the top and can change, especially for days further ahead.`);
   const off = T("Stäng av puderlarmet", "Turn off the powder alert");
-  const moreText = n => T(`och ${n} orter till med puder`, `and ${n} more resorts with powder`);
-  const text = [intro, "", ...parts.flatMap(p => [p.title.toUpperCase(), ...p.list.flatMap(textBlock),
-    ...(p.more ? [moreText(p.more) + `: ${SITE}`] : []), ""]), ...(first ? [caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
+  const text = [intro, "", ...(first ? [title.toUpperCase(), ...found.favourites.flatMap(r => [...textBlock(r), ""]), caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
   const html = `<div style="font-family:system-ui,sans-serif;color:#14213a;max-width:520px"><h2 style="font-size:19px">${esc(intro)}</h2>
-${parts.map(p => `<h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5b6880;margin:20px 0 8px">${esc(p.title)}</h3>
-${p.list.map(htmlBlock).join("")}
-${p.more ? `<p style="margin:0 0 14px"><a href="${SITE}" style="color:#2f6fd6">${esc(moreText(p.more))}</a></p>` : ""}`).join("")}
+${first ? `<h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5b6880;margin:20px 0 8px">${esc(title)}</h3>
+${found.favourites.map(htmlBlock).join("")}` : ""}
 ${first ? `<p style="background:#fff4e5;padding:10px 12px;border-radius:8px">${esc(caution)}</p>` : ""}
 <p style="font-size:12px;color:#5b6880">${esc(why)}<br><a href="${esc(offLink)}" style="color:#5b6880">${esc(off)}</a></p></div>`;
   return {from: FROM, to: [member.email], subject, text, html,

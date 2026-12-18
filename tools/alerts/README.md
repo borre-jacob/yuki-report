@@ -1,8 +1,9 @@
 # Puderlarmet
 
-Medlemmar som kryssar i *Mejla mig när puder väntas* får högst ett mejl om dagen, på morgonen, upp till tre dagar innan snön väntas. Det gäller deras
-favoritorter, och de kan också välja hela områden (Japan, Skandinavien, Alperna, Nordamerika), där mejlet listar de fem
-orter som väntar mest snö. De väljer själva hur mycket snö som krävs, från 10 cm på en dag. Puder betyder i övrigt samma sak som i appen. Delarna:
+Medlemmar som kryssar i *Mejla mig när puder väntas* får högst ett mejl om dagen, på morgonen, upp till tre dagar innan snön väntas. Det gäller bara
+deras favoritorter, och de väljer i vilka områden (Japan, Skandinavien, Alperna, Nordamerika) favoriterna ska räknas. Ett valt område lägger aldrig
+till orter som de inte har sparat. Inget valt område sparat betyder alla fyra. De väljer själva hur mycket snö som krävs, från 10 cm på en dag.
+Puder betyder i övrigt samma sak som i appen. Delarna:
 
 - `tools/build_powder.py` listar orterna med puder på väg i `data/powder.json` (körs av GitHub tillsammans med prognoserna).
 - `supabase/alerts.sql` skapar tabellerna i databasen.
@@ -43,7 +44,7 @@ Supabases hemliga nyckel ger full åtkomst till databasen. Lägg den bara här.
 **Settings** → **Triggers** → **Add** → **Cron Triggers** → uttrycket `*/15 * * * *` → spara.
 
 ## Testa
-1. Slå på puderlarmet i menyn på yukireport.com, med samma e-postadress som i `TEST_EMAIL`, och ha en favoritort eller ett valt område.
+1. Slå på puderlarmet i menyn på yukireport.com, med samma e-postadress som i `TEST_EMAIL`, och ha minst en favoritort.
 2. Inom ungefär en kvart kommer ett mejl till dig. Väntas inget puder för dina val står det att det är ett testmejl.
    Testmejl skickas högst en gång om dagen.
 3. Prova länken **Stäng av puderlarmet** längst ner, och slå på det igen i menyn.

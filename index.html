@@ -4915,17 +4915,21 @@ async function powderOpt(){
   if (!res || res.error || !box.isConnected) return;
   const input = $("#powderon"), msg = $("#powdermsg"), min = $("#powdermin"), areas = [...$("#powderareas").querySelectorAll("input")];
   const mine = () => ({user_id: user.id, min_cm: +min.value, areas: areas.filter(a => a.checked).map(a => a.value), lang: EN ? "en" : "sv", tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Stockholm"});
+  // The alert is only for favourites, and only those in the ticked areas
+  const covered = () => RESORTS.filter(r => favs.has(r.id) && areas.some(a => a.checked && a.value === r.area)).length;
   const hint = () => {
     $("#powderminrow").hidden = $("#powderareas").hidden = !input.checked;
-    msg.textContent = !input.checked ? "" : favs.size || areas.some(a => a.checked)
-      ? T("Besked upp till tre dagar innan snön väntas. Högst ett mejl om dagen, på morgonen. Siffrorna gäller toppen.", "Up to three days' notice before the snow. At most one e-mail a day, in the morning. The figures are for the top.")
-      : T("Spara en ort som favorit (stjärnan) eller välj ett område för att få larm.", "Save a resort as a favourite (the star) or choose an area to be told about powder.");
+    msg.textContent = !input.checked ? "" : !favs.size
+      ? T("Spara en ort som favorit (stjärnan) för att få larm.", "Save a resort as a favourite (the star) to be told about powder.")
+      : !covered() ? T("Du har inga favoriter i de valda områdena.", "You have no favourites in the chosen areas.")
+      : T("Besked upp till tre dagar innan snön väntas. Högst ett mejl om dagen, på morgonen. Siffrorna gäller toppen.", "Up to three days' notice before the snow. At most one e-mail a day, in the morning. The figures are for the top.");
   };
   box.hidden = false;
   input.checked = !!res.data?.length;
   const row = res.data?.[0];
   if (row?.min_cm) min.value = row.min_cm;
-  areas.forEach(a => a.checked = !!row?.areas?.includes(a.value));
+  // (no areas saved means all of them)
+  areas.forEach(a => a.checked = !row?.areas?.length || row.areas.includes(a.value));
   hint();
   if (wantPowder){ wantPowder = false; box.scrollIntoView({block: "center"}); input.focus({preventScroll: true}); }
   // (the mail follows the language and time zone the member uses now)
@@ -4938,6 +4942,8 @@ async function powderOpt(){
     hint();
   };
   [min, ...areas].forEach(el => el.onchange = async () => {
+    // At least one area stays ticked
+    if (!areas.some(a => a.checked)){ el.checked = true; return; }
     const {error} = await c.from("powder_alerts").upsert(mine());
     if (error) msg.textContent = T("Kunde inte spara: ", "Could not save: ") + error.message; else hint();
   });
@@ -5018,7 +5024,7 @@ function renderAcct(){
     <fieldset class="opt powderopt" id="powderopt" hidden><legend>${T("Puderlarm", "Powder alert")}</legend>
       <label><input type="checkbox" id="powderon"> ${T("Mejla mig när puder väntas", "E-mail me when powder is expected")}</label>
       <label class="powdermin" id="powderminrow" hidden>${T("Minst", "At least")} <select id="powdermin">${[10, 15, 20, 30, 40].map(cm => `<option value="${cm}">${uSnow(cm, 0)}</option>`).join("")}</select> ${T("på en dag", "in a day")}</label>
-      <div class="powderareas" id="powderareas" hidden><span>${T("Favoritorterna ingår alltid. Få även larm från:", "Your favourites are always included. Also be told about:")}</span>
+      <div class="powderareas" id="powderareas" hidden><span>${T("Larm för mina favoriter i:", "Alerts for my favourites in:")}</span>
         ${[["japan", "Japan", "Japan"], ["scandinavia", "Skandinavien", "Scandinavia"], ["alps", "Alperna", "The Alps"], ["namerica", "Nordamerika", "North America"]].map(([k, sv, en]) => `<label><input type="checkbox" value="${k}"> ${T(sv, en)}</label>`).join("")}</div>
       <p class="mnote" id="powdermsg" role="status"></p></fieldset>`;
     powderOpt();
