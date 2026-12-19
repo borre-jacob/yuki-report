@@ -1,0 +1,60 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Familjer",
+    "Varierade nedfarter för både stora och små enligt orten."
+   ],
+   [
+    "Parkåkare",
+    "Rails och hopp i delar av familjenedfarten, och ett stort hopp i den branta backen när snön räcker."
+   ],
+   [
+    "Kvällsåkare",
+    "Brukar ha öppet tisdag och torsdag kväll enligt orten."
+   ],
+   [
+    "Längdåkare",
+    "Snölagd träningsslinga vid hoppbackarna tidigt på säsongen."
+   ]
+  ],
+  "text": [
+   "Torsbustaden Skisenter är ett lokalt skidcenter på Innherred i Trøndelag, drivet med mycket frivilligt arbete.",
+   "Enligt orten finns en helautomatisk snöanläggning för alpint, backhoppning och längd, vilket ska ge en lång säsong."
+  ],
+  "bra": [
+   "Enligt orten brukar det vara öppet tisdag och torsdag kl. 17–20 och lördag och söndag kl. 10–16.",
+   "Värmestugan är öppen alla dagar anläggningen har öppet, och kiosken säljer bland annat våfflor och korv.",
+   "Det finns eldpannor och grillar för den som vill grilla ute."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Families",
+    "Varied runs for both grown-ups and children, according to the resort."
+   ],
+   [
+    "Park riders",
+    "Rails and jumps in parts of the family run, and a big jump on the steep slope when there is enough snow."
+   ],
+   [
+    "Evening skiers",
+    "Usually open on Tuesday and Thursday evenings, according to the resort."
+   ],
+   [
+    "Cross-country skiers",
+    "A snow-covered training loop by the ski jumps early in the season."
+   ]
+  ],
+  "text": [
+   "Torsbustaden Skisenter is a local ski centre in the Innherred area of Trøndelag, run with a great deal of volunteer work.",
+   "According to the resort, fully automatic snowmaking covers alpine, ski jumping and cross-country, which should give a long season."
+  ],
+  "bra": [
+   "According to the resort it is usually open Tuesday and Thursday 17-20 and Saturday and Sunday 10-16.",
+   "The warming room is open every day the area is open, and the kiosk sells waffles and hot dogs among other things.",
+   "There are fire pans and grills for those who want to cook outdoors."
+  ]
+ }
+}

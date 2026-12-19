@@ -1,0 +1,48 @@
+{
+ "sv": {
+  "passar": [
+   [
+    "Nybörjare",
+    "En liten och överskådlig backe enligt skidportaler."
+   ],
+   [
+    "Barnfamiljer",
+    "Enkelt upplägg med en huvudbacke och lift."
+   ],
+   [
+    "Notoddenbor",
+    "Bara några minuter från stan, bra för en spontan åktur."
+   ]
+  ],
+  "text": [
+   "Storeskar är en liten klubbacke strax utanför Notodden. Enligt skidportaler drivs den av frivilliga i Snøgg Ski."
+  ],
+  "bra": [
+   "Det finns en enkel kiosk, och ibland går det att låna utrustning.",
+   "Backen drivs ideellt, så kontrollera att den är öppen innan du åker."
+  ]
+ },
+ "en": {
+  "passar": [
+   [
+    "Beginners",
+    "A small hill that is easy to get to know, according to ski portals."
+   ],
+   [
+    "Families with children",
+    "A simple set-up with one main slope and lift."
+   ],
+   [
+    "Notodden locals",
+    "Just a few minutes from town, good for a spontaneous ski."
+   ]
+  ],
+  "text": [
+   "Storeskar is a small club slope just outside Notodden. According to ski portals it is run by volunteers from Snøgg Ski."
+  ],
+  "bra": [
+   "There is a simple kiosk, and equipment can sometimes be borrowed.",
+   "The slope is run by volunteers, so check that it is open before you go."
+  ]
+ }
+}
