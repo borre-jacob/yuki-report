@@ -20,7 +20,8 @@ os.makedirs(out_dir, exist_ok=True)
 ours = []
 for row in re.findall(r'^  \{id:"\w+".*\},$', html, re.M):
     f = dict(re.findall(r'(\w+):("[^"]*"|-?[\d.]+)', row))
-    if json.loads(f.get("country", '""')) == "Norge" and "kind" not in f:   # not the ski tours
+    # not the ski tours, and not those marked nolifts: a neighbour in Fnugg is near enough to be taken for them
+    if json.loads(f.get("country", '""')) == "Norge" and "kind" not in f and "nolifts" not in f:
         ours.append({"id": json.loads(f["id"]), "name": json.loads(f["name"]), "lat": float(f["lat"]), "lon": float(f["lon"])})
 
 

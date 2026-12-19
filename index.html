@@ -1391,7 +1391,7 @@ const RESORTS = [
   {id:"jardarkollen",name:"Jardarkollen",jp:"",region:"Akershus",lat:59.903,lon:10.48,base:20,top:170,area:"scandinavia",country:"Norge"},
   {id:"geilo",name:"Geilo",jp:"",region:"Buskerud",lat:60.529,lon:8.202,base:780,top:1160,area:"scandinavia",country:"Norge"},
   {id:"hallingskarvetskisenter",name:"Hallingskarvet skisenter",jp:"",region:"Buskerud",lat:60.641,lon:8.018,base:740,top:1230,area:"scandinavia",country:"Norge"},
-  {id:"hannibalbakken",name:"Hannibalbakken",jp:"",region:"Buskerud",lat:59.659,lon:9.605,base:240,top:570,area:"scandinavia",country:"Norge"},
+  {id:"hannibalbakken",name:"Skimore Kongsberg",jp:"",region:"Buskerud",lat:59.659,lon:9.605,base:240,top:570,area:"scandinavia",country:"Norge"},
   {id:"hemsedal",name:"Hemsedal",jp:"",region:"Buskerud",lat:60.854,lon:8.509,base:640,top:1450,area:"scandinavia",country:"Norge"},
   {id:"modumskisenter",name:"Modum skisenter",jp:"",region:"Buskerud",lat:59.967,lon:10.029,base:110,top:450,area:"scandinavia",country:"Norge"},
   {id:"nesfjelletalpinsenter",name:"Nesfjellet Alpinsenter",jp:"",region:"Buskerud",lat:60.537,lon:9.037,base:730,top:1080,area:"scandinavia",country:"Norge"},
@@ -1446,7 +1446,7 @@ const RESORTS = [
   {id:"vradalpanorama",name:"Vrådal Panorama",jp:"",region:"Telemark",lat:59.302,lon:8.432,base:270,top:720,area:"scandinavia",country:"Norge"},
   {id:"sollifjelletalpinsenter",name:"Sollifjellet alpinsenter",jp:"",region:"Troms",lat:68.804,lon:16.389,base:230,top:530,area:"scandinavia",country:"Norge"},
   {id:"tromsoalpinpark",name:"Tromsø Alpinpark",jp:"",region:"Troms",lat:69.672,lon:19.067,base:40,top:500,area:"scandinavia",country:"Norge"},
-  {id:"bekkenskileik",name:"Bekken skileik",jp:"",region:"Trøndelag",lat:63.4,lon:10.482,base:110,top:280,area:"scandinavia",country:"Norge"},
+  {id:"bekkenskileik",name:"Bekken skileik",jp:"",region:"Trøndelag",lat:63.4,lon:10.482,base:110,top:280,area:"scandinavia",country:"Norge",nolifts:1},
   {id:"grongskisenter",name:"Grong skisenter",jp:"",region:"Trøndelag",lat:64.396,lon:12.309,base:230,top:710,area:"scandinavia",country:"Norge"},
   {id:"merakeralpinsenter",name:"Meråker alpinsenter",jp:"",region:"Trøndelag",lat:63.455,lon:11.691,base:180,top:620,area:"scandinavia",country:"Norge"},
   {id:"nerskogenskisenter",name:"Nerskogen skisenter",jp:"",region:"Trøndelag",lat:62.768,lon:9.621,base:710,top:1060,area:"scandinavia",country:"Norge"},
@@ -1455,7 +1455,7 @@ const RESORTS = [
   {id:"vassfjelletskisenter",name:"Vassfjellet skisenter",jp:"",region:"Trøndelag",lat:63.266,lon:10.387,base:200,top:650,area:"scandinavia",country:"Norge"},
   {id:"vintervasskleiva",name:"Vintervasskleiva",jp:"",region:"Trøndelag",lat:63.418,lon:10.254,base:390,top:550,area:"scandinavia",country:"Norge"},
   {id:"alenskisenter",name:"Ålen skisenter",jp:"",region:"Trøndelag",lat:62.833,lon:11.297,base:390,top:730,area:"scandinavia",country:"Norge"},
-  {id:"aktivenskiheis",name:"Aktiven skiheis",jp:"",region:"Vestland",lat:60.378,lon:6.006,base:400,top:540,area:"scandinavia",country:"Norge"},
+  {id:"aktivenskiheis",name:"Aktiven skiheis",jp:"",region:"Vestland",lat:60.378,lon:6.006,base:400,top:540,area:"scandinavia",country:"Norge",nolifts:1},
   {id:"breimsbygdaskisenter",name:"Breimsbygda Skisenter",jp:"",region:"Vestland",lat:61.766,lon:6.509,base:630,top:840,area:"scandinavia",country:"Norge"},
   {id:"eikedalenskisenter",name:"Eikedalen skisenter",jp:"",region:"Vestland",lat:60.41,lon:5.912,base:460,top:910,area:"scandinavia",country:"Norge"},
   {id:"finseskisenter",name:"Finse Skisenter",jp:"",region:"Vestland",lat:60.606,lon:7.51,base:1240,top:1430,area:"scandinavia",country:"Norge"},
@@ -3321,8 +3321,9 @@ function snowDepthChart(r, c, cl){
 // The OSM aerialway types that count as a lift: the same as LIFT_TYPES in tools/build_site.py
 const LIFT_TYPES = ["gondola", "cable_car", "mixed_lift", "chair_lift", "t-bar", "j-bar", "platter", "drag_lift", "rope_tow", "magic_carpet"];
 // How many lifts and pistes: fnugg.no's totals first (Norway), else OpenStreetMap's (lift_facts in tools/build_site.py)
+// nolifts: a neighbour sits so close that both sources would give its lifts as this resort's
 function liftFacts(r, lifts){
-  if (isTour(r)) return null;
+  if (isTour(r) || r.nolifts) return null;
   const d = liftsDone?.resorts?.[r.id], total = d?.count || lifts.filter(l => LIFT_TYPES.includes(l[0])).length;
   return total ? {total, pistes: d?.slopes?.[1] || 0} : null;
 }

@@ -152,7 +152,7 @@ def listed(parts, lang):
 
 def lift_facts(r):
     """How many lifts (and pistes) the resort has: Fnugg's own totals in Norway, else OpenStreetMap's."""
-    if r.get("kind") == "tour":
+    if r.get("kind") == "tour" or r.get("nolifts"):
         return None
     d = fnugg.get(r["id"]) or {}
     official, pistes = d.get("count") or 0, (d.get("slopes") or [0, 0])[1]
