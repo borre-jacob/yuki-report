@@ -284,6 +284,17 @@ details.how .hint{margin-top:6px}
 .mdays .rv{font:600 9px var(--mono);color:color-mix(in srgb,var(--future) 70%,var(--muted))}
 .mlab{text-align:center;font:500 10px var(--mono);color:var(--muted)}
 .mlab b{color:var(--ink)}
+.mlab span{display:flex;flex-direction:column;align-items:center}
+.mlab b{font-size:9.5px;letter-spacing:-.05em}
+.mlab small{font-size:9px;opacity:.75}
+/* Days so far ahead that they are only a trend */
+.mdays .col.unsure .bar,.lg-unsure{opacity:.4}
+.lg-unsure{background:var(--future)}
+.mdays .col.unsure .v{color:var(--muted)}
+.mlab .unsure{opacity:.6}
+.daycard.unsure>.ic,.daycard.unsure>.sn,.daycard.unsure>.wn,.daycard.unsure>.tp{opacity:.55}
+.unsurenote{margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.hm .hm-d.unsure,.hm .hm-i.unsure,.hm .hm-b.unsure,.hm .hm-w.unsure{opacity:.5}
 .sum .hint{font-size:12px;color:var(--muted);margin:0}
 .fc{display:flex;flex-direction:column;gap:10px;min-width:0}
 .fc[hidden],.fc [hidden]{display:none}
@@ -4251,13 +4262,17 @@ function drawAvalWeather(){
   $("#avalwx").innerHTML = B.small ? `<details><summary>${T("Vädret senaste dygnen", "The weather in the last few days")}</summary>${W.cols}</details>` : `<h4>${head}</h4>${W.cols}`;
 }
 
+// The resort page shows today and the FC_AHEAD days after it. More than FC_SURE days ahead the forecast is only a
+// rough trend (fewer models reach that far): those days are toned down and never make the headline.
+const FC_AHEAD = 10, FC_SURE = 7;
+
 async function loadForecast(r){
   const p = new URLSearchParams({
     latitude: [r.lat, r.lat, r.lat].join(","), longitude: [r.lon, r.lon, r.lon].join(","),
     elevation: [r.top, r.base, r.mid].join(","),
     hourly: "snowfall,temperature_2m,freezing_level_height,wind_speed_10m,wind_gusts_10m,wind_direction_10m,rain,snow_depth,cloud_cover",
     daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,sunrise,sunset",
-    past_days: "10", forecast_days: "10", timezone: "auto", wind_speed_unit: "ms",
+    past_days: "10", forecast_days: String(FC_AHEAD + 1), timezone: "auto", wind_speed_unit: "ms",
   });
   const res = await netFetch("https://api.open-meteo.com/v1/forecast?" + p);
   if (!res.ok) throw new Error(T("Open-Meteo svarade ", "Open-Meteo answered ") + res.status);
@@ -4290,7 +4305,7 @@ const MODEL_NAME = {ecmwf_ifs025: "ECMWF", icon_seamless: "ICON", gfs_seamless: 
 async function loadModels(r){
   const names = MODELS[r.area] || MODELS.alps, lvl = fcLevelOf(r);
   const p = new URLSearchParams({latitude: r.lat, longitude: r.lon, elevation: r[lvl], hourly: "snowfall", daily: "snowfall_sum",
-    models: names.join(","), past_days: "3", forecast_days: "10", timezone: "auto"});
+    models: names.join(","), past_days: "3", forecast_days: String(FC_AHEAD + 1), timezone: "auto"});
   try {
     const res = await netFetch("https://api.open-meteo.com/v1/forecast?" + p);
     if (!res.ok) return;
@@ -4364,7 +4379,9 @@ function drawForecast(){
   const atLv = {top: T("vid toppen", "at the top"), mid: T("på mitten", "at mid height"), base: T("i dalen", "at the base")}[LV];
   const H = mid.hourly.time, today = top.daily.time[todayIdx];
   const hoursOf = d => { const out = []; H.forEach((t, i) => { if (t.startsWith(d)) out.push(i); }); return out; };
-  const rel = d => { const k = top.daily.time.indexOf(d) - todayIdx; return k === 0 ? T("idag", "today") : k === 1 ? T("i morgon", "tomorrow") : WDL[wdOf(d)]; };
+  // (a week or more ahead the weekday alone would be taken for this week's, so the date comes with it)
+  const rel = d => { const k = top.daily.time.indexOf(d) - todayIdx; return k === 0 ? T("idag", "today") : k === 1 ? T("i morgon", "tomorrow") : k < 7 ? WDL[wdOf(d)] : `${WDL[wdOf(d)]} ${+d.slice(8)}/${+d.slice(5, 7)}`; };
+  const far = d => top.daily.time.indexOf(d) - todayIdx > FC_SURE;
   // "Saturday morning", "overnight into Sunday", "this evening" for the hour at index i
   const partOf = i => {
     const d = H[i].slice(0, 10), h = +H[i].slice(11, 13), isToday = d === today, wd = WDL[wdOf(d)];
@@ -4377,7 +4394,7 @@ function drawForecast(){
   };
   const avl = detailAval[r.id] || {};
   const dayRain = d => sumRange(base.hourly.rain, hoursOf(d)[0], hoursOf(d).at(-1) + 1);
-  const ahead = top.daily.time.slice(todayIdx, todayIdx + 7);
+  const ahead = top.daily.time.slice(todayIdx, todayIdx + FC_AHEAD + 1), week = ahead.slice(0, 7);   // the summary speaks about the week only
   // Modelled snow depth at the top around midday, in cm (null when the model gives none)
   const depthAt = d => { const h = hoursOf(d), v = top.hourly.snow_depth?.[h[12] ?? h[0]]; return v == null ? null : v * 100; };
   const deepEnough = d => { const v = depthAt(d); return v == null || v >= BASE_OK_CM; };
@@ -4423,9 +4440,9 @@ function drawForecast(){
 
   // --- Summary ---
   const next72 = sumRange(top.hourly.snowfall, idx + 1, idx + 73), past72 = sumRange(top.hourly.snowfall, idx - 72, idx + 1);
-  const sum7 = ahead.reduce((s, d, k) => s + (top.daily.snowfall_sum[todayIdx + k] || 0), 0);
-  let bestK = 0; ahead.forEach((d, k) => { if ((top.daily.snowfall_sum[todayIdx + k] || 0) > (top.daily.snowfall_sum[todayIdx + bestK] || 0)) bestK = k; });
-  const bestD = ahead[bestK], bestV = top.daily.snowfall_sum[todayIdx + bestK] || 0;
+  const sum7 = week.reduce((s, d, k) => s + (top.daily.snowfall_sum[todayIdx + k] || 0), 0);
+  let bestK = 0; week.forEach((d, k) => { if ((top.daily.snowfall_sum[todayIdx + k] || 0) > (top.daily.snowfall_sum[todayIdx + bestK] || 0)) bestK = k; });
+  const bestD = week[bestK], bestV = top.daily.snowfall_sum[todayIdx + bestK] || 0;
   let peak = 0, peakAt = -1;
   for (let i = idx + 1; i + 6 <= idx + 73 && i + 6 <= H.length; i++){ const v = sumRange(top.hourly.snowfall, i, i + 6); if (v > peak){ peak = v; peakAt = i + 3; } }
   const rainDays = ahead.slice(0, 3).filter(d => dayRain(d) >= 1);
@@ -4469,13 +4486,13 @@ function drawForecast(){
       : gust >= 14 ? `<span class="schip">${T("Blåsigt", "Windy")} ${rel(H[gustAt].slice(0, 10))}, ${T("byar", "gusts")} ${uWind(gust)}</span>` : "",
     avl.today ? `<span class="schip">${dayBadge(avl.today, T("idag", "today"))} ${T("Lavinfara idag", "Avalanche danger today")}: ${DANGER[avl.today].n.toLowerCase()}</span>` : "",
   ].join("");
-  const days10 = top.daily.time.slice(Math.max(0, todayIdx - 3), todayIdx + 7);
-  const dmax = Math.max(5, ...days10.map(d => Math.max(top.daily.snowfall_sum[top.daily.time.indexOf(d)] || 0, d >= today ? dayRange(d)?.max || 0 : 0)));
+  const chartDays = top.daily.time.slice(Math.max(0, todayIdx - 3), todayIdx + FC_AHEAD + 1);
+  const dmax = Math.max(5, ...chartDays.map(d => Math.max(top.daily.snowfall_sum[top.daily.time.indexOf(d)] || 0, d >= today && !far(d) ? dayRange(d)?.max || 0 : 0)));
   // The next snowfall in one line (laid out like snow-forecast.com)
   const dayCm = d => top.daily.snowfall_sum[top.daily.time.indexOf(d)] || 0;
-  const nextDay = top.daily.time.slice(todayIdx, todayIdx + 10).find(d => dayCm(d) >= 1);
-  const nextSnow = nextDay ? `${T("Nästa snöfall", "Next snowfall")}: <b>${uSnow(dayCm(nextDay))}</b> ${rel(nextDay)}`
-    : T("Ingen snö i prognosen de närmaste 10 dagarna", "No snow in the forecast for the next 10 days");
+  const nextDay = ahead.find(d => dayCm(d) >= 1);
+  const nextSnow = nextDay ? `${T("Nästa snöfall", "Next snowfall")}: <b>${uSnow(dayCm(nextDay))}</b> ${rel(nextDay)}${far(nextDay) ? T(" (osäkert)", " (uncertain)") : ""}`
+    : T(`Ingen snö i prognosen de närmaste ${FC_AHEAD} dagarna`, `No snow in the forecast for the next ${FC_AHEAD} days`);
   $("#stats").innerHTML = `<section class="sum" aria-label="${T("Sammanfattning", "Summary")}">
     <p class="nextsnow"><i aria-hidden="true">❄</i> ${nextSnow}</p>
     <p class="dom v-${dom[0]}">${dom[1]}</p>
@@ -4487,24 +4504,25 @@ function drawForecast(){
     <p class="sumtext">${sentence}</p>
     ${chips ? `<div class="schips">${chips}</div>` : ""}
     <div class="mchart">
-      <div class="mdays" style="--n:${days10.length}">${days10.map(d => { const i = top.daily.time.indexOf(d), v = top.daily.snowfall_sum[i] || 0, past = d < today, rn = !past && dayRain(d) >= 1;
-        const g = !past ? dayRange(d) : null, whisk = g && g.max >= 1;
+      <div class="mdays" style="--n:${chartDays.length}">${chartDays.map(d => { const i = top.daily.time.indexOf(d), v = top.daily.snowfall_sum[i] || 0, past = d < today, rn = !past && dayRain(d) >= 1;
+        const unsure = far(d), g = !past && !unsure ? dayRange(d) : null, whisk = g && g.max >= 1;
         // The forecast's number sits on its bar, and a small purple number above the dashed box says how much it
         // could be when the models reach higher than the bar (the low end is only in the "could be" text)
         const barH = Math.max(2, v / dmax * 70), boxTop = whisk ? g.max / dmax * 70 : 0;
         const hiMark = whisk && g.max >= v + 0.5;
         const hiAt = Math.max(boxTop, barH + (v >= 0.5 ? 13 : 0));
-        return `<div class="col" title="${dayLabel(d)}: ${uSnow(v, 1)}${whisk ? ` (${T("kan bli", "could be")} ${rangeTxt(g)})` : ""}${rn ? T(", regn i dalen", ", rain at the base") : ""}"><div class="bar ${past ? "past" : ""} ${rn ? "rainfill" : ""}" style="height:${barH}px"></div>${whisk
+        return `<div class="col ${unsure ? "unsure" : ""}" title="${dayLabel(d)}: ${uSnow(v, 1)}${whisk ? ` (${T("kan bli", "could be")} ${rangeTxt(g)})` : ""}${rn ? T(", regn i dalen", ", rain at the base") : ""}${unsure ? T(", osäker trend", ", rough trend") : ""}"><div class="bar ${past ? "past" : ""} ${rn ? "rainfill" : ""}" style="height:${barH}px"></div>${whisk
           ? `<i class="rng" style="bottom:${g.min / dmax * 70}px;height:${Math.max(3, (g.max - g.min) / dmax * 70)}px"></i>` : ""}${
           v >= 0.5 ? `<span class="v" style="bottom:${barH + 2}px">${uSnowN(v, 0)}</span>` : ""}${
           hiMark ? `<span class="rv" style="bottom:${hiAt + 2}px">${uSnowN(g.max, 0)}</span>` : ""}</div>`; }).join("")}</div>
-      <div class="mlab" style="--n:${days10.length}">${days10.map(d => `<span>${d === today ? `<b>${T("idag", "today")}</b>` : WD[wdOf(d)]}</span>`).join("")}</div>
+      <div class="mlab" style="--n:${chartDays.length}">${chartDays.map(d => `<span class="${far(d) ? "unsure" : ""}">${d === today ? `<b>${T("idag", "today")}</b>` : WD[wdOf(d)]}<small>${+d.slice(8)}</small></span>`).join("")}</div>
     </div>
     <div class="flg"><span>${SNOW_U} ${atLv} (${uH(r[LV])})</span><span><i class="lg-past"></i>${T("fallit", "fallen")}</span><span><i class="lg-fut"></i>${T("väntas", "expected")}</span>${
-      days10.some(d => d >= today && dayRain(d) >= 1) ? `<span><i class="rainfill"></i>${T("regn i dalen", "rain at the base")}</span>` : ""}${
-      days10.some(d => d >= today && dayRange(d)?.max >= 1) ? `<span><i class="lg-rng"></i>${T("kan bli", "could be")}</span>` : ""}</div>
-    <details class="how"><summary>${T("Så räknar vi", "How it is worked out")}</summary><p class="hint">${T(`Spannet kommer från ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. Snödjupet är uppmätt vid en station i backen när det finns en (högst 3 km från en lift och mellan dalen och toppen), annars vädermodellens uppskattning av natursnön vid toppen (snökanoner och pistbearbetning ingår inte, så pisten kan ha mer). För norska orter visas också snödjupet i pisten, så som orten själv rapporterar det till Fnugg (inte äldre än en vecka). Puderdag visas bara när det väntas minst ${uSnow(POWDER_CM)} nysnö som puder och snötäcket är minst ${uSnow(BASE_OK_CM)}. Snötypen räknas från temperaturen medan snön faller: torrt puder vid ${uTemp(-7)} eller kallare, puder upp till ${uTemp(-3)}, annars tung snö, och blöt snö vid plusgrader eller regn. Puder kräver minst ${uSnow(POWDER_CM)}, mindre kall snö heter torr nysnö. Bluebird är en dag med sol (under 35 % moln mellan soluppgång och solnedgång), svag vind (byar under ${uWind(14)}), ingen snö eller regn och ett snötäcke att åka på.`,
-      `The spread comes from ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. The snow depth is measured at a station on the slopes when there is one (at most 3 km from a lift, between the base and the top), otherwise it is the weather model's estimate of the natural snow at the top (snow guns and grooming are not included, so the piste can have more). Norwegian resorts also show the snow depth in the piste, as the resort itself reports it to Fnugg (no older than a week). Powder day only shows with at least ${uSnow(POWDER_CM)} of new powder on a snowpack of at least ${uSnow(BASE_OK_CM)}. The snow type comes from the temperature while it falls: dry powder at ${uTemp(-7)} or colder, powder up to ${uTemp(-3)}, heavy snow above that, and wet snow above freezing or with rain. Powder needs at least ${uSnow(POWDER_CM)}; less cold snow is dry new snow. A bluebird day has sun (under 35% cloud between sunrise and sunset), light wind (gusts under ${uWind(14)}), no snow or rain falling and a snowpack to ski on.`)}</p></details>
+      chartDays.some(d => d >= today && dayRain(d) >= 1) ? `<span><i class="rainfill"></i>${T("regn i dalen", "rain at the base")}</span>` : ""}${
+      chartDays.some(d => d >= today && !far(d) && dayRange(d)?.max >= 1) ? `<span><i class="lg-rng"></i>${T("kan bli", "could be")}</span>` : ""}${
+      chartDays.some(far) ? `<span><i class="lg-unsure"></i>${T("osäker trend", "rough trend")}</span>` : ""}</div>
+    <details class="how"><summary>${T("Så räknar vi", "How it is worked out")}</summary><p class="hint">${T(`Spannet kommer från ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. Snödjupet är uppmätt vid en station i backen när det finns en (högst 3 km från en lift och mellan dalen och toppen), annars vädermodellens uppskattning av natursnön vid toppen (snökanoner och pistbearbetning ingår inte, så pisten kan ha mer). För norska orter visas också snödjupet i pisten, så som orten själv rapporterar det till Fnugg (inte äldre än en vecka). Puderdag visas bara när det väntas minst ${uSnow(POWDER_CM)} nysnö som puder och snötäcket är minst ${uSnow(BASE_OK_CM)}. Snötypen räknas från temperaturen medan snön faller: torrt puder vid ${uTemp(-7)} eller kallare, puder upp till ${uTemp(-3)}, annars tung snö, och blöt snö vid plusgrader eller regn. Puder kräver minst ${uSnow(POWDER_CM)}, mindre kall snö heter torr nysnö. Bluebird är en dag med sol (under 35 % moln mellan soluppgång och solnedgång), svag vind (byar under ${uWind(14)}), ingen snö eller regn och ett snötäcke att åka på. Mer än en vecka framåt är prognosen en grov trend: färre modeller räcker så långt, och de dagarna styr inte rubriken överst.`,
+      `The spread comes from ${listAnd((MODELS[r.area] || MODELS.alps).map(m => MODEL_NAME[m]))}. The snow depth is measured at a station on the slopes when there is one (at most 3 km from a lift, between the base and the top), otherwise it is the weather model's estimate of the natural snow at the top (snow guns and grooming are not included, so the piste can have more). Norwegian resorts also show the snow depth in the piste, as the resort itself reports it to Fnugg (no older than a week). Powder day only shows with at least ${uSnow(POWDER_CM)} of new powder on a snowpack of at least ${uSnow(BASE_OK_CM)}. The snow type comes from the temperature while it falls: dry powder at ${uTemp(-7)} or colder, powder up to ${uTemp(-3)}, heavy snow above that, and wet snow above freezing or with rain. Powder needs at least ${uSnow(POWDER_CM)}; less cold snow is dry new snow. A bluebird day has sun (under 35% cloud between sunrise and sunset), light wind (gusts under ${uWind(14)}), no snow or rain falling and a snowpack to ski on. More than a week ahead the forecast is a rough trend: fewer models reach that far, and those days do not drive the headline at the top.`)}</p></details>
   </section>`;
 
   // The height choice sits above Days / Table / Heights
@@ -4633,12 +4651,12 @@ function drawForecast(){
     const rn = dayRain(d) >= 1, best = !hist && k === bestK && powderOn(d, v), open = fcOpen.has(d);
     const lv = hist ? 0 : k === 0 ? avl.today : k === 1 ? avl.tomorrow : 0;
     const snowH = hs.map(h => top.hourly.snowfall[h] || 0), rainH = hs.map(h => top.hourly.rain?.[h] || 0);
-    const q = qOf(d), bb = bluebird(d), range = hist ? null : dayRange(d);
+    const unsure = far(d), q = qOf(d), bb = !unsure && bluebird(d), range = hist ? null : dayRange(d);
     // One word under the snow figure, the one that matters most for the day
-    const flag = best ? `<span class="pw">${T("Puderdag", "Powder day")}</span>` : rn ? `<span class="fl r">${T("regn i dalen", "rain at the base")}</span>`
+    const flag = unsure ? `<span class="fl">${T("osäkert", "uncertain")}</span>` : best ? `<span class="pw">${T("Puderdag", "Powder day")}</span>` : rn ? `<span class="fl r">${T("regn i dalen", "rain at the base")}</span>`
       : v >= 3 && q.kind ? `<span class="fl">${snowqText(q)}</span>` : bb ? `<span class="fl">☀ Bluebird</span>` : "";
     const gustCls = g >= 15 ? "x" : g >= 10 ? "s" : "";
-    return `<button type="button" class="daycard ${best ? "best" : ""}" data-d="${d}" ${short ? `data-go="vader"` : `aria-expanded="${open}"`}>
+    return `<button type="button" class="daycard ${best ? "best" : ""} ${unsure ? "unsure" : ""}" data-d="${d}" ${short ? `data-go="vader"` : `aria-expanded="${open}"`}>
       <span class="d">${k === 0 ? T("Idag", "Today") : k === -1 ? T("Igår", "Yesterday") : cap(WD[wdOf(d)])}<small>${+d.slice(8)}/${+d.slice(5, 7)}</small></span>
       <span class="ic">${dayIcon(hs)}</span>
       <span class="sn"><span class="amt ${v < 3 ? "zero" : ""}">${uSnowN(v)}<small> ${SNOW_U}</small></span>${flag}</span>
@@ -4648,9 +4666,10 @@ function drawForecast(){
       <span class="chev" aria-hidden="true">${short ? "›" : "▾"}</span>${short ? "" : `
       <span class="exp">
         <span class="facts">
-          <span>${T("Nollgräns", "Freezing level")} ${fls.length ? `${uHN(Math.round(Math.min(...fls) / 10) * 10)}–${uH(Math.round(Math.max(...fls) / 10) * 10)}` : "–"}${rn ? ` · <b class="r">${T("regn i dalen", "rain at the base")}</b>` : ""}</span>
+          ${fls.length || rn ? `<span>${fls.length ? `${T("Nollgräns", "Freezing level")} ${uHN(Math.round(Math.min(...fls) / 10) * 10)}–${uH(Math.round(Math.max(...fls) / 10) * 10)}` : ""}${rn ? `${fls.length ? " · " : ""}<b class="r">${T("regn i dalen", "rain at the base")}</b>` : ""}</span>` : ""}
           ${v >= 3 && q.kind ? `<span class="sq sq-${snowqKey(q)}">${snowqText(q)}</span>` : ""}${bb ? `<span class="sq bb">☀ Bluebird</span>` : ""}
-          ${range && range.max >= 2 ? (modelsAgree(range) ? `<span class="unc ok">✓ ${T("säker prognos", "confident forecast")}</span>` : `<span class="unc warn">± ${rangeTxt(range)}</span>`) : ""}
+          ${unsure ? `<span class="unc warn">${T("osäker trend", "rough trend")}${range && range.max >= 2 ? ` · ${rangeTxt(range)}` : ""}</span>`
+            : range && range.max >= 2 ? (modelsAgree(range) ? `<span class="unc ok">✓ ${T("säker prognos", "confident forecast")}</span>` : `<span class="unc warn">± ${rangeTxt(range)}</span>`) : ""}
           ${lv ? `<span class="av">${dayBadge(lv, rel(d))} ${T("Lavinfara", "Avalanche danger")}</span>` : ""}
         </span>
         ${T(`Timme för timme: snö, temperatur och vind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? (IN ? ". Grönt är regn" : ". Grönt är regn, i mm") : ""}`, `Hour by hour: snow, temperature and wind ${atLv} (${uH(r[LV])})${rainH.some((x, j) => x >= 0.2 && x > snowH[j] * 0.7) ? (IN ? ". Green is rain" : ". Green is rain, in mm") : ""}`)}
@@ -4658,7 +4677,8 @@ function drawForecast(){
         ${!hist && dayRange(d)?.max >= 1 ? `<span class="mlist">${T(`Snö ${atLv} per modell`, `Snow ${atLv} per model`)}: ${dayModels(d).map(x => `${MODEL_NAME[x.m]} <b>${uSnowN(x.v)}</b>`).join(" · ")} ${SNOW_U}</span>` : ""}</span>`}
     </button>`;
   };
-  $("#fp-days").innerHTML = `<div class="daylist">${ahead.map((d, k) => card(d, k, false)).join("")}</div>`;
+  const farNote = `<p class="unsurenote">${T("Längre fram än en vecka är prognosen osäker, se den som en trend.", "More than a week ahead the forecast is uncertain, so read it as a trend.")}</p>`;
+  $("#fp-days").innerHTML = `<div class="daylist">${ahead.map((d, k) => (k === FC_SURE + 1 ? farNote : "") + card(d, k, false)).join("")}</div>`;
   const wireMg = m => {
     const read = m.nextElementSibling, sel = m.querySelector(".mg-sel");
     const pick = e => { const c = e.target.closest("[data-j]"); if (!c) return; const j = +c.dataset.j;
@@ -4761,7 +4781,7 @@ function drawForecast(){
       return key ? `<svg viewBox="0 0 24 24" aria-hidden="true">${skyIcon(key, isSnow ? lvl(o.sn, 1, 3) : lvl(o.rn, 1.5, 4), o.dark)}</svg>` : "";
     };
     const col = j => `grid-column:${j + 2}`;
-    const dayHead = days.map((d, k) => `<button type="button" class="hm-d" data-d="${d}" style="grid-column:${k * 3 + 2}/span 3;grid-row:1">${d === today ? T("Idag", "Today") : cap(WD[wdOf(d)])} ${+d.slice(8)}/${+d.slice(5, 7)}<small>${dayCm(d) >= 0.5 ? uSnow(dayCm(d)) : "–"}</small></button>`).join("");
+    const dayHead = days.map((d, k) => `<button type="button" class="hm-d ${far(d) ? "unsure" : ""}" data-d="${d}" style="grid-column:${k * 3 + 2}/span 3;grid-row:1">${d === today ? T("Idag", "Today") : cap(WD[wdOf(d)])} ${+d.slice(8)}/${+d.slice(5, 7)}<small>${dayCm(d) >= 0.5 ? uSnow(dayCm(d)) : "–"}</small></button>`).join("");
     const nowJ = I.findIndex(o => o.p.d === today && idx >= o.p.s && idx < o.p.e);
     const nowMark = nowJ < 0 ? "" : `<span class="hm-now" style="grid-column:${nowJ + 2};grid-row:3/7"><i style="left:${(Math.min(8, idx - I[nowJ].p.s + new Date().getMinutes() / 60) / 8 * 100).toFixed(1)}%"><b>${T("nu", "now")}</b></i></span>`;
     return `<div class="hmg"><div class="hm" style="grid-template-columns:44px repeat(${N},minmax(0,1fr));min-width:${44 + N * W}px">
@@ -4770,7 +4790,7 @@ function drawForecast(){
       <span class="hm-l" style="grid-column:1;grid-row:1"></span><span class="hm-l" style="grid-column:1;grid-row:2"></span>
       ${I.map((o, j) => `<span class="hm-p" style="${col(j)};grid-row:2">${o.p.lab}</span>`).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:3"></span>
-      ${I.map((o, j) => `<span class="hm-i" style="${col(j)};grid-row:3">${sky(o)}</span>`).join("")}
+      ${I.map((o, j) => `<span class="hm-i ${far(o.p.d) ? "unsure" : ""}" style="${col(j)};grid-row:3">${sky(o)}</span>`).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:4;padding-top:20px">${TEMP_U}</span>
       <span class="hm-t" style="grid-column:2/-1;grid-row:4">${t0 < 0 && t1 > 0 ? `<span class="zero" style="top:calc(14px + (100% - 20px) * ${(zy / 100).toFixed(3)})"></span>` : ""}
         <svg viewBox="0 0 ${N * W} 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
@@ -4781,9 +4801,9 @@ function drawForecast(){
       <span class="hm-grid" style="grid-column:2/-1;grid-row:5"><span class="gl" style="top:${BT - BH}px"></span><span class="gl" style="top:${BT - BH / 2}px"></span><span class="gl" style="top:${BT}px;border-top:1px solid var(--muted)"></span></span>
       ${I.map((o, j) => { const h = v => v >= 0.05 ? Math.max(2, v / scale * BH).toFixed(1) + "px" : 0;
         // A rainy part stacks the rain (green, in mm) on whatever snow fell (blue, in cm), so each number has its own piece of the bar
-        return `<span class="hm-b" style="${col(j)};grid-row:5">${o.rr ? `<small class="r">${IN ? uRain(o.rn) : Math.round(o.rn) + " mm"}</small>` : ""}${nums[j] ? `<small${o.rr ? ' class="s"' : ""}>${nums[j]}</small>` : ""}${o.rr ? `<i class="r" style="height:${h(rv(o))}"></i>` : ""}<i style="height:${h(o.sn)}"></i></span>`; }).join("")}
+        return `<span class="hm-b ${far(o.p.d) ? "unsure" : ""}" style="${col(j)};grid-row:5">${o.rr ? `<small class="r">${IN ? uRain(o.rn) : Math.round(o.rn) + " mm"}</small>` : ""}${nums[j] ? `<small${o.rr ? ' class="s"' : ""}>${nums[j]}</small>` : ""}${o.rr ? `<i class="r" style="height:${h(rv(o))}"></i>` : ""}<i style="height:${h(o.sn)}"></i></span>`; }).join("")}
       <span class="hm-l" style="grid-column:1;grid-row:6;line-height:1.15">${WIND_U}<br><small style="font-size:9.5px">${T("byar", "gusts")}</small></span>
-      ${I.map((o, j) => `<span class="hm-w ${o.g >= 15 ? "x" : o.g >= 10 ? "s" : ""}" style="${col(j)};grid-row:6"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(o.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(o.sp)}<small>${uWindN(o.g)}</small></span>`).join("")}
+      ${I.map((o, j) => `<span class="hm-w ${o.g >= 15 ? "x" : o.g >= 10 ? "s" : ""} ${far(o.p.d) ? "unsure" : ""}" style="${col(j)};grid-row:6"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(o.dir + 180)}deg)"><path d="M12 2l6 10h-4.2v10h-3.6V12H6z" fill="currentColor"/></svg>${uWindN(o.sp)}<small>${uWindN(o.g)}</small></span>`).join("")}
     </div></div>`;
   };
   // The overview opens by default and folds away like a day card; the choice holds while the page is open
