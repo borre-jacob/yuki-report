@@ -293,7 +293,6 @@ details.how .hint{margin-top:6px}
 .mdays .col.unsure .v{color:var(--muted)}
 .mlab .unsure{opacity:.6}
 .daycard.unsure>.ic,.daycard.unsure>.sn,.daycard.unsure>.wn,.daycard.unsure>.tp{opacity:.55}
-.unsurenote{margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .hm .hm-d.unsure,.hm .hm-i.unsure,.hm .hm-b.unsure,.hm .hm-w.unsure{opacity:.5}
 .sum .hint{font-size:12px;color:var(--muted);margin:0}
 .fc{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -4677,8 +4676,7 @@ function drawForecast(){
         ${!hist && dayRange(d)?.max >= 1 ? `<span class="mlist">${T(`Snö ${atLv} per modell`, `Snow ${atLv} per model`)}: ${dayModels(d).map(x => `${MODEL_NAME[x.m]} <b>${uSnowN(x.v)}</b>`).join(" · ")} ${SNOW_U}</span>` : ""}</span>`}
     </button>`;
   };
-  const farNote = `<p class="unsurenote">${T("Längre fram än en vecka är prognosen osäker, se den som en trend.", "More than a week ahead the forecast is uncertain, so read it as a trend.")}</p>`;
-  $("#fp-days").innerHTML = `<div class="daylist">${ahead.map((d, k) => (k === FC_SURE + 1 ? farNote : "") + card(d, k, false)).join("")}</div>`;
+  $("#fp-days").innerHTML = `<div class="daylist">${ahead.map((d, k) => card(d, k, false)).join("")}</div>`;
   const wireMg = m => {
     const read = m.nextElementSibling, sel = m.querySelector(".mg-sel");
     const pick = e => { const c = e.target.closest("[data-j]"); if (!c) return; const j = +c.dataset.j;
