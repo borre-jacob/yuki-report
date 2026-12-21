@@ -210,7 +210,8 @@ select{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1p
 .mode-past .big b{color:var(--snow)} .mode-fut .big b{color:var(--future)}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
-.legend .alv-key::before,.legend .alv::before{display:none}
+.legend .alv-key::before,.legend .alv::before,.legend .circ-key::before{display:none}
+.circ-key .snowpin{display:inline-flex;vertical-align:middle;width:19px;height:19px;margin-right:11px;background:#4f8ee8;font-style:normal;box-shadow:none}
 .msg{padding:14px;border-radius:12px;background:var(--surface);border:1px dashed var(--line);color:var(--muted)}
 .msg.err{border-color:var(--warn);color:var(--warn)}
 
@@ -436,6 +437,8 @@ details.how .hint{margin-top:6px}
   font-size:13.5px;font-weight:600;text-decoration:none}
 .jumps a:hover{border-color:var(--snow)}
 .jumps a[hidden]{display:none}
+.jumps.more::after{content:"›";position:sticky;right:-4px;flex:none;align-self:stretch;box-sizing:border-box;width:44px;margin-left:-50px;padding-right:6px;display:flex;align-items:center;justify-content:flex-end;
+  font-size:24px;font-weight:700;color:var(--ink);background:linear-gradient(90deg,transparent,var(--bg) 65%);pointer-events:none}
 #stats,#fc,#cams,#aval,#karta{scroll-margin-top:60px}
 /* The verdict at the top of the summary */
 .dom{margin:0;align-self:flex-start;padding:7px 14px;border-radius:12px;font:700 17px/1.3 var(--display)}
@@ -599,6 +602,8 @@ details.how .hint{margin-top:6px}
 .ramp-t{font-weight:600}
 .ramp-bar{display:block;width:150px;height:10px;border-radius:3px}
 .ramp-l{display:flex;justify-content:space-between;width:150px;font-family:var(--mono);color:var(--muted)}
+#pois:not(.all) .poi.extra,#pois.all .morepark{display:none}
+.morepark{display:block;margin:8px auto 0;border:0;background:none;color:var(--lift);font:600 13px var(--body);cursor:pointer;text-decoration:underline}
 footer{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
 footer p{margin:0}
 footer .copy{color:var(--ink);font-weight:600}
@@ -769,7 +774,7 @@ html.bigmap,html.bigmap body{overflow:hidden}
 .audit.stale{opacity:.6}
 .audit.stale .audhead b::after{content:" · " var(--upd);font-weight:400;color:var(--muted)}
 .poimapbox.big>.audit{flex:none;margin:0;border-width:1px 0 0;border-radius:14px 14px 0 0;max-height:32vh;overflow:auto}
-.poimapbox.big .pinnote{display:none}
+.poimapbox.big .pinnote:not(.why){display:none}
 /* The review's header on the big map is a band like the planning card's: the page's sky and ridge, with the title in white */
 :is(.poimapbox.big,.view3d)>.audit{padding:0 0 14px}
 :is(.poimapbox.big,.view3d)>.audit>*:not(.audhead){margin-left:16px;margin-right:16px}
@@ -2511,6 +2516,7 @@ function renderOverview(){
           <span style="--c:var(--future)">${T("Prognos", "Forecast")}</span>
           ${areaResorts(state.area).some(isTour) ? `<span class="tourkey">▲ ${T("topptur", "ski touring")}</span>` : ""}
           <span class="xtra">${T(`${SNOW_U} vid backens mellanhöjd · staplar: 3 dygn bakåt + 7 framåt`, `${SNOW_U} at the middle of the slopes · bars: 3 days back + 7 ahead`)}</span>
+          <span class="xtra circ-key"><i class="snowpin group" aria-hidden="true">12<small>5</small></i>${T("på kartan: mest snö och antal orter", "on the map: most snow and number of resorts")}</span>
           <span class="alv-key xtra">${T("Lavinfara idag:", "Avalanche danger today:")} ${[1,2,3,4,5].map(l => `<span class="alv" style="background:${DANGER[l].c};color:${DANGER[l].ink}" title="${l} – ${DANGER[l].n}">${l}</span>`).join("")}</span>
           <button type="button" class="legmore" aria-expanded="false">${T("Förklaring", "Key")}</button>
         </div>
@@ -3029,6 +3035,7 @@ async function renderDetail(id){
   };
   window.scrollTo(0, 0);
   document.querySelectorAll("#dtabs a").forEach(a => a.onclick = e => { e.preventDefault(); setTab(a.dataset.t); });
+  watchTabs($("#dtabs"));
   drawOvAval();
 
   // Start zoomed on the ski area when we know where its lifts are, otherwise on the resort point
@@ -4502,7 +4509,7 @@ function drawForecast(){
     <p class="dom v-${dom[0]}">${dom[1]}</p>
     <div class="sumtop">
       <div><span class="label">${T("Kommande 3 dygn", "Next 3 days")} ${atLv}</span><div class="sumbig">${uSnowN(next72)}<small> ${SNOW_U}</small></div>${modelBar(range72, next72)}</div>
-      <div class="sumside">${T("Senaste 3 dygn", "Last 3 days")} <b>${uSnow(past72)}</b>${pisteLine ? "<br>" + pisteLine : ""}${meas ? `<br>${T("Snödjup", "Snow depth")} <b>${uSnow(meas.cm)}</b><small class="dsrc">${meas.alt != null ? T(`uppmätt på ${uH(meas.alt)}, ${esc(meas.name)}`, `measured at ${uH(meas.alt)}, ${esc(meas.name)}`) : T(`uppmätt vid ${esc(meas.name)}`, `measured at ${esc(meas.name)}`)}</small>`
+      <div class="sumside">${T("Senaste 3 dygn", "Last 3 days")} <b>${uSnow(past72)}</b>${pisteLine ? "<br>" + pisteLine : ""}${meas ? `<br>${piste ? T("I terrängen", "In the terrain") : T("Snödjup", "Snow depth")} <b>${uSnow(meas.cm)}</b><small class="dsrc">${meas.alt != null ? T(`uppmätt på ${uH(meas.alt)}, ${esc(meas.name)}`, `measured at ${uH(meas.alt)}, ${esc(meas.name)}`) : T(`uppmätt vid ${esc(meas.name)}`, `measured at ${esc(meas.name)}`)}</small>`
         : F.depth != null ? `<br>${piste ? T("I terrängen ca", "In the terrain about") : T("Snödjup ca", "Snow depth about")} <b>${uSnow(F.depth * 100)}</b><small class="dsrc">${piste ? T("vädermodell", "weather model") : T("vädermodell, utan snökanoner", "weather model, no snow guns")}</small>` : ""}</div>
     </div>
     <p class="sumtext">${sentence}</p>
@@ -5336,7 +5343,7 @@ async function drawMine(r, fitTo = null){
     const n = counts || {hikes: 0, lines: 0}, parts = [];
     if (n.hikes) parts.push(kindPlural("hike", n.hikes));
     if (n.lines) parts.push(kindPlural("line", n.lines));
-    box.innerHTML = `<button type="button" class="pinbtn" id="minejoin">${T("Logga in", "Log in")}</button><span class="pinmsg pinnote">${parts.length
+    box.innerHTML = `<button type="button" class="pinbtn" id="minejoin">${T("Logga in", "Log in")}</button><span class="pinmsg pinnote why">${parts.length
       ? T(`Medlemmarna har delat ${parts.join(" och ")} här. Logga in för att se dem och lägga till dina egna.`,
           `Members have shared ${parts.join(" and ")} here. Log in to see them and add your own.`)
       : T("Som medlem kan du skapa och ladda upp dina toppturer och offpiståk.", "As a member you can create and upload your ski tours and off-piste lines.")}</span>`;
@@ -6188,6 +6195,7 @@ function onsenLinks(i){
   return out.length ? `<div class="links">${out.join(" · ")}</div>` : "";
 }
 
+const PARKS_SHOWN = 3;
 function drawPois(r){
   const items = placeCache[r.id]?.pois; if (!items || !poiLayer) return;
   poiLayer.clearLayers();
@@ -6201,13 +6209,16 @@ function drawPois(r){
       .on("click", () => selectPoi(n, false))
       .bindPopup(`<b>${esc(i.name)}</b>${i.jp?`<br>${esc(i.jp)}`:""}<br>${esc(i.sub)}${i.hours?`<br>${T("Öppet", "Open")}: ${esc(i.hours)}`:""}<br>${fmt(i.d,1)} ${T("km från backen", "km from the slopes")}${onsenLinks(i)}<a href="${gmapsDir(i.lat,i.lon)}" target="_blank" rel="noopener">${T("Vägbeskrivning i Google Maps", "Directions in Google Maps")} ↗</a>`);
   });
+  let parks = 0;
+  $("#pois").classList.remove("all");
   $("#pois").innerHTML = shown.slice(0, 120).map((i, n) => `
-    <div class="poi" data-n="${n}" style="--c:var(${POI_TYPES[i.type].c})">
+    <div class="poi${i.type === "park" && ++parks > PARKS_SHOWN ? " extra" : ""}" data-n="${n}" style="--c:var(${POI_TYPES[i.type].c})">
       <i></i>
       <div style="min-width:0"><div class="n"><button type="button" title="${T("Visa på kartan", "Show on the map")}">${esc(i.name)}</button>${i.jp?` <span class="t">${esc(i.jp)}</span>`:""}</div>
         <div class="t">${esc(i.sub)}${i.hours?` · ${esc(i.hours)}`:""}</div>${onsenLinks(i)}</div>
       <div class="d">${fmt(i.d,1)} km<br><a href="${gmapsDir(i.lat,i.lon)}" target="_blank" rel="noopener" aria-label="${esc(T(`Vägbeskrivning till ${i.name}`, `Directions to ${i.name}`))}">${T("Vägbeskrivning", "Directions")} ↗</a></div>
     </div>`).join("") || `<div class="msg">${T("Inget hittat i OpenStreetMap för de valda kategorierna. Prova att slå på fler kategorier.", "Nothing found in OpenStreetMap for the chosen categories. Try switching on more categories.")}</div>`;
+  if (parks > PARKS_SHOWN) $("#pois").insertAdjacentHTML("beforeend", `<button type="button" class="morepark">${T(`Visa alla ${parks} parkeringar`, `Show all ${parks} car parks`)}</button>`);
 }
 
 // Highlight one facility: bigger dot with a halo, map pans to it, list row is marked
@@ -6223,6 +6234,7 @@ function selectPoi(n, fromList){
   document.querySelectorAll("#pois .poi.sel").forEach(el => el.classList.remove("sel"));
   const row = $(`#pois .poi[data-n="${n}"]`);
   if (row){
+    if (row.classList.contains("extra")) $("#pois").classList.add("all");
     row.classList.add("sel");
     if (!fromList) row.scrollIntoView({block:"nearest", behavior:"smooth"});
   }
@@ -6233,6 +6245,7 @@ function selectPoi(n, fromList){
   }
 }
 document.addEventListener("click", e => {
+  if (e.target.closest("#pois .morepark")) $("#pois").classList.add("all");
   const b = e.target.closest("#pois .n button");
   if (b) selectPoi(+b.closest(".poi").dataset.n, true);
 });
@@ -6260,6 +6273,14 @@ const resortTitle = (rr, t) => {
     : T(`${n}: snödjup, snörapport och snöprognos | Yuki Report`, `${n} snow report: snow depth and forecast | Yuki Report`);
 };
 let shownId = "", mapShow = () => {};
+// The tab bar is wider than a phone: "more" (the › at its edge) is on while there are tabs further to the right
+function watchTabs(bar){
+  const mark = () => bar.classList.toggle("more", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 8);
+  bar.addEventListener("scroll", mark, {passive: true});
+  const ro = new ResizeObserver(mark);
+  [bar, ...bar.children].forEach(el => ro.observe(el));   // (a tab can appear later: the webcams one)
+}
+
 function setTab(t, push = true){
   const view = $("#dview");
   if (!view || !DTABS.some(x => x[0] === t)) return;
@@ -6317,6 +6338,8 @@ addEventListener("hashchange", () => { if (!RESORT_IDS.has(location.hash.slice(1
 
 function setupGoogleForm(){
   const has = !!store.get("yr-gkey");
+  // Few have a key of their own: show the setting to those who have saved one, or who open the app with ?google
+  $("#gset").hidden = !has && !new URLSearchParams(location.search).has("google");
   $("#gstatus").textContent = has ? T("Google Maps (laddar…)", "Google Maps (loading…)") : T("OpenFreeMap (lägg till Google-nyckel för Google Maps)", "OpenFreeMap (add a Google key for Google Maps)");
   $("#gkey").placeholder = T("Klistra in din Google Maps API-nyckel", "Paste your Google Maps API key");
   $("#gkey").setAttribute("aria-label", T("Google Maps API-nyckel", "Google Maps API key"));
