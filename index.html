@@ -2798,8 +2798,7 @@ async function loadAvalLevels(area){
 function avalLevel(r, d){
   if (r.area === "japan"){
     const v = AVAL[r.id], b = v && d.jan?.[v.a];
-    const issued = b && new Date(b.date.replace(" ", "T") + ":00+09:00");
-    return issued && Date.now() - issued < 30 * 3600e3 ? Math.max(0, ...(b.levels || [])) : 0;
+    return b && janToday(b) ? Math.max(0, ...(b.levels || [])) : 0;
   }
   if (r.country === "USA"){
     const z = d.us?.[r.id];
@@ -3803,6 +3802,8 @@ async function fillAval(r){
   if (detailAval[r.id]?.today !== lv.today || detailAval[r.id]?.tomorrow !== lv.tomorrow){ detailAval[r.id] = lv; if (fcData?.r.id === r.id) drawForecast(); }
 }
 
+// JAN rates the conditions each morning, so only a bulletin dated today in Japan is today's (bul.date is Japan time)
+const janToday = bul => bul.date.slice(0, 10) === localDay(0, "Asia/Tokyo");
 function avalJapan(r, jan){
   const v = AVAL[r.id];
   if (!v) return avalNone(r);
@@ -3810,12 +3811,16 @@ function avalJapan(r, jan){
   const links = [srcLink(bul?.url || JAN(v.a), T("Hela prognosen hos JAN", "Full bulletin at JAN"))];
   if (v.extra) links.push(`<a class="dirbtn cam" href="${v.extra.url}" target="_blank" rel="noopener">${esc(v.extra.label)} ↗</a>`);
   if (!jan) return avalMissing(links);
-  // Bulletins come out each morning; anything older than ~30 h is not today's.
   const issued = bul ? new Date(bul.date.replace(" ", "T") + ":00+09:00") : null;
-  const fresh = issued && Date.now() - issued < 30 * 3600e3;
   const levels = bul?.levels?.length === 3 ? bul.levels : [0, 0, 0];
   const level = Math.max(...levels);
-  if (!fresh || !level) return avalOff(JAN_AREAS[v.a], issued && fmtWhen(issued, "Asia/Tokyo", true), links);
+  // Yesterday's level is told as such, never as today's
+  if (level && bul.date.slice(0, 10) === localDay(-1, "Asia/Tokyo")) return {ok: false, links,
+    title: T("Dagens lavinprognos är inte ute än", "Today's avalanche bulletin is not out yet"),
+    text: T(`Gårdagens prognos för ${esc(JAN_AREAS[v.a])}: ${level} – ${DANGER[level].n.toLowerCase()} lavinfara (utfärdad ${fmtWhen(issued, "Asia/Tokyo")} japansk tid).`,
+            `Yesterday's bulletin for ${esc(JAN_AREAS[v.a])}: ${level} – ${DANGER[level].n.toLowerCase()} avalanche danger (issued ${fmtWhen(issued, "Asia/Tokyo")} Japan time).`),
+    means: T("Vädret nedan visar vad som har hänt.", "The weather below shows what has happened.")};
+  if (!level || !janToday(bul)) return avalOff(JAN_AREAS[v.a], issued && fmtWhen(issued, "Asia/Tokyo", true), links);
   const ja = /[぀-ヿ一-鿿]/.test(bul.advice || "");
   return {ok: true, level, area: JAN_AREAS[v.a], source: "Japan Avalanche Network", issued, issuedText: fmtWhen(issued, "Asia/Tokyo"),
     days: [{label: T("I dag", "Today"), level}],
@@ -5722,7 +5727,7 @@ async function auditTrack(pts, kind, ctx = {}){
   if (S.filter(q => q.slope == null).length > S.length * 0.2) notes.push(T("Terrängdata saknas för delar av rutten, så de delarna är inte granskade.", "Terrain data is missing for parts of the route, so those parts are not reviewed."));
   if (ctx.bul && !bul && ctx.bul.ok) notes.push(T(`Dagens lavinprognos: nivå ${ctx.bul.level}. Den är låg nog att inte vägas in här, men kolla den själv.`, `Today's avalanche bulletin: level ${ctx.bul.level}. It is low enough not to be weighed in here, but check it yourself.`));
   if (!ctx.bul) notes.push(T("Dagens lavinprognos var inte laddad för den här orten, så granskningen jämför inte med den. Öppna avsnittet Lavin och försök igen.", "Today's avalanche bulletin was not loaded for this resort, so the review does not compare against it. Open the Avalanche section and try again."));
-  else if (!ctx.bul.ok) notes.push(T("Det finns ingen lavinprognos för den här orten, så granskningen jämför inte med någon.", "There is no avalanche bulletin for this resort, so the review does not compare against one."));
+  else if (!ctx.bul.ok) notes.push(T("Det finns ingen aktuell lavinprognos för den här orten, så granskningen jämför inte med någon.", "There is no current avalanche bulletin for this resort, so the review does not compare against one."));
   const slopes = S.map(q => q.slope).filter(v => v != null), top = S.reduce((m, q) => q.slope != null && (!m || q.slope > m.slope) ? q : m, null);
   const st = trackStats(S.map(q => [q.lat, q.lon, q.z == null ? null : Math.round(q.z)]));
   const res = {S, F: keep, all: F.length, st, notes, len: dist, max: top ? Math.round(top.slope) : null, topAt: top, share: slopes.length ? Math.round(slopes.filter(v => v >= 30).length / slopes.length * 100) : 0, kind, bul};
