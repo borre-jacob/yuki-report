@@ -39,11 +39,18 @@ end $$;
 -- 4. What a track may contain: a list of points [lat, lon, height] (the height may be null or left out), the whole list at
 -- most 150 000 characters (3000 points take about 90 000)
 create or replace function public.pts_ok(p jsonb) returns boolean language sql immutable as $$
-  select jsonb_typeof(p) = 'array'
-    and octet_length(p::text) <= 150000
-    and not jsonb_path_exists(p, '$[*] ? (!(@.type() == "array" && @.size() >= 2 && @.size() <= 3
-      && @[0].type() == "number" && @[1].type() == "number" && @[0] >= -90 && @[0] <= 90 && @[1] >= -180 && @[1] <= 180
-      && (@.size() == 2 || @[2].type() == "number" || @[2].type() == "null")))')
+  select case
+    when jsonb_typeof(p) <> 'array' then false
+    when octet_length(p::text) > 150000 then false
+    else not exists (
+      select 1 from jsonb_array_elements(p) e where case
+        when jsonb_typeof(e) <> 'array' then true
+        when jsonb_array_length(e) not between 2 and 3 then true
+        when jsonb_typeof(e -> 0) <> 'number' or jsonb_typeof(e -> 1) <> 'number' then true
+        when (e ->> 0)::numeric not between -90 and 90 or (e ->> 1)::numeric not between -180 and 180 then true
+        when jsonb_array_length(e) = 3 and jsonb_typeof(e -> 2) not in ('number', 'null') then true
+        else false end)
+  end
 $$;
 alter table public.tracks drop constraint if exists tracks_pts_ok;
 alter table public.tracks add constraint tracks_pts_ok check (public.pts_ok(pts));
