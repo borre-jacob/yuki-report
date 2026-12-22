@@ -1,5 +1,5 @@
 -- Yuki Report: put a backup (tools/backup/backup.sql) back. NOT TESTED YET: try it in an empty test project first.
--- 1. In the new project, run supabase/schema.sql and then supabase/alerts.sql.
+-- 1. In the new project, run supabase/schema.sql, then supabase/alerts.sql, then supabase/limits.sql.
 -- 2. Every member logs in once (the login makes the account). Accounts get new ids, so the data is matched on e-mail.
 -- 3. Paste the whole backup file in place of PASTE_THE_BACKUP_HERE below and run this. It can be run again: what is
 --    already there is left as it is.
