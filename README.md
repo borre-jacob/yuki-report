@@ -113,10 +113,10 @@ Appen samlar inte in några personuppgifter. Integritetspolicyn ligger i [`integ
 
 ## Licens och källor
 
-© 2026 Jacob Borre.
+© 2026 Jacob Borre. Alla rättigheter förbehållna, se [LICENSE](LICENSE).
 
-- **Koden** (HTML, CSS, JavaScript, `sw.js`, skripten i `tools/`, ikonerna) är licensierad under [MIT](LICENSE).
-- **OpenStreetMap-data** (orter, liftar, onsen, toaletter, parkering) ligger i [`data/osm/`](data/osm/) (källfiler och en fil per ort i `places/`). Den är © OpenStreetMap-bidragsgivare och licensierad under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), inte MIT. Se [data/osm/README.md](data/osm/README.md).
+- **Koden och texterna** (HTML, CSS, JavaScript, `sw.js`, skripten i `tools/`, ikonerna, guidetexterna i `about/`) får inte kopieras, ändras, spridas eller användas utan skriftligt tillstånd. Versioner som publicerades före 22 december 2026 släpptes under MIT och får fortsätta användas under den licensen av dem som fick dem. Allt som anges nedan har sin egen licens.
+- **OpenStreetMap-data** (orter, liftar, onsen, toaletter, parkering) ligger i [`data/osm/`](data/osm/) (källfiler och en fil per ort i `places/`). Den är © OpenStreetMap-bidragsgivare och licensierad under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), inte under repots licens. Se [data/osm/README.md](data/osm/README.md).
 - **Väder** från [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Kartstil och kartrutor** från [OpenFreeMap](https://openfreemap.org/) (© OpenMapTiles, © OpenStreetMap-bidragsgivare).
 - **Lavinprognoser** från Japan Avalanche Network, Varsom (NVE), Naturvårdsverket (lavinprognoser.se) och de europeiska lavinvarningstjänsterna i [EAWS](https://www.avalanches.org/). Texterna tillhör respektive utgivare.

@@ -9,4 +9,4 @@ Filerna i den här mappen kommer från [OpenStreetMap](https://www.openstreetmap
 
 - `places/`: samma data uppdelad i en fil per ort (byggs med `tools/build_places.py`), som appen läser
 
-**Licens:** © OpenStreetMap-bidragsgivare. Datan är tillgänglig under [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **inte** under MIT-licensen som gäller för koden i repot. Se även <https://www.openstreetmap.org/copyright>.
+**Licens:** © OpenStreetMap-bidragsgivare. Datan är tillgänglig under [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **inte** under den licens som gäller för koden och texterna i repot (se `LICENSE`). Se även <https://www.openstreetmap.org/copyright>.
