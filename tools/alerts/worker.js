@@ -6,13 +6,15 @@
 // same resort and powder day is never mailed twice. The powder days come from data/powder.json on the site
 // (tools/build_powder.py), so the mail says the same as the app.
 //
-// Settings in Cloudflare (Settings → Variables and Secrets):
+// Settings in Cloudflare (Settings -> Variables and Secrets):
 //   SUPABASE_SECRET_KEY  secret, the Supabase secret key (full access to the database: keep it only there)
 //   RESEND_API_KEY       secret, a Resend key that may only send
 //   WORKER_URL           text, this worker's own address (for the link that turns the alert off)
 //   TEST_EMAIL           text, optional: only this address is mailed, at any hour. Remove it to start for real.
 //   REMINDER_TO          text, optional: the owner's address, mailed once on REMIND_ON about the timer's GitHub token
 
+// Keep this file ASCII-only: Swedish letters are written as \u escapes (a-ring = \u00e5, a-uml = \u00e4, o-uml = \u00f6), because the
+// code is pasted by hand into Cloudflare and some clipboard routes turn UTF-8 text into garbage ("p\u221a\u2022" instead of the Swedish word).
 const SITE = "https://yukireport.com";
 const SUPABASE = "https://whdxwcmwslqhuzvjxbth.supabase.co";
 const FROM = "Yuki Report <noreply@yukireport.com>";
@@ -79,14 +81,14 @@ export function mail(member, found, offLink, test = false){
   const en = member.lang === "en", T = (sv, e) => en ? e : sv, locale = en ? "en-GB" : "sv-SE";
   const day = d => new Intl.DateTimeFormat(locale, {weekday: "long", day: "numeric", month: "numeric", timeZone: "UTC"}).format(new Date(d + "T12:00:00Z"));
   const weekday = d => new Intl.DateTimeFormat(locale, {weekday: "long", timeZone: "UTC"}).format(new Date(d + "T12:00:00Z"));
-  const kind = d => (d.kind === "dry" ? T("torrt puder", "dry powder") : d.kind === "powder" ? T("puder", "powder") : T("nysnö", "new snow")) + (d.windy ? T(" i hård vind", " in strong wind") : "");
+  const kind = d => (d.kind === "dry" ? T("torrt puder", "dry powder") : d.kind === "powder" ? T("puder", "powder") : T("nysn\u00f6", "new snow")) + (d.windy ? T(" i h\u00e5rd vind", " in strong wind") : "");
   const url = id => `${SITE}/${en ? "en" : "sv"}/${id}/`;
   // "i dag" and "i morgon" are the member's own (run() sets member.today); other days by name
   const after = n => member.today && new Date(Date.parse(member.today) + n * 86400e3).toISOString().slice(0, 10);
   const near = d => d === member.today ? T("i dag", "today") : d === after(1) ? T("i morgon", "tomorrow") : "";
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const join = list => list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + T(" och ", " and ") + list[list.length - 1];
-  const when = r => T("Puder kommer ", "Powder ") + join(r.powder.map((d, i) => near(d.d) || (!i || near(r.powder[i - 1].d) ? T("på ", "on ") : "") + weekday(d.d)));
+  const when = r => T("Puder kommer ", "Powder ") + join(r.powder.map((d, i) => near(d.d) || (!i || near(r.powder[i - 1].d) ? T("p\u00e5 ", "on ") : "") + weekday(d.d)));
   // For each resort: every coming day, the powder days marked, then the total
   const rows = r => {
     const powder = new Map(r.powder.map(d => [d.d, d]));
@@ -109,18 +111,18 @@ ${r.coming.length ? `<tr><td style="padding:5px 8px">${T("Totalt", "Total")}</td
   const best = first?.days.reduce((a, d) => d.cm > a.cm ? d : a);
   // One resort: how much, where and when. Several: how many, and from when.
   const from = found.all.flatMap(r => r.powder.map(d => d.d)).sort()[0];
-  const subject = !first ? T("Testmejl från puderlarmet", "Test mail from the powder alert")
-    : T("Puder på väg: ", "Powder coming: ") + (found.all.length > 1
-      ? T(`${found.all.length} orter från ${near(from) || weekday(from)}`, `${found.all.length} resorts from ${near(from) || weekday(from)}`)
-      : `${best.cm} cm ${T("i", "in")} ${first.name} ${near(best.d) || T("på ", "on ") + weekday(best.d)}`);
-  const intro = !first ? T("Puderlarmet fungerar. Just nu väntas inget puder som når din gräns.", "The powder alert works. No powder that reaches your limit is expected right now.")
-    : T("Packa väskan, nu är det puder på väg!", "Pack your bag, powder is on the way!");
-  const caution = T("Nysnö och vind kan höja lavinfaran. Kolla lavinläget innan du åker utanför pisten.",
+  const subject = !first ? T("Testmejl fr\u00e5n puderlarmet", "Test mail from the powder alert")
+    : T("Puder p\u00e5 v\u00e4g: ", "Powder coming: ") + (found.all.length > 1
+      ? T(`${found.all.length} orter fr\u00e5n ${near(from) || weekday(from)}`, `${found.all.length} resorts from ${near(from) || weekday(from)}`)
+      : `${best.cm} cm ${T("i", "in")} ${first.name} ${near(best.d) || T("p\u00e5 ", "on ") + weekday(best.d)}`);
+  const intro = !first ? T("Puderlarmet fungerar. Just nu v\u00e4ntas inget puder som n\u00e5r din gr\u00e4ns.", "The powder alert works. No powder that reaches your limit is expected right now.")
+    : T("Packa v\u00e4skan, nu \u00e4r det puder p\u00e5 v\u00e4g!", "Pack your bag, powder is on the way!");
+  const caution = T("Nysn\u00f6 och vind kan h\u00f6ja lavinfaran. Kolla lavinl\u00e4get innan du \u00e5ker utanf\u00f6r pisten.",
     "New snow and wind can raise the avalanche danger. Check the avalanche bulletin before you ski off-piste.");
   const min = member.min_cm || 10;
-  const why = T(`Du får mejlet för att du har slagit på puderlarmet på Yuki Report för dina favoritorter, med gränsen minst ${min} cm på en dag. Siffrorna är prognoser för toppen och kan ändras, särskilt för dagar längre fram.`,
+  const why = T(`Du f\u00e5r mejlet f\u00f6r att du har slagit p\u00e5 puderlarmet p\u00e5 Yuki Report f\u00f6r dina favoritorter, med gr\u00e4nsen minst ${min} cm p\u00e5 en dag. Siffrorna \u00e4r prognoser f\u00f6r toppen och kan \u00e4ndras, s\u00e4rskilt f\u00f6r dagar l\u00e4ngre fram.`,
     `You get this because you turned on the powder alert on Yuki Report for your favourite resorts, set to at least ${min} cm in a day. The figures are forecasts for the top and can change, especially for days further ahead.`);
-  const off = T("Stäng av puderlarmet", "Turn off the powder alert");
+  const off = T("St\u00e4ng av puderlarmet", "Turn off the powder alert");
   const text = [intro, "", ...(first ? [title.toUpperCase(), ...found.favourites.flatMap(r => [...textBlock(r), ""]), caution, ""] : []), why, `${off}: ${offLink}`].join("\n");
   const html = `<div style="font-family:system-ui,sans-serif;color:#14213a;max-width:520px"><h2 style="font-size:19px">${esc(intro)}</h2>
 ${first ? `<h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5b6880;margin:20px 0 8px">${esc(title)}</h3>
@@ -136,11 +138,11 @@ export function reminder(env, now = new Date()){
   const to = (env.REMINDER_TO || "").trim(), {date, hour} = localNow("Europe/Stockholm", now);
   if (!to || date !== REMIND_ON || !HOURS.includes(hour)) return null;
   const text = ["Hej!", "",
-    "GitHub-nyckeln som timern yuki-timer använder går ut om ungefär en vecka. Förnya den innan dess, annars uppdateras snö- och lavindatan mer sällan.", "",
-    "1. Öppna https://github.com/settings/personal-access-tokens, välj yuki-timer och skapa en ny nyckel (Regenerate token), ett år framåt. Kopiera den.",
-    "2. Öppna https://dash.cloudflare.com, välj Workers & Pages, yuki-timer, Settings, Variables and Secrets. Byt värdet på GITHUB_TOKEN mot den nya nyckeln och tryck Deploy.", "",
-    "Mejlet skickas bara den här gången. Vill du bli påmind nästa år också, ändra datumet REMIND_ON i tools/alerts/worker.js."].join("\n");
-  return {from: FROM, to: [to], subject: "Förnya GitHub-nyckeln för Yuki Reports timer", text};
+    "GitHub-nyckeln som timern yuki-timer anv\u00e4nder g\u00e5r ut om ungef\u00e4r en vecka. F\u00f6rnya den innan dess, annars uppdateras sn\u00f6- och lavindatan mer s\u00e4llan.", "",
+    "1. \u00d6ppna https://github.com/settings/personal-access-tokens, v\u00e4lj yuki-timer och skapa en ny nyckel (Regenerate token), ett \u00e5r fram\u00e5t. Kopiera den.",
+    "2. \u00d6ppna https://dash.cloudflare.com, v\u00e4lj Workers & Pages, yuki-timer, Settings, Variables and Secrets. Byt v\u00e4rdet p\u00e5 GITHUB_TOKEN mot den nya nyckeln och tryck Deploy.", "",
+    "Mejlet skickas bara den h\u00e4r g\u00e5ngen. Vill du bli p\u00e5mind n\u00e4sta \u00e5r ocks\u00e5, \u00e4ndra datumet REMIND_ON i tools/alerts/worker.js."].join("\n");
+  return {from: FROM, to: [to], subject: "F\u00f6rnya GitHub-nyckeln f\u00f6r Yuki Reports timer", text};
 }
 
 async function remind(env){
@@ -214,9 +216,9 @@ export default {
   async fetch(req, env){
     const url = new URL(req.url), user = url.searchParams.get("u") || "", sig = url.searchParams.get("s") || "";
     if (url.pathname !== "/av") return new Response("Yuki Report", {status: 404});
-    if (!/^[0-9a-f-]{36}$/.test(user) || sig !== await sign(env, user)) return page("Länken gäller inte", "<p>Stäng av puderlarmet i menyn på yukireport.com.</p><p>This link is not valid. Turn the alert off in the menu on yukireport.com.</p>", 403);
-    if (req.method !== "POST") return page("Stäng av puderlarmet?", `<form method="post"><button style="font:600 15px system-ui;background:#2f6fd6;color:#fff;border:0;border-radius:999px;padding:11px 22px">Stäng av / Turn off</button></form>`);
+    if (!/^[0-9a-f-]{36}$/.test(user) || sig !== await sign(env, user)) return page("L\u00e4nken g\u00e4ller inte", "<p>St\u00e4ng av puderlarmet i menyn p\u00e5 yukireport.com.</p><p>This link is not valid. Turn the alert off in the menu on yukireport.com.</p>", 403);
+    if (req.method !== "POST") return page("St\u00e4ng av puderlarmet?", `<form method="post"><button style="font:600 15px system-ui;background:#2f6fd6;color:#fff;border:0;border-radius:999px;padding:11px 22px">St\u00e4ng av / Turn off</button></form>`);
     await db(env, `powder_alerts?user_id=eq.${user}`, {method: "DELETE"});
-    return page("Puderlarmet är avstängt", `<p>Du kan slå på det igen i menyn på <a href="${SITE}">yukireport.com</a>.</p><p>The powder alert is off.</p>`);
+    return page("Puderlarmet \u00e4r avst\u00e4ngt", `<p>Du kan sl\u00e5 p\u00e5 det igen i menyn p\u00e5 <a href="${SITE}">yukireport.com</a>.</p><p>The powder alert is off.</p>`);
   },
 };
