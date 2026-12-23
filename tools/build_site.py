@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 SITE = "https://yukireport.com"
 src, out = sys.argv[1], sys.argv[2]
-SKIP = {".git", ".github", ".claude", "tools", "_site", "__pycache__", "README.md", ".gitignore", ".DS_Store"}
+SKIP = {".git", ".github", ".claude", "tools", "supabase", "_site", "__pycache__", "README.md", ".gitignore", ".DS_Store"}
 now = datetime.now(timezone.utc)
 today = now.strftime("%Y-%m-%d")
 
