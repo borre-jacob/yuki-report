@@ -469,6 +469,11 @@ details.how .hint{margin-top:6px}
 .chip i.arr{width:auto;height:auto;background:none;font-style:normal;font-size:11px;line-height:1;color:var(--ink)}
 .trkarrow{background:none;border:0;pointer-events:none}.trkarrow svg{width:20px;height:20px;display:block;filter:drop-shadow(0 0 1px rgba(0,0,0,.35))}
 .drawing{cursor:crosshair}
+.drawing.moving{cursor:default}
+.drawhandle{background:none;border:0}
+.drawhandle i{display:block;box-sizing:border-box;width:22px;height:22px;margin:6px;border-radius:50%;background:#e11d48;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);cursor:grab}
+.drawhandle.first i{width:26px;height:26px;margin:4px}
+.drawhandle.lock i{cursor:default;opacity:.85}
 .recbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1500;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   max-width:640px;margin:0 auto;padding:10px 12px;border-radius:14px;background:var(--surface);color:var(--ink);border:2px solid #15803d;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 .recbar.line{border-color:#c026d3}
@@ -5290,12 +5295,13 @@ async function drawMine(r, fitTo = null){
       pop.className = "pinpop";
       pop.innerHTML = `<b>${esc(name)}</b><span>${item.sub}</span>${t.note ? `<span class="pnote">${esc(t.note)}</span>` : ""}<span>${own ? T("Din", "Yours") : T("Från en medlem", "From a member")}${t.drawn ? " · " + T("planerad", "planned") : ""}${own && !t.shared ? ` · ${T("bara för dig", "only for you")}` : ""}${own && onlyPin ? ` · ${T("håll in och dra för att flytta", "press and drag to move")}` : ""}</span>
         <a href="${item.dir}" target="_blank" rel="noopener">${T("Vägbeskrivning till starten", "Directions to the start")} ↗</a>${onlyPin ? "" : `<button type="button" data-a="audit">🔍 ${T("Granska rutten", "Review the route")}</button>`}${
-        own ? `${onlyPin ? `<button type="button" data-a="draw">${T("Planera spåret härifrån", "Plan the track from here")}</button>` : `<button type="button" data-a="gpx">⬇ ${T("Ladda ner rutten (GPX)", "Download the route (GPX)")}</button>`}<button type="button" data-a="edit">${T("Ändra", "Edit")}</button><button type="button" data-a="del">${T("Ta bort", "Remove")}</button>` : ""}`;
+        own ? `${onlyPin ? `<button type="button" data-a="draw">${T("Planera spåret härifrån", "Plan the track from here")}</button>` : `<button type="button" data-a="gpx">⬇ ${T("Ladda ner rutten (GPX)", "Download the route (GPX)")}</button>${t.drawn ? `<button type="button" data-a="line">✎ ${T("Ändra linjen", "Edit the line")}</button>` : ""}`}<button type="button" data-a="edit">${T("Ändra", "Edit")}</button><button type="button" data-a="del">${T("Ta bort", "Remove")}</button>` : ""}`;
       pop.querySelector('[data-a="audit"]')?.addEventListener("click", () => { poiMap.closePopup(); auditShow({name, kind: t.kind, pts, c, r}); });
       if (own){
         pop.querySelector('[data-a="gpx"]')?.addEventListener("click", () => gpxSave(name, t.note || "", pts));
         pop.querySelector('[data-a="edit"]').onclick = () => { poiMap.closePopup(); saveTrack({...t, pts, resort: r.id, edit: true}); };
         pop.querySelector('[data-a="draw"]')?.addEventListener("click", () => { poiMap.closePopup(); drawStart(r, {...t, pts}); });
+        pop.querySelector('[data-a="line"]')?.addEventListener("click", () => { poiMap.closePopup(); drawStart(r, {...t, pts}, null, item); });
         pop.querySelector('[data-a="del"]').onclick = async () => {
           if (!confirm(onlyPin ? T("Ta bort nålen?", "Remove the pin?") : T("Ta bort spåret?", "Remove the track?"))) return;
           await (await sb()).from("tracks").delete().eq("id", t.id); drawMine(r);
@@ -5951,11 +5957,17 @@ function auditPick(n, fromList){
 // Tap the map to add points; heights along the line come from Open-Meteo's elevation service (the same terrain model
 // the forecasts use), so a drawn track also gets its climb or descent.
 let drawing = null;
-function drawStart(r, track = null, kind = null){
+// A saved hand-drawn line was stored as a dense line (a point about every 40 m, and where the ground rises or falls) that is straight
+// between the points that were tapped, so its corners are those points
+const lineCorners = pts => simplify(cleanPts(pts).map(p => [p[0], p[1], null]), 5).map(p => [p[0], p[1]]);
+function drawStart(r, track = null, kind = null, editItem = null){
   if (!poiMap) return;
   setTab("karta");
-  // From a start pin: the drawing starts at the pin, and the track is saved onto it
-  drawing = {r, track, kind, pts: track ? [[track.pts[0][0], track.pts[0][1]]] : [], layer: L.layerGroup().addTo(poiMap)};
+  // From a start pin: the drawing starts at the pin, and the track is saved onto it.
+  // To change a saved line (editItem): it starts as its own corners, ready to be dragged
+  drawing = {r, track, kind, pts: track ? (editItem ? lineCorners(track.pts) : [[track.pts[0][0], track.pts[0][1]]]) : [], layer: L.layerGroup().addTo(poiMap),
+    hlayer: L.layerGroup().addTo(poiMap), editLine: !!editItem, editSegs: editItem?.segs, move: !!editItem};
+  if (editItem) editItem.segs?.forEach(sg => sg.pl.remove());   // (the saved line comes back when the drawing ends)
   if (track) drawPaint();
   poiMap.doubleClickZoom.disable();
   poiMap.getContainer().classList.add("drawing");
@@ -5964,7 +5976,7 @@ function drawStart(r, track = null, kind = null){
   drawBar();
 }
 function drawClick(e){
-  if (!drawing) return;
+  if (!drawing || drawing.move) return;
   drawing.pts.push([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]);
   auditAfterEdit(); drawPaint(); drawBar();
 }
@@ -5981,13 +5993,31 @@ function drawPaint(){
   const ll = drawing.pts;
   if (ll.length > 1) L.polyline(ll, {color: "#e11d48", weight: 4, dashArray: "2 6"}).addTo(drawing.layer);
   addArrows(drawing.layer, ll, "#e11d48");
-  ll.forEach((p, i) => L.circleMarker(p, {radius: i ? 4 : 6, color: "#fff", weight: 2, fillColor: "#e11d48", fillOpacity: 1, interactive: false}).addTo(drawing.layer));
+  if (!drawing.move) ll.forEach((p, i) => L.circleMarker(p, {radius: i ? 4 : 6, color: "#fff", weight: 2, fillColor: "#e11d48", fillOpacity: 1, interactive: false}).addTo(drawing.layer));
+}
+// "Move points": every point becomes a handle to drag (the start pin of a new track stays where it is). The line, the arrows and the
+// numbers follow while dragging; the review is worked out again when the handle is let go. Rebuilt only when the points or the mode change.
+function drawHandles(){
+  const d = drawing; if (!d || !poiMap) return;
+  const key = d.move ? d.pts.length : -1;
+  if (d.hkey === key) return;
+  d.hkey = key;
+  d.hlayer.clearLayers();
+  poiMap.getContainer().classList.toggle("moving", !!d.move);
+  if (!d.move) return;
+  d.pts.forEach((p, i) => {
+    const locked = !i && d.track && !d.editLine;
+    const m = L.marker(p, {icon: L.divIcon({className: "drawhandle" + (i ? "" : " first") + (locked ? " lock" : ""), html: "<i></i>", iconSize: [34, 34]}),
+      draggable: !locked, interactive: !locked, keyboard: false, zIndexOffset: 1000}).addTo(d.hlayer);
+    m.on("drag", () => { const ll = m.getLatLng(); d.pts[i] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; drawPaint(); });
+    m.on("dragend", () => { if (drawing === d){ auditAfterEdit(); drawBar(); } });
+  });
 }
 function drawEnd(){
   if (!drawing) return;
   auditClose();
-  drawing.layer.remove();
-  if (poiMap){ poiMap.off("click", drawClick); poiMap.doubleClickZoom.enable(); poiMap.getContainer().classList.remove("drawing"); }
+  drawing.layer.remove(); drawing.hlayer?.remove();
+  if (poiMap){ poiMap.off("click", drawClick); poiMap.doubleClickZoom.enable(); poiMap.getContainer().classList.remove("drawing", "moving"); }
   const r = drawing.r; drawing = null;
   ui3d();
   if (curId() === r.id) drawMine(r);
@@ -6032,32 +6062,35 @@ function planStats(){
 }
 function drawBar(){
   const box = $("#mypin"), n = drawing.pts.length;
-  const kd = drawing.kind || drawing.track?.kind || "hike";
+  const kd = drawing.kind || drawing.track?.kind || "hike", least = drawing.editLine ? 2 : drawing.track ? 1 : 0;   // (the fewest points that stay)
   const stat = n ? `${n} ${n === 1 ? T("punkt", "point") : T("punkter", "points")}` : "";
-  box.innerHTML = `<div class="plhead"><b>${kd === "line" ? T("Planera offpiståk", "Plan off-piste line") : T("Planera topptur", "Plan ski tour")}</b><span class="plstat">${stat}</span><button type="button" class="plview" id="drawview"></button></div>
+  box.innerHTML = `<div class="plhead"><b>${drawing.editLine ? (kd === "line" ? T("Ändra offpiståk", "Edit off-piste line") : T("Ändra topptur", "Edit ski tour")) : kd === "line" ? T("Planera offpiståk", "Plan off-piste line") : T("Planera topptur", "Plan ski tour")}</b><span class="plstat">${stat}</span><button type="button" class="plview" id="drawview"></button></div>
     ${n ? `<div class="plstats${drawing.prof && drawing.profN === n ? "" : " stale"}" id="plstats">${planTiles(drawing)}</div>` : ""}
-    <p class="pinmsg" id="pinmsg" role="status">${n ? "" : T("Tryck på kartan där spåret börjar, och sedan längs vägen.", "Tap the map where the track starts, then along the way.")}</p>
+    <p class="pinmsg" id="pinmsg" role="status">${n ? (drawing.move ? T("Dra en punkt dit du vill ha den.", "Drag a point to where you want it.") : "") : T("Tryck på kartan där spåret börjar, och sedan längs vägen.", "Tap the map where the track starts, then along the way.")}</p>
     <div class="minebtns">
       <button type="button" class="pinbtn" id="drawdone"${n < 2 ? " disabled" : ""}>✓ ${T("Klar", "Done")}</button>
       <button type="button" class="pinbtn gpx" id="drawaudit"${n < 2 ? " disabled" : ""}>🔍 ${T("Granska", "Review")}</button>
-      <button type="button" class="pinbtn gpx" id="drawundo"${n ? "" : " disabled"}>↶ ${T("Ångra punkt", "Undo point")}</button>
+      <button type="button" class="pinbtn gpx" id="drawmove" aria-pressed="${!!drawing.move}"${n ? "" : " disabled"}>✎ ${drawing.move ? T("Rita vidare", "Keep drawing") : T("Flytta punkter", "Move points")}</button>
+      <button type="button" class="pinbtn gpx" id="drawundo"${n > least ? "" : " disabled"}>↶ ${T("Ångra punkt", "Undo point")}</button>
       <button type="button" class="pinbtn gpx" id="drawcancel">${T("Avbryt", "Cancel")}</button>
     </div>`;
   planStats();
+  drawHandles();
   ui3d();
   drawViewLabel();
   $("#drawview").onclick = () => box3d ? toFlat() : members3d();
-  $("#drawundo").onclick = () => { if (drawing.pts.length > (drawing.track ? 1 : 0)) drawing.pts.pop(); auditAfterEdit(); drawPaint(); drawBar(); };
+  $("#drawmove").onclick = () => { drawing.move = !drawing.move; drawPaint(); drawBar(); };
+  $("#drawundo").onclick = () => { if (drawing.pts.length > least) drawing.pts.pop(); auditAfterEdit(); drawPaint(); drawBar(); };
   $("#drawaudit").onclick = () => drawAudit(false);
   $("#drawcancel").onclick = drawEnd;
   $("#drawdone").onclick = async () => {
-    const {r, pts, track, kind} = drawing;
+    const {r, pts, track, kind, editLine} = drawing;
     $("#drawdone").disabled = true; $("#pinmsg").textContent = T("Hämtar höjder längs linjen…", "Getting heights along the line…");
     const full = await withHeights(pts);
     if (track){
       const newPts = simplify(full, 4).slice(0, 3000), upd = {pts: newPts, drawn: true};
       // A name the app gave the pin follows the new track ("Topptur från 820 m" becomes "Topptur till 1 450 m")
-      if (!track.name || track.name === autoName(track.kind, track.pts.slice(0, 1), r)) upd.name = autoName(track.kind, newPts, r);
+      if (!track.name || track.name === autoName(track.kind, editLine ? track.pts : track.pts.slice(0, 1), r)) upd.name = autoName(track.kind, newPts, r);
       const {error} = await (await sb()).from("tracks").update(upd).eq("id", track.id);
       if (error){ $("#drawdone").disabled = false; $("#pinmsg").textContent = T("Kunde inte spara: ", "Could not save: ") + error.message; return; }
       drawEnd();
@@ -6442,7 +6475,7 @@ const about3d = i => `<div class="pinpop"><b>${esc(i.name)}</b><span>${i.sub}</s
 function tours3d(){
   const gl = gl3d, src = gl?.getSource("tours");
   if (!src) return;
-  src.setData({type: "FeatureCollection", features: mineItems.filter(i => i.ll).map(i => ({type: "Feature", properties: {n: mineItems.indexOf(i), c: i.c, hike: i.kind === "hike"},
+  src.setData({type: "FeatureCollection", features: mineItems.filter(i => i.ll && !(drawing?.editLine && i.segs === drawing.editSegs)).map(i => ({type: "Feature", properties: {n: mineItems.indexOf(i), c: i.c, hike: i.kind === "hike"},
     geometry: {type: "LineString", coordinates: i.ll.map(p => [p[1], p[0]])}}))});
   (gl._yrPins || []).forEach(m => m.remove());
   gl._yrPins = [];
@@ -6520,9 +6553,15 @@ function ui3d(){
   box3d.querySelector(".v3plan").hidden = !!drawing || !src;
   if (!src) return;
   gl3d.doubleClickZoom[drawing ? "disable" : "enable"]();
-  const at = (drawing?.pts || []).map(p => [p[1], p[0]]);
+  draw3dPaint();
+}
+// The planned line and its points on the mountain; while points are being moved they are bigger and can be taken hold of
+function draw3dPaint(){
+  const src = gl3d?.getSource("draw"), d = drawing;
+  if (!src) return;
+  const at = (d?.pts || []).map(p => [p[1], p[0]]);
   src.setData({type: "FeatureCollection", features: [...(at.length > 1 ? [{type: "Feature", properties: {}, geometry: {type: "LineString", coordinates: at}}] : []),
-    ...at.map((c, i) => ({type: "Feature", properties: {first: !i}, geometry: {type: "Point", coordinates: c}}))]});
+    ...at.map((c, i) => ({type: "Feature", properties: {first: !i, i, move: !!d.move, grab: !!d.move && !(!i && d.track && !d.editLine)}, geometry: {type: "Point", coordinates: c}}))]});
 }
 function close3d(){
   if (!box3d) return;
@@ -6687,12 +6726,35 @@ async function open3d(){
       gl.addLayer({id: "draw-casing", type: "line", source: "draw", filter: ["==", ["geometry-type"], "LineString"], layout: round, paint: {"line-color": "#fff", "line-width": 7}});
       gl.addLayer({id: "draw-line", type: "line", source: "draw", filter: ["==", ["geometry-type"], "LineString"], paint: {"line-color": "#e11d48", "line-width": 4, "line-dasharray": [1.5, 1]}});
       gl.addLayer({id: "draw-point", type: "circle", source: "draw", filter: ["==", ["geometry-type"], "Point"],
-        paint: {"circle-radius": ["case", ["get", "first"], 7, 5], "circle-color": "#e11d48", "circle-stroke-color": "#fff", "circle-stroke-width": 2}});
+        paint: {"circle-radius": ["case", ["get", "move"], ["case", ["get", "first"], 11, 10], ["case", ["get", "first"], 7, 5]], "circle-color": "#e11d48", "circle-stroke-color": "#fff",
+          "circle-stroke-width": ["case", ["get", "move"], 3, 2]}});
+      // (a see-through, wider circle so that a finger can take hold of a point)
+      gl.addLayer({id: "draw-grab", type: "circle", source: "draw", filter: ["all", ["==", ["geometry-type"], "Point"], ["==", ["get", "grab"], true]], paint: {"circle-radius": 22, "circle-opacity": 0}});
+      const canvas = gl.getCanvas();
+      gl.on("mouseenter", "draw-grab", () => { canvas.style.cursor = "grab"; });
+      gl.on("mouseleave", "draw-grab", () => { canvas.style.cursor = ""; });
+      const grab = (e, evMove) => {
+        const d = drawing, i = e.features?.[0]?.properties.i;
+        if (!d || i == null || e.points?.length > 1) return;
+        e.preventDefault();   // (the map itself is not dragged along)
+        const move = m => { if (drawing !== d) return; d.pts[i] = [+m.lngLat.lat.toFixed(5), +m.lngLat.lng.toFixed(5)]; draw3dPaint(); drawPaint(); };
+        const up = () => {
+          gl.off(evMove, move);
+          for (const ev of ["mouseup", "touchend", "touchcancel"]) removeEventListener(ev, up);
+          if (drawing !== d) return;
+          d.hkey = null;   // (the handles of the flat map are put where the points now are)
+          auditAfterEdit(); drawBar();
+        };
+        gl.on(evMove, move);
+        for (const ev of ["mouseup", "touchend", "touchcancel"]) addEventListener(ev, up);
+      };
+      gl.on("mousedown", "draw-grab", e => grab(e, "mousemove"));
+      gl.on("touchstart", "draw-grab", e => grab(e, "touchmove"));
       gl.addLayer({id: "aud-alt", type: "line", source: "aud", filter: ["has", "alt"], paint: {"line-color": "#16a34a", "line-width": 4, "line-dasharray": [1.7, 1.5]}});
       gl.on("click", e => {
         // A tap in the sky gives a point far behind the mountain, which is never meant
         const c = gl.getCenter();
-        if (drawing && metres([e.lngLat.lat, e.lngLat.lng], [c.lat, c.lng]) < 25000) drawClick({latlng: e.lngLat});
+        if (drawing && !drawing.move && metres([e.lngLat.lat, e.lngLat.lng], [c.lat, c.lng]) < 25000) drawClick({latlng: e.lngLat});
       });
       ui3d();
 
