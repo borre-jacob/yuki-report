@@ -471,9 +471,14 @@ details.how .hint{margin-top:6px}
 .drawing{cursor:crosshair}
 .drawing.moving{cursor:default}
 .drawhandle{background:none;border:0}
-.drawhandle i{display:block;box-sizing:border-box;width:22px;height:22px;margin:6px;border-radius:50%;background:#e11d48;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);cursor:grab}
+.leaflet-marker-icon.drawhandle.leaflet-interactive{pointer-events:none}
+.drawhandle i{position:relative;pointer-events:auto;display:block;box-sizing:border-box;width:22px;height:22px;margin:6px;border-radius:50%;background:#e11d48;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);cursor:grab}
+.drawhandle i::after{content:"";position:absolute;inset:-6px;border-radius:50%}
 .drawhandle.first i{width:26px;height:26px;margin:4px}
-.drawhandle.lock i{cursor:default;opacity:.85}
+.drawhandle.coarse i{width:28px;height:28px;margin:5px}
+.drawhandle.coarse.first i{width:32px;height:32px;margin:3px}
+.drawhandle.coarse i::after{inset:-8px}
+.drawhandle.lock i{cursor:default;opacity:.85;pointer-events:none}
 .recbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1500;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   max-width:640px;margin:0 auto;padding:10px 12px;border-radius:14px;background:var(--surface);color:var(--ink);border:2px solid #15803d;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 .recbar.line{border-color:#c026d3}
@@ -5295,7 +5300,7 @@ async function drawMine(r, fitTo = null){
       pop.className = "pinpop";
       pop.innerHTML = `<b>${esc(name)}</b><span>${item.sub}</span>${t.note ? `<span class="pnote">${esc(t.note)}</span>` : ""}<span>${own ? T("Din", "Yours") : T("Från en medlem", "From a member")}${t.drawn ? " · " + T("planerad", "planned") : ""}${own && !t.shared ? ` · ${T("bara för dig", "only for you")}` : ""}${own && onlyPin ? ` · ${T("håll in och dra för att flytta", "press and drag to move")}` : ""}</span>
         <a href="${item.dir}" target="_blank" rel="noopener">${T("Vägbeskrivning till starten", "Directions to the start")} ↗</a>${onlyPin ? "" : `<button type="button" data-a="audit">🔍 ${T("Granska rutten", "Review the route")}</button>`}${
-        own ? `${onlyPin ? `<button type="button" data-a="draw">${T("Planera spåret härifrån", "Plan the track from here")}</button>` : `<button type="button" data-a="gpx">⬇ ${T("Ladda ner rutten (GPX)", "Download the route (GPX)")}</button>${t.drawn ? `<button type="button" data-a="line">✎ ${T("Ändra linjen", "Edit the line")}</button>` : ""}`}<button type="button" data-a="edit">${T("Ändra", "Edit")}</button><button type="button" data-a="del">${T("Ta bort", "Remove")}</button>` : ""}`;
+        own ? `${onlyPin ? `<button type="button" data-a="draw">${T("Planera spåret härifrån", "Plan the track from here")}</button>` : `<button type="button" data-a="gpx">⬇ ${T("Ladda ner rutten (GPX)", "Download the route (GPX)")}</button>${t.drawn ? `<button type="button" data-a="line">✎ ${T("Redigera linjen", "Edit the line")}</button>` : ""}`}<button type="button" data-a="edit">${T("Redigera info", "Edit info")}</button><button type="button" data-a="del">${T("Ta bort", "Remove")}</button>` : ""}`;
       pop.querySelector('[data-a="audit"]')?.addEventListener("click", () => { poiMap.closePopup(); auditShow({name, kind: t.kind, pts, c, r}); });
       if (own){
         pop.querySelector('[data-a="gpx"]')?.addEventListener("click", () => gpxSave(name, t.note || "", pts));
@@ -5906,7 +5911,7 @@ async function auditShow({name, kind, pts, c, r, keep}){
   const verdict = F.length ? `${nW ? `<b class="audwarn">${nW} ${nW === 1 ? T("varning", "warning") : T("varningar", "warnings")}</b>` : ""}${nW && nN ? " · " : ""}${nN ? `${nN} ${T("att notera", "to note")}` : ""}${res.all > F.length ? ` · ${T(`visar de ${F.length} viktigaste av ${res.all}`, `showing the ${F.length} most important of ${res.all}`)}` : ""}` : "";
   box.innerHTML = `<div class="audhead"><b>${T("Granskning", "Route review")} · ${esc(name)}</b><button type="button" class="audx" aria-label="${T("Stäng granskningen", "Close the review")}">✕</button></div>
     <p class="audsum">${summary}</p>
-    ${res.grade ? `<p class="audsum">${T("Föreslagen svårighetsgrad", "Suggested difficulty")}: ${gradeTag(res.grade)} <span>${T("(du ändrar den själv under Ändra)", "(you change it yourself under Edit)")}</span></p>
+    ${res.grade ? `<p class="audsum">${T("Föreslagen svårighetsgrad", "Suggested difficulty")}: ${gradeTag(res.grade)} <span>${T("(du ändrar den själv under Redigera info)", "(you change it yourself under Edit info)")}</span></p>
     <p class="audinfo">${gradeWhy(res.gradeWhy, res.max)}</p>` : ""}
     <div class="audlabel">${T("Höjdprofil", "Height profile")} <span>${exag > 1.15 ? T(`höjden är förstorad ${numTxt(Math.round(exag * 10) / 10)} gånger`, `height exaggerated ${numTxt(Math.round(exag * 10) / 10)} times`) : T("i skala 1:1", "to scale 1:1")}</span></div>
     <svg class="audprof" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T("Höjdprofil med de markerade styckena", "Height profile with the marked stretches")}"><polyline points="${prof}" fill="none" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${bands}</svg>
@@ -5967,13 +5972,25 @@ function drawStart(r, track = null, kind = null, editItem = null){
   // To change a saved line (editItem): it starts as its own corners, ready to be dragged
   drawing = {r, track, kind, pts: track ? (editItem ? lineCorners(track.pts) : [[track.pts[0][0], track.pts[0][1]]]) : [], layer: L.layerGroup().addTo(poiMap),
     hlayer: L.layerGroup().addTo(poiMap), editLine: !!editItem, editSegs: editItem?.segs, move: !!editItem};
-  if (editItem) editItem.segs?.forEach(sg => sg.pl.remove());   // (the saved line comes back when the drawing ends)
+  // (the saved line and its start pin, which lay over the first point, come back when the drawing ends)
+  if (editItem){ editItem.segs?.forEach(sg => sg.pl.remove()); editItem.marker?.remove(); }
+  // On a small screen the map is small and the points close together: the big map is used while the line is edited
+  if (editItem && !bigBox && matchMedia("(max-width: 700px)").matches){ drawing.openedBig = true; $("#mt-big")?.click(); }
   if (track) drawPaint();
   poiMap.doubleClickZoom.disable();
   poiMap.getContainer().classList.add("drawing");
   poiMap.on("click", drawClick);
   if (!bigBox) $("#poimap").scrollIntoView({behavior: "smooth", block: "center"});
   drawBar();
+  if (drawing.openedBig){
+    const d = drawing;
+    setTimeout(() => {
+      if (drawing !== d || !poiMap) return;
+      poiMap.invalidateSize();
+      const card = $("#mypin")?.offsetHeight || 0;   // (it lies over the bottom of the map)
+      poiMap.fitBounds(L.latLngBounds(d.pts), {maxZoom: 16, animate: false, paddingTopLeft: [50, 70], paddingBottomRight: [50, card + 60]});
+    }, 120);
+  }
 }
 function drawClick(e){
   if (!drawing || drawing.move) return;
@@ -6005,10 +6022,11 @@ function drawHandles(){
   d.hlayer.clearLayers();
   poiMap.getContainer().classList.toggle("moving", !!d.move);
   if (!d.move) return;
+  const coarse = matchMedia("(pointer: coarse)").matches, size = coarse ? 38 : 34;   // (bigger dots for a finger)
   d.pts.forEach((p, i) => {
     const locked = !i && d.track && !d.editLine;
-    const m = L.marker(p, {icon: L.divIcon({className: "drawhandle" + (i ? "" : " first") + (locked ? " lock" : ""), html: "<i></i>", iconSize: [34, 34]}),
-      draggable: !locked, interactive: !locked, keyboard: false, zIndexOffset: 1000}).addTo(d.hlayer);
+    const m = L.marker(p, {icon: L.divIcon({className: "drawhandle" + (coarse ? " coarse" : "") + (i ? "" : " first") + (locked ? " lock" : ""), html: "<i></i>", iconSize: [size, size]}),
+      draggable: !locked, interactive: !locked, keyboard: false, zIndexOffset: 10000}).addTo(d.hlayer);
     m.on("drag", () => { const ll = m.getLatLng(); d.pts[i] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; drawPaint(); });
     m.on("dragend", () => { if (drawing === d){ auditAfterEdit(); drawBar(); } });
   });
@@ -6018,7 +6036,8 @@ function drawEnd(){
   auditClose();
   drawing.layer.remove(); drawing.hlayer?.remove();
   if (poiMap){ poiMap.off("click", drawClick); poiMap.doubleClickZoom.enable(); poiMap.getContainer().classList.remove("drawing", "moving"); }
-  const r = drawing.r; drawing = null;
+  const r = drawing.r, openedBig = drawing.openedBig; drawing = null;
+  if (openedBig && bigBox) bigMap(false);
   ui3d();
   if (curId() === r.id) drawMine(r);
 }
@@ -6064,7 +6083,7 @@ function drawBar(){
   const box = $("#mypin"), n = drawing.pts.length;
   const kd = drawing.kind || drawing.track?.kind || "hike", least = drawing.editLine ? 2 : drawing.track ? 1 : 0;   // (the fewest points that stay)
   const stat = n ? `${n} ${n === 1 ? T("punkt", "point") : T("punkter", "points")}` : "";
-  box.innerHTML = `<div class="plhead"><b>${drawing.editLine ? (kd === "line" ? T("Ändra offpiståk", "Edit off-piste line") : T("Ändra topptur", "Edit ski tour")) : kd === "line" ? T("Planera offpiståk", "Plan off-piste line") : T("Planera topptur", "Plan ski tour")}</b><span class="plstat">${stat}</span><button type="button" class="plview" id="drawview"></button></div>
+  box.innerHTML = `<div class="plhead"><b>${drawing.editLine ? T("Redigera linjen", "Edit the line") : kd === "line" ? T("Planera offpiståk", "Plan off-piste line") : T("Planera topptur", "Plan ski tour")}</b><span class="plstat">${stat}</span><button type="button" class="plview" id="drawview"></button></div>
     ${n ? `<div class="plstats${drawing.prof && drawing.profN === n ? "" : " stale"}" id="plstats">${planTiles(drawing)}</div>` : ""}
     <p class="pinmsg" id="pinmsg" role="status">${n ? (drawing.move ? T("Dra en punkt dit du vill ha den.", "Drag a point to where you want it.") : "") : T("Tryck på kartan där spåret börjar, och sedan längs vägen.", "Tap the map where the track starts, then along the way.")}</p>
     <div class="minebtns">
@@ -6133,7 +6152,7 @@ function saveTrack(t){
   if (!dlg){ dlg = document.createElement("dialog"); dlg.id = "trackdlg"; dlg.className = "trackdlg"; document.body.appendChild(dlg); }
   const show = kind => isPin ? `${kindLabel(kind)} · ${T("startnål", "start pin")}${pts[0][2] != null ? ` · ${uH(pts[0][2])}` : ""}` : statText(trackStats(pts), kind);
   dlg.innerHTML = `<form method="dialog">
-      <h3>${isPin ? (t.edit ? T("Ändra startnålen", "Edit the start pin") : T("Spara startnålen", "Save the start pin")) : t.edit ? T("Ändra spåret", "Edit the track") : T("Spara spåret", "Save the track")}</h3>
+      <h3>${isPin ? (t.edit ? T("Redigera startnålen", "Edit the start pin") : T("Spara startnålen", "Save the start pin")) : t.edit ? T("Redigera info", "Edit info") : T("Spara spåret", "Save the track")}</h3>
       <p class="tdstat" id="tdstat">${esc(r?.name || "")} · ${show(t.kind)}</p>
       ${pts.length < (isPin ? 1 : 2) ? `<p>${T("Spåret har för få punkter för att sparas. GPS:en hann kanske inte hitta din position.", "The track has too few points to save. Maybe the GPS did not find your position in time.")}</p>
         <div class="tdbtns"><button type="button" id="tddrop">${T("Släng", "Discard")}</button></div>` : `
