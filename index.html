@@ -794,6 +794,14 @@ html.bigmap,html.bigmap body{overflow:hidden}
 :is(.poimapbox.big,.view3d)>.audit.stale .audhead b::after{color:rgba(255,255,255,.8)}
 /* On a wide screen the review sits in a column to the right of the big map instead of under it */
 @media (min-width:900px){.poimapbox.big{flex-direction:row;align-items:stretch}.poimapbox.big>.audit{width:min(440px,38vw);max-height:none;height:auto;border-width:0 0 0 1px;border-radius:0}}
+/* Phones: the big map's review sheet is taller and its band lower; the card "Lägg till en tur" (which lay over the map just above the
+   sheet) is out of the way while a review shows, and the page no longer shows through the thin gap between map and sheet */
+.poimapbox.big{background:var(--surface)}
+@media (max-width:899px){
+  .poimapbox.big>.audit{max-height:44vh}
+  .poimapbox.big>.audit .audhead{padding:11px 16px 22px;background:var(--ridge) bottom/100% 32px no-repeat,linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 62%,var(--sky-c) 100%)}
+  .poimapbox.big:has(>.audit:not([hidden])) #poimap:not(.drawing) #mypin{display:none}
+}
 .poimapbox:not(.big) .mapdraw,.drawing .mapdraw{display:none}
 .mapdraw{display:flex;flex-direction:column;gap:5px;align-items:flex-end;margin-top:6px!important}
 .mapdraw button{font:600 12.5px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);display:inline-flex;align-items:center;gap:6px}
@@ -5323,6 +5331,8 @@ async function drawMine(r, fitTo = null){
       Object.assign(item, {segs, marker, bounds: line?.getBounds(), ll: onlyPin ? null : pts});
       const n = mineItems.push(item) - 1;
       line?.on("click", () => selectMine(n, false)); marker.on("click", () => selectMine(n, false));
+      // In a small map (a phone) the card with the buttons scrolls instead of being cut off at the bottom; the limit follows the map's size at that moment
+      marker.on("popupopen", e => { const mh = Math.max(200, poiMap.getSize().y - 130); if (e.popup.options.maxHeight !== mh){ e.popup.options.maxHeight = mh; e.popup.update(); } });
       // A start pin of your own can be dragged to where it should be; the new position is saved right away
       if (own && onlyPin) marker.on("dragend", async () => {
         const ll = marker.getLatLng(), p = [+ll.lat.toFixed(5), +ll.lng.toFixed(5), null];
